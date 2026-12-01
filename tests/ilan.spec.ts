@@ -388,7 +388,7 @@ test('rol penceresi iki rolün farkını anlatır, kişi pencerede seçer, vazge
   await page.locator('[data-rol-sec="crm"]').click();
   const pencere = page.getByRole('dialog');
   await expect(pencere).toBeVisible();
-  await expect(pencere).toContainText('Hangisi size uygun?');
+  await expect(pencere.getByRole('heading')).toHaveText('Hangisi?');
   for (const metin of ['Ofiste', 'Dışarıda', 'Telefonla', 'Yüz yüze', 'sonra değiştiremezsiniz']) await expect(pencere).toContainText(metin);
   await expect(pencere.getByRole('button', { name: /Pazarlama destek masasını seçiyorum/ })).toBeVisible();
   await expect(pencere.getByRole('button', { name: /Saha satışını seçiyorum/ })).toBeVisible();
@@ -415,7 +415,7 @@ test('rol penceresi başlığıyla birlikte en üstten açılır', async ({ page
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('istoc/');
   await page.locator('[data-rol-sec="saha"]').click();
-  await expect(page.getByRole('heading', { name: 'Hangisi size uygun?' })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Hangisi?', exact: true })).toBeInViewport();
 });
 
 
