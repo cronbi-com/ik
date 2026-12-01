@@ -6,30 +6,35 @@ interface Props { sorular: { s: string; beklenen: 'evet' | 'hayir'; neden: strin
 const { sorular } = Astro.props;
 ---
 <form class="kd" data-kendini-deneyin novalidate>
+  <div class="kd__ust">
   <div class="kd__ilerleme" aria-hidden="true"><span class="kd__dolu" data-kd-dolu></span></div>
   <p class="kd__sayac" data-kd-sayac>0 / {sorular.length} soru cevaplandı</p>
+  </div>
   <ol class="kd__liste">
     {sorular.map((q, i) => (
-      <li class="kd__soru" data-beklenen={q.beklenen} data-neden={q.neden}>
+      <li class="kd__soru" id={`kd-s${i + 1}`} data-beklenen={q.beklenen} data-neden={q.neden}>
         <fieldset>
           <legend><span class="kd__no">{i + 1}.</span> {q.s}</legend>
           <div class="kd__secenek">
             <label class="kd__cip"><input type="radio" name={`s${i}`} value="evet" /><span>Evet</span></label>
             <label class="kd__cip"><input type="radio" name={`s${i}`} value="hayir" /><span>Hayır</span></label>
           </div>
+          <p class="kd__geri" data-kd-geri hidden>Bu cevap işe uymuyor. {q.neden}</p>
         </fieldset>
       </li>
     ))}
   </ol>
-  <button class="dugme dugme--ana dugme--genis" type="submit">Sonucu görün</button>
-  <div class="kd__sonuc" data-kd-sonuc tabindex="-1" aria-live="polite" hidden></div>
+  <div class="kd__sonuc" data-kd-sonuc data-durum="bos" aria-live="polite">
+    <p>Soruları cevaplayın. Sonuç burada hemen görünür.</p>
+  </div>
 </form>
 
 <style>
   .kd__ilerleme { height: 0.5rem; border-radius: var(--r-tam); background: var(--renk-yuzey-2); overflow: hidden; }
   .kd__dolu { display: block; height: 100%; width: 0; border-radius: var(--r-tam); background: var(--vurgu); transition: width var(--sure-orta) var(--egri); }
-  .kd__sayac { margin: var(--b-2) 0 var(--b-4); font-size: var(--boy-kucuk); color: var(--renk-soluk); font-weight: 600; }
+  .kd__sayac { margin: var(--b-2) 0 var(--b-2); font-size: var(--boy-kucuk); color: var(--renk-soluk); font-weight: 600; }
   .kd__liste { list-style: none; padding: 0; display: grid; gap: var(--b-3); margin-bottom: var(--b-5); }
+  .kd__soru { scroll-margin-top: var(--b-6); }
   .kd__soru fieldset { margin: 0; padding: var(--b-4); border: 0; border-radius: var(--r-panel); background: var(--renk-yuzey); box-shadow: var(--golge-1); }
   .kd__soru legend { float: left; width: 100%; padding: 0; margin-bottom: var(--b-3); font-weight: 600; }
   .kd__no { color: var(--vurgu); }
@@ -41,57 +46,76 @@ const { sorular } = Astro.props;
   .kd__cip input:checked + span { background: var(--vurgu); color: var(--vurgu-yazi); box-shadow: none; }
   :global(html[data-klavye]) .kd__cip input:focus-visible + span { box-shadow: 0 2px 0 0 var(--renk-yuzey), 0 calc(2px + var(--odak-kalinlik)) 0 0 var(--renk-odak); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
   .kd__sonuc { margin-top: var(--b-5); padding: var(--b-5); border-radius: var(--r-panel); scroll-margin-top: 5rem; }
-  .kd__sonuc[hidden] { display: none; }
   .kd__sonuc[data-durum='uygun'] { background: var(--renk-evet-zemin); color: var(--renk-evet-yazi); }
   .kd__sonuc[data-durum='uymuyor'] { background: var(--renk-hayir-zemin); color: var(--renk-hayir-yazi); }
-  .kd__sonuc[data-durum='eksik'] { background: var(--renk-yuzey); color: var(--renk-murekkep); box-shadow: var(--golge-1); }
+  .kd__sonuc[data-durum='eksik'], .kd__sonuc[data-durum='bos'] { background: var(--renk-yuzey); color: var(--renk-murekkep); box-shadow: var(--golge-1); }
+  /* İlerleme çubuğu sorular boyunca ekranın üstünde kalır. */
+  .kd__ust { position: sticky; top: 0; z-index: 3; padding-block: var(--b-3) var(--b-1); background: var(--renk-zemin); }
+  @media (min-width: 30rem) and (min-height: 30rem) { .kd__ust { top: 4.5rem; } }
+  .kd__geri { clear: both; margin: var(--b-3) 0 0; padding: var(--b-3) var(--b-4); border-radius: var(--r-control); background: var(--renk-hayir-zemin); color: var(--renk-hayir-yazi); font-size: var(--boy-kucuk); font-weight: 600; }
+  .kd__geri[hidden] { display: none; }
   .kd__sonuc :global(p) { margin: 0 0 var(--b-3); }
-  .kd__sonuc :global(ul) { padding-left: 1.25rem; display: grid; gap: var(--b-2); margin-bottom: var(--b-3); }
+  .kd__sonuc :global(p:last-child) { margin-bottom: 0; }
+  .kd__sonuc :global(ul) { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--b-2); margin: 0 0 var(--b-3); }
+  .kd__sonuc :global(li a) { display: inline-flex; align-items: center; min-height: 2.75rem; padding: var(--b-1) var(--b-3); border-radius: var(--r-control); background: var(--vurgu-acik); color: var(--vurgu-koyu); text-decoration: none; }
   .kd__sonuc :global(a) { color: inherit; font-weight: 700; }
 </style>
 
 <script>
+  // Sonuç her cevaptan sonra hemen güncellenir. Düğme yoktur.
+  // Cevaplanmayan sorular adıyla listelenir. Uymayan cevabın altında nedeni yazar.
   document.querySelectorAll<HTMLFormElement>('[data-kendini-deneyin]').forEach((form) => {
     const sonuc = form.querySelector<HTMLElement>('[data-kd-sonuc]')!;
-    const sorular = [...form.querySelectorAll<HTMLLIElement>('.kd__soru')];
     const dolu = form.querySelector<HTMLElement>('[data-kd-dolu]')!;
     const sayac = form.querySelector<HTMLElement>('[data-kd-sayac]')!;
-    // Cevap değişince eski sonuç geçersiz olur ve gizlenir. İlerleme çubuğu güncellenir.
-    form.addEventListener('change', () => {
-      sonuc.hidden = true;
-      const n = sorular.filter((s) => s.querySelector('input:checked')).length;
-      dolu.style.width = `${(n / sorular.length) * 100}%`;
-      sayac.textContent = `${n} / ${sorular.length} soru cevaplandı`;
-    });
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
+    const sorular = [...form.querySelectorAll<HTMLLIElement>('.kd__soru')];
+    form.addEventListener('submit', (e) => e.preventDefault());
+
+    const p = (metin: string) => { const e = document.createElement('p'); e.textContent = metin; return e; };
+
+    const guncelle = () => {
       const cevaplar = sorular.map((s) => s.querySelector<HTMLInputElement>('input:checked')?.value);
-      const bos = cevaplar.filter((c) => !c).length;
+      const cevapli = cevaplar.filter(Boolean).length;
+      dolu.style.width = `${(cevapli / sorular.length) * 100}%`;
+      sayac.textContent = `${cevapli} / ${sorular.length} soru cevaplandı`;
+
+      // Her sorunun altındaki geri bildirim
+      sorular.forEach((s, i) => {
+        s.querySelector<HTMLElement>('[data-kd-geri]')!.hidden = !cevaplar[i] || cevaplar[i] === s.dataset.beklenen;
+      });
+
+      const bos = sorular.map((_, i) => i).filter((i) => !cevaplar[i]);
       const uymayan = sorular.filter((s, i) => cevaplar[i] && cevaplar[i] !== s.dataset.beklenen);
-      sonuc.hidden = false;
       sonuc.replaceChildren();
-      const p = (metin: string) => { const e = document.createElement('p'); e.textContent = metin; return e; };
-      if (bos) {
+
+      if (bos.length) {
         sonuc.dataset.durum = 'eksik';
-        sonuc.append(p(`${bos} soru cevapsız kaldı. Bütün soruları cevaplayın.`));
-        sorular[cevaplar.findIndex((c) => !c)].querySelector<HTMLInputElement>('input')!.focus();
+        sonuc.append(p('Şu soruları cevaplamadınız:'));
+        const ul = document.createElement('ul');
+        bos.forEach((i) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = `#kd-s${i + 1}`;
+          a.textContent = `${i + 1}. soru`;
+          li.append(a);
+          ul.append(li);
+        });
+        sonuc.append(ul);
+        if (uymayan.length) sonuc.append(p(`Şimdiye kadar ${uymayan.length} cevap işe uymuyor.`));
         return;
       }
-      const uygun = sorular.length - uymayan.length;
-      document.dispatchEvent(new CustomEvent('kendini-deneyin', { detail: { uygun, toplam: sorular.length } }));
       if (uymayan.length) {
         sonuc.dataset.durum = 'uymuyor';
-        sonuc.append(p('Bu iş size uygun olmayabilir. Şu cevaplar işe uymuyor:'));
-        const ul = document.createElement('ul');
-        uymayan.forEach((s) => { const li = document.createElement('li'); li.textContent = s.dataset.neden!; ul.append(li); });
-        sonuc.append(ul, p('Görüşme için yola çıkmadan önce bir kez daha düşünün. Yine de başvurabilirsiniz.'));
+        sonuc.append(p(`Bu iş size uygun olmayabilir. ${uymayan.length} cevabınız işe uymuyor. Nedeni sorunun altında yazar.`));
+        sonuc.append(p('Görüşme için yola çıkmadan önce bir kez daha düşünün. Yine de başvurabilirsiniz.'));
       } else {
         sonuc.dataset.durum = 'uygun';
         sonuc.append(p('Cevaplarınız bu işe uyuyor. Aşağıdaki formu doldurun.'));
         const a = document.createElement('a'); a.href = '#basvuru'; a.textContent = 'Başvuru formuna gidin';
         sonuc.append(a);
       }
-      sonuc.focus();
-    });
+    };
+
+    form.addEventListener('change', guncelle);
   });
 </script>

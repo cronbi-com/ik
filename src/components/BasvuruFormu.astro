@@ -13,6 +13,8 @@ const deneyim: Secenek = { ad: 'deneyim', etiket: 'Deneyiminiz hangi alanda?', s
 const listeler = [...(rol ? [rol] : []), deneyim, ulasim, aramaSaati];
 // Mesajdaki sıra: ad, rol, puan, deneyim, ulaşım, arama saati.
 const sira = ['ad', ...(rol ? ['rol'] : []), 'puan', 'deneyim', 'ulasim', 'saat'];
+// Eksik listesinde görünen kısa adlar.
+const kisaAdlar: Record<string, string> = { ad: 'Ad soyad', rol: 'Rol', puan: 'Puan', deneyim: 'Deneyim', ulasim: 'Ulaşım süresi', saat: 'Arama saati' };
 const etiketler: Record<string, string> = {
   ad: 'Ad soyad',
   rol: 'Rol',
@@ -22,7 +24,7 @@ const etiketler: Record<string, string> = {
   saat: 'Arama saati',
 };
 ---
-<form class="bf" data-basvuru data-program={program.programAdi} data-numara={iletisim.whatsapp} data-sira={sira.join(',')} data-etiketler={JSON.stringify(etiketler)} novalidate>
+<form class="bf" data-basvuru data-program={program.programAdi} data-numara={iletisim.whatsapp} data-sira={sira.join(',')} data-etiketler={JSON.stringify(etiketler)} data-kisa={JSON.stringify(kisaAdlar)} novalidate>
   <div class="bf__alan">
     <label for="bf-ad">Adınız ve soyadınız</label>
     <input id="bf-ad" name="ad" type="text" autocomplete="name" required minlength="3" />
@@ -57,6 +59,8 @@ const etiketler: Record<string, string> = {
       <p class="bf__hata" id={`bf-${l.ad}-hata`} hidden>Bir seçenek seçin.</p>
     </fieldset>
   ))}
+
+  <div class="bf__eksik" data-bf-eksik aria-live="polite"></div>
 
   <section class="bf__onizleme" aria-labelledby="bf-onizleme-b">
     <h3 id="bf-onizleme-b">WhatsApp’a gidecek mesaj</h3>
@@ -93,6 +97,9 @@ const etiketler: Record<string, string> = {
 
   .bf__hata { margin: 0; color: var(--renk-hata); font-weight: 600; font-size: var(--boy-kucuk); }
   .bf__hata[hidden] { display: none; }
+  .bf__eksik { padding: var(--b-4); border-radius: var(--r-surface); background: var(--renk-hayir-zemin); color: var(--renk-hayir-yazi); font-weight: 600; }
+  .bf__eksik[data-tamam] { background: var(--renk-evet-zemin); color: var(--renk-evet-yazi); }
+  .bf__eksik p { margin: 0; }
   .bf__onizleme { padding: var(--b-4); border-radius: var(--r-panel); background: var(--renk-wa-zemin); }
   .bf__onizleme h3 { font-size: var(--boy-govde); margin-bottom: var(--b-3); }
   .bf__balon { margin-left: var(--b-5); padding: var(--b-3) var(--b-4); border-radius: var(--r-surface); border-top-right-radius: var(--r-micro); background: var(--renk-wa-balon); box-shadow: var(--golge-1); }
@@ -112,6 +119,8 @@ const etiketler: Record<string, string> = {
     const gonder = form.querySelector<HTMLAnchorElement>('[data-bf-gonder]')!;
     const sira = form.dataset.sira!.split(',');
     const etiketler = JSON.parse(form.dataset.etiketler!) as Record<string, string>;
+    const kisa = JSON.parse(form.dataset.kisa!) as Record<string, string>;
+    const eksik = form.querySelector<HTMLElement>('[data-bf-eksik]')!;
 
     const deger = (ad: string) => String(new FormData(form).get(ad) ?? '').trim();
     const alanlar = (): Alan[] => sira.map((ad) => ({ etiket: etiketler[ad], deger: deger(ad) }));
@@ -125,6 +134,12 @@ const etiketler: Record<string, string> = {
         return li;
       }));
       gonder.href = waAdresi(form.dataset.numara!, mesajKur(form.dataset.program!, alanlar()));
+      // Seçilmeyen alanlar adıyla listelenir. Hepsi seçilince olumlu bildirim çıkar.
+      const kalan = sira.filter((ad) => !gecerli(ad)).map((ad) => kisa[ad]);
+      const p = document.createElement('p');
+      p.textContent = kalan.length ? `Şunları henüz seçmediniz: ${kalan.join(', ')}.` : 'Hepsi tamam. Mesajı gönderebilirsiniz.';
+      eksik.replaceChildren(p);
+      eksik.toggleAttribute('data-tamam', kalan.length === 0);
     };
 
     // Hata metni yalnız görünürken alana bağlanır. Böylece ekran okuyucu boş alanı hatalı okumaz.

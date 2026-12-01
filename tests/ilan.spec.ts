@@ -69,24 +69,46 @@ test('yol tarifi düğmesi verilen konumu açar', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Yol tarifini açın/ })).toHaveAttribute('href', 'https://maps.google.com/?daddr=41.0655925,28.8315389');
 });
 
-test('uygunluk testi: eksik, uymayan ve uygun sonuçlar', async ({ page }) => {
+test('uygunluk testi düğmesiz çalışır: sonuç ve eksik sorular hemen görünür', async ({ page }) => {
   await page.goto('segika/');
   const form = page.locator('[data-kendini-deneyin]');
+  await expect(form.getByRole('button', { name: 'Sonucu görün' })).toHaveCount(0);
   const sonuc = form.locator('[data-kd-sonuc]');
-  await form.getByRole('button', { name: 'Sonucu görün' }).click();
-  await expect(sonuc).toHaveAttribute('data-durum', 'eksik');
   const sorular = form.locator('.kd__soru');
   const n = await sorular.count();
-  for (let i = 0; i < n; i++) {
-    const beklenen = await sorular.nth(i).getAttribute('data-beklenen');
-    await sorular.nth(i).locator(`label:has(input[value="${beklenen}"])`).click();
-  }
-  await form.getByRole('button', { name: 'Sonucu görün' }).click();
+  const sec = async (i: number, deger: string) => sorular.nth(i).locator(`label:has(input[value="${deger}"])`).click();
+
+  await sec(0, 'evet');
+  await expect(sonuc).toHaveAttribute('data-durum', 'eksik');
+  await expect(sonuc).toContainText('Şu soruları cevaplamadınız:');
+  await expect(sonuc).toContainText('2. soru');
+  await expect(sonuc).not.toContainText('1. soru');
+
+  for (let i = 1; i < n; i++) await sec(i, (await sorular.nth(i).getAttribute('data-beklenen'))!);
   await expect(sonuc).toHaveAttribute('data-durum', 'uygun');
-  await sorular.nth(0).locator('label:has(input[value="hayir"])').click();
-  await form.getByRole('button', { name: 'Sonucu görün' }).click();
+
+  await sec(0, 'hayir');
   await expect(sonuc).toHaveAttribute('data-durum', 'uymuyor');
-  await expect(sonuc).toContainText('telefonla tanımadığınız');
+  await expect(sorular.nth(0).locator('[data-kd-geri]')).toBeVisible();
+  await expect(sorular.nth(0).locator('[data-kd-geri]')).toContainText('telefonla tanımadığınız');
+  await sec(0, 'evet');
+  await expect(sorular.nth(0).locator('[data-kd-geri]')).toBeHidden();
+  await expect(sonuc).toHaveAttribute('data-durum', 'uygun');
+});
+
+test('başvuru formu seçilmeyen alanları canlı listeler', async ({ page }) => {
+  await page.goto('istoc/');
+  const eksik = page.locator('[data-bf-eksik]');
+  await expect(eksik).toContainText('Şunları henüz seçmediniz:');
+  await expect(eksik).toContainText('Rol');
+  await page.locator('label:has(input[name="rol"][value="Saha pazarlama"])').click();
+  await expect(eksik).not.toContainText('Rol');
+  await expect(eksik).toContainText('Deneyim');
+  await page.locator('#bf-ad').fill('Ayşe Yılmaz');
+  for (const [ad, deger] of [['puan', '7'], ['deneyim', 'Toptan ticaret'], ['ulasim', '30 dakikaya kadar'], ['saat', '09:00 ile 12:00 arası']]) {
+    await page.locator(`label:has(input[name="${ad}"][value="${deger}"])`).click();
+  }
+  await expect(eksik).toContainText('Hepsi tamam.');
 });
 
 test('başvuru formu boşsa hata gösterir, ilk alana odaklanır ve WhatsApp açılmaz', async ({ page }) => {
