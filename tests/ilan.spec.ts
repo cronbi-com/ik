@@ -206,3 +206,10 @@ test('ikna gücü 5 yıldızla seçilir, seçilen ve öncekiler dolar', async ({
   expect(dolu).toEqual([true, true, true, false, false]);
   await expect(page.locator('[data-bf-yildiz-yazi]')).toHaveText('5 yıldızdan 3 yıldız');
 });
+
+test('Segika deneyim listesinde bordro ve başka bir iş seçenekleri yoktur', async ({ page }) => {
+  await page.goto('segika/');
+  await expect(page.locator('input[name="deneyim"]')).toHaveCount(4);
+  await expect(page.locator('input[name="deneyim"][value="Bordro ya da insan kaynakları"]')).toHaveCount(0);
+  await expect(page.locator('input[name="deneyim"][value="Başka bir iş"]')).toHaveCount(0);
+});
