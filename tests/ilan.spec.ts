@@ -58,7 +58,8 @@ test('sayfalar iş ortaklığı çerçevesini ve reklam cümlelerini taşır, ya
     await expect(page.locator('body')).toContainText('Çalışma modelini ilk görüşmede birlikte seçiyoruz.');
     await expect(page.locator('body')).toContainText('Sigortalı çalışma seçeneği de görüşülür.');
     await expect(page.locator('body')).toContainText('Bu iş yalnız veri girişi değildir.');
-    await expect(page.locator('body')).toContainText('Ofis İSTOÇ’ta, M3 İSTOÇ durağının yanında.');
+    await expect(page.locator('body')).toContainText('Ofis Öksüzoğulları Plaza’da, İSTOÇ’un yanında.');
+    expect(await page.locator('body').innerText()).not.toMatch(/M3|durağı/);
     const metin = (await page.locator('body').innerText()).toLocaleLowerCase('tr-TR');
     expect(metin).not.toMatch(/\byaş\b|cinsiyet|kadın aday|erkek aday|iş ilanı/);
   }

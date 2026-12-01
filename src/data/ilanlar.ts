@@ -30,7 +30,7 @@ export const modelCumlesi = 'Çalışma modelini ilk görüşmede birlikte seçi
 export const sigortaCumlesi = 'Sigortalı çalışma seçeneği de görüşülür.';
 
 const saatler = 'Hafta içi 08:30 ile 18:30 arası. Cumartesi 08:30 ile 13:30 arası.';
-const yer = 'Ofis İSTOÇ’ta, M3 İSTOÇ durağının yanında.';
+const yer = 'Ofis Öksüzoğulları Plaza’da, İSTOÇ’un yanında.';
 
 // Ortak form alanları. Meta formuyla aynıdır.
 export const ulasim: Secenek = {
@@ -88,7 +88,7 @@ export const segika: Program = {
     { s: 'Bilgisayarda her aramayı kayda yazabilir misiniz?', beklenen: 'evet', neden: 'Her aramanın sonucu her gün kayıt programına yazılır.' },
     { s: '“Hayır” cevabı alınca uzun süre toparlanamaz mısınız?', beklenen: 'hayir', neden: 'Satışta çok sayıda “hayır” cevabı alınır. Bu işte hemen toparlanmak gerekir.' },
     { s: 'Hafta içi 08:30 ile 18:30 arası, cumartesi 08:30 ile 13:30 arası çalışabilir misiniz?', beklenen: 'evet', neden: 'Çalışma saatleri bunlardır.' },
-    { s: 'Her gün İSTOÇ’taki ofise gelebilir misiniz?', beklenen: 'evet', neden: 'Bu iş İSTOÇ’taki ofiste yapılır.' },
+    { s: 'Her gün Öksüzoğulları Plaza’daki ofise gelebilir misiniz?', beklenen: 'evet', neden: 'Bu iş Öksüzoğulları Plaza’daki ofiste yapılır. Plaza İSTOÇ’un yanındadır.' },
     { s: 'Müşteriye kesin teşvik tutarı söz vermemeyi kabul ediyor musunuz?', beklenen: 'evet', neden: 'Bu işte kesin teşvik tutarı söz vermek yasaktır.' },
   ],
   deneyim: ['Çağrı merkezi', 'Telefonla satış', 'Randevu ya da satış destek', 'Bordro ya da insan kaynakları', 'Başka bir iş', 'Deneyimim yok'],
@@ -149,7 +149,7 @@ export const istoc: Program = {
     { s: 'Her ziyareti ya da aramayı kayda yazabilir misiniz?', beklenen: 'evet', neden: 'Her işin sonucu her gün kayıt programına yazılır.' },
     { s: '“Hayır” cevabı alınca uzun süre toparlanamaz mısınız?', beklenen: 'hayir', neden: 'Satışta çok sayıda “hayır” cevabı alınır. Bu işte hemen toparlanmak gerekir.' },
     { s: 'Hafta içi 08:30 ile 18:30 arası, cumartesi 08:30 ile 13:30 arası çalışabilir misiniz?', beklenen: 'evet', neden: 'Çalışma saatleri bunlardır.' },
-    { s: 'Her gün İSTOÇ’a gelebilir misiniz?', beklenen: 'evet', neden: 'Bu iş İSTOÇ’ta yapılır.' },
+    { s: 'Her gün Öksüzoğulları Plaza’daki ofise gelebilir misiniz?', beklenen: 'evet', neden: 'Ofis Öksüzoğulları Plaza’dadır. Plaza İSTOÇ’un yanındadır.' },
     { s: 'Toptancıya satış garantisi vermemeyi kabul ediyor musunuz?', beklenen: 'evet', neden: 'Bu işte satış garantisi vermek yasaktır.' },
   ],
   // Saha ve telefon rollerinin deneyim seçenekleri birlikte verilir.
@@ -158,7 +158,7 @@ export const istoc: Program = {
     { s: 'Çalışma modeli nedir?', c: `${modelCumlesi} ${sigortaCumlesi}` },
     { s: 'Ne kadar kazanırım?', c: 'Kazanç ilk görüşmede konuşulur. Kazanç garantisi verilmez.' },
     { s: 'İki rolün farkı ne?', c: 'Telefonla CRM rolünde ofisten ararsınız. Saha pazarlama rolünde toptancıları yerinde ziyaret edersiniz.' },
-    { s: 'iStoc ile İSTOÇ aynı şey mi?', c: 'Hayır. İSTOÇ bir ticaret merkezidir. iStoc ayrı bir hizmettir. Ofisimiz İSTOÇ’tadır.' },
+    { s: 'iStoc ile İSTOÇ aynı şey mi?', c: 'Hayır. İSTOÇ bir ticaret merkezidir. iStoc ayrı bir hizmettir. Ofisimiz İSTOÇ’un yanındaki Öksüzoğulları Plaza’dadır.' },
     { s: 'CV’mi nasıl gönderirim?', c: 'Formu doldurup WhatsApp’tan gönderin. CV’nizi WhatsApp’tan isteriz.' },
   ],
 };
@@ -167,5 +167,5 @@ export const basvuruSonrasi = [
   { baslik: 'Formu doldurursunuz.', metin: '“WhatsApp ile gönderin” düğmesine dokunursunuz. WhatsApp açılır. Mesajı siz gönderirsiniz.' },
   { baslik: 'CV’nizi isteriz.', metin: 'Mesajınızı okuruz. CV’nizi WhatsApp’tan isteriz.' },
   { baslik: 'Uygun bulursak sizi ararız.', metin: 'Uygun bulursak sizi formda seçtiğiniz saat aralığında ararız. Sonra sizi görüşmeye çağırırız.' },
-  { baslik: 'Çalışma modelini birlikte seçeriz.', metin: `İlk görüşme İSTOÇ’taki ofiste olur. ${modelCumlesi} ${sigortaCumlesi}` },
+  { baslik: 'Çalışma modelini birlikte seçeriz.', metin: `İlk görüşme Öksüzoğulları Plaza’daki ofiste olur. ${modelCumlesi} ${sigortaCumlesi}` },
 ];

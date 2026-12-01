@@ -13,12 +13,12 @@ Program metinleri 19ekim-politikalar deposundan ve ana oturumdaki Meta kampanyas
 - thoptan.com faydaları: `src/data/degerOnerisi.ts`. Yalnız "ilk günden" sunulan faydalar kullanıldı.
 - Marka kararı: `.revizyon-girdi/thoptan/brif.md`. İSTOÇ marka adı olarak kullanılmaz.
 - Söz verilmeyecek konular: `src/data/politikalar/istoc/kadrolu.ts`, `src/data/onboarding.ts`, `src/data/politikalar/segika/kadrolu.ts`, `src/data/kosullar.ts`.
-- Ofis yeri: `brosur/meta-reklam/veri/istoc-istihdam.json`. Kat ve ofis numarası henüz doğrulanmadı. Sayfada yalnız İstoç, Mahmutbey ve M3 İSTOÇ durağı yazar.
+- Ofis yeri: kullanıcının 1 Aralık 2026 Salı günkü düzeltmesi. Ofis İSTOÇ’un içinde değildir. Ofis İSTOÇ’un yanındaki Öksüzoğulları Plaza’dadır. M3 durağının yanında değildir.
 - Segika faydaları: Segika sitesi (cronbi-com/segikaraca) ve Segika destek ekibi toplantısı.
 
 ## Açık konular
 
 1. **KVKK aydınlatma metni yok.** 19ekim deposu yayından önce aydınlatma metni ister. Metin için veri sorumlusunun unvanı gerekir. Sayfada şimdilik kısa bir bilgi notu var.
-2. **Ofisin kat ve numarası doğrulanmadı.** Harita kullanıcının verdiği konumu açar.
+2. **Ofisin kat ve numarası sayfada yazmıyor.** Harita kullanıcının verdiği konumu açar.
 3. **thoptan.com ile istoc.com ilişkisi.** 19ekim broşürüne göre toptancı thoptan.com ile istoc.com ağına katılır. Program adı kampanyadaki gibi iStoc’tur.
 4. **Günlük hedefler yazılmadı.** Rol kartlarındaki sayılar plan düzeyindedir. Sayfada "çok sayıda arama" gibi genel ifade var.
