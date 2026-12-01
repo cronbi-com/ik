@@ -105,7 +105,6 @@ export const istoc: Program = {
   baslik: 'Toptancılara *iStoc’u* anlatın.',
   giris: 'Toptancı thoptan.com ile istoc.com ağına katılır. Siz bu hizmeti toptancılara ve üreticilere anlatırsınız. Başvurmadan önce bu sayfayı okuyun.',
   bilgiler: [
-    { ad: 'Roller', deger: 'Telefonla CRM ya da saha pazarlama. Rolünüzü formda seçersiniz.', ikon: 'kisi' },
     { ad: 'Çalışma yeri', deger: yer, ikon: 'konum' },
     { ad: 'Çalışma saatleri', deger: saatler, ikon: 'saat' },
   ],

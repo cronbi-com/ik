@@ -272,3 +272,9 @@ test('sayfalarda dert kelimesi geçmez, ihtiyaç kelimesi kullanılır', async (
     expect(metin).toContain('ihtiyacını dinlersiniz.');
   }
 });
+
+test('iStoc üst kartında Roller satırı yoktur', async ({ page }) => {
+  await page.goto('istoc/');
+  await expect(page.locator('.kh__kart dt', { hasText: 'Roller' })).toHaveCount(0);
+  await expect(page.locator('input[name="rol"]')).toHaveCount(2);
+});
