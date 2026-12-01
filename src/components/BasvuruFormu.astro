@@ -4,7 +4,7 @@
 // Her alan mesajda ayrı satırda ve madde olarak yazılır.
 import Ikon from './Ikon.astro';
 import { iletisim } from '../data/ortak';
-import { ulasim, aramaSaati, type Program, type Secenek } from '../data/ilanlar';
+import { ulasim, type Program, type Secenek } from '../data/ilanlar';
 interface Props { program: Program }
 const { program } = Astro.props;
 const puanlar = Array.from({ length: 5 }, (_, i) => String(i + 1));
@@ -12,18 +12,17 @@ const puanlar = Array.from({ length: 5 }, (_, i) => String(i + 1));
 const yildiz = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6.1-.9z';
 const rol: Secenek | null = program.roller.length > 1 ? { ad: 'rol', etiket: 'Hangi rol için başvuruyorsunuz?', secenekler: program.roller.map((r) => r.ad) } : null;
 const deneyim: Secenek = { ad: 'deneyim', etiket: 'Deneyiminiz hangi alanda?', secenekler: program.deneyim };
-const listeler = [...(rol ? [rol] : []), deneyim, ulasim, aramaSaati];
-// Mesajdaki sıra: ad, rol, puan, deneyim, ulaşım, arama saati.
-const sira = ['ad', ...(rol ? ['rol'] : []), 'puan', 'deneyim', 'ulasim', 'saat'];
+const listeler = [...(rol ? [rol] : []), deneyim, ulasim];
+// Mesajdaki sıra: ad, rol, puan, deneyim, ulaşım.
+const sira = ['ad', ...(rol ? ['rol'] : []), 'puan', 'deneyim', 'ulasim'];
 // Eksik listesinde görünen kısa adlar.
-const kisaAdlar: Record<string, string> = { ad: 'Ad soyad', rol: 'Rol', puan: 'Puan', deneyim: 'Deneyim', ulasim: 'Ulaşım süresi', saat: 'Arama saati' };
+const kisaAdlar: Record<string, string> = { ad: 'Ad soyad', rol: 'Rol', puan: 'Puan', deneyim: 'Deneyim', ulasim: 'Ulaşım süresi' };
 const etiketler: Record<string, string> = {
   ad: 'Ad soyad',
   rol: 'Rol',
   puan: 'Satış için pazarlama ve ikna gücü (1-5)',
   deneyim: 'Deneyim',
   ulasim: 'İSTOÇ’a tek yön ulaşım süresi',
-  saat: 'Arama saati',
 };
 ---
 <form class="bf" data-basvuru data-program={program.programAdi} data-numara={iletisim.whatsapp} data-sira={sira.join(',')} data-etiketler={JSON.stringify(etiketler)} data-kisa={JSON.stringify(kisaAdlar)} novalidate>

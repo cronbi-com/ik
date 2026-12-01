@@ -21,7 +21,7 @@ Sayfalar Meta reklam kampanyasının bitiş adresleridir. Çalışma modeli ilk 
 
 ## Başvuru formu
 
-Form alanları Meta başvuru formuyla aynıdır. Alanlar şunlardır: ad soyad, rol (yalnız iStoc), ikna gücü (5 yıldız), deneyim, ulaşım süresi ve arama saati.
+Form alanları Meta başvuru formuyla aynıdır. Alanlar şunlardır: ad soyad, rol (yalnız iStoc), ikna gücü (5 yıldız), deneyim ve ulaşım süresi.
 
 Form sunucuya veri göndermez. Mesaj tarayıcıda hazırlanır. Her alan mesajda ayrı satırda ve madde olarak yazılır. Düğmeye dokununca WhatsApp açılır. Mesajı başvuran kişi gönderir.
 

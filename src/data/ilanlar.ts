@@ -38,11 +38,6 @@ export const ulasim: Secenek = {
   etiket: 'İSTOÇ’a tek yön ulaşım süreniz',
   secenekler: ['30 dakikaya kadar', '60 dakikaya kadar', 'Henüz bilmiyorum'],
 };
-export const aramaSaati: Secenek = {
-  ad: 'saat',
-  etiket: 'Sizi hangi saatte arayalım?',
-  secenekler: ['09:00 ile 12:00 arası', '12:00 ile 15:00 arası', '15:00 ile 18:00 arası'],
-};
 
 const crmGunu = (kimi: string) => [
   { baslik: 'Telefonla ararsınız.', metin: `${kimi} telefonla ararsınız.` },
@@ -166,6 +161,6 @@ export const istoc: Program = {
 export const basvuruSonrasi = [
   { baslik: 'Formu doldurursunuz.', metin: '“WhatsApp ile gönderin” düğmesine dokunursunuz. WhatsApp açılır. Mesajı siz gönderirsiniz.' },
   { baslik: 'CV’nizi isteriz.', metin: 'Mesajınızı okuruz. CV’nizi WhatsApp’tan isteriz.' },
-  { baslik: 'Uygun bulursak sizi ararız.', metin: 'Uygun bulursak sizi formda seçtiğiniz saat aralığında ararız. Sonra sizi görüşmeye çağırırız.' },
+  { baslik: 'Uygun bulursak sizi ararız.', metin: 'Uygun bulursak sizi ararız. Sonra sizi görüşmeye çağırırız.' },
   { baslik: 'Çalışma modelini birlikte seçeriz.', metin: `İlk görüşme Öksüzoğulları Plaza’daki ofiste olur. ${modelCumlesi} ${sigortaCumlesi}` },
 ];

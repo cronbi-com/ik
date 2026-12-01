@@ -106,7 +106,7 @@ test('başvuru formu seçilmeyen alanları canlı listeler', async ({ page }) =>
   await expect(eksik).not.toContainText('Rol');
   await expect(eksik).toContainText('Deneyim');
   await page.locator('#bf-ad').fill('Ayşe Yılmaz');
-  for (const [ad, deger] of [['puan', '3'], ['deneyim', 'Toptan ticaret'], ['ulasim', '30 dakikaya kadar'], ['saat', '09:00 ile 12:00 arası']]) {
+  for (const [ad, deger] of [['puan', '3'], ['deneyim', 'Toptan ticaret'], ['ulasim', '30 dakikaya kadar']]) {
     await page.locator(`label:has(input[name="${ad}"][value="${deger}"])`).click();
   }
   await expect(eksik).toContainText('Hepsi tamam.');
@@ -116,7 +116,7 @@ test('başvuru formu boşsa hata gösterir, ilk alana odaklanır ve WhatsApp aç
   await waYakala(page);
   await page.goto('istoc/');
   await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
-  for (const a of ['ad', 'rol', 'puan', 'deneyim', 'ulasim', 'saat']) await expect(page.locator(`#bf-${a}-hata`)).toBeVisible();
+  for (const a of ['ad', 'rol', 'puan', 'deneyim', 'ulasim']) await expect(page.locator(`#bf-${a}-hata`)).toBeVisible();
   await expect(page.locator('#bf-ad')).toBeFocused();
   expect(page.url()).toContain('/istoc/');
 });
@@ -145,7 +145,6 @@ test('iStoc formu mesajı gösterir ve WhatsApp’ı her alan ayrı satırda aç
   await sec(page, 'puan', '3');
   await sec(page, 'deneyim', 'Emlak danışmanlığı');
   await sec(page, 'ulasim', '60 dakikaya kadar');
-  await sec(page, 'saat', '12:00 ile 15:00 arası');
   const onizleme = page.locator('[data-bf-onizleme] li');
   await expect(onizleme).toHaveText([
     '- Ad soyad: Ayşe Yılmaz',
@@ -153,7 +152,6 @@ test('iStoc formu mesajı gösterir ve WhatsApp’ı her alan ayrı satırda aç
     '- Satış için pazarlama ve ikna gücü (1-5): 3',
     '- Deneyim: Emlak danışmanlığı',
     '- İSTOÇ’a tek yön ulaşım süresi: 60 dakikaya kadar',
-    '- Arama saati: 12:00 ile 15:00 arası',
   ]);
   const bag = page.getByRole('link', { name: 'WhatsApp ile gönderin' });
   const adres = (await bag.getAttribute('href'))!;
@@ -161,7 +159,7 @@ test('iStoc formu mesajı gösterir ve WhatsApp’ı her alan ayrı satırda aç
   const satirlar = decodeURIComponent(adres.split('text=')[1]).split('\n');
   expect(satirlar).toContain('Program: iStoc iş ortaklığı programı');
   expect(satirlar).toContain('- Rol: Saha pazarlama');
-  expect(satirlar).toContain('- Arama saati: 12:00 ile 15:00 arası');
+  expect(satirlar.some((x) => x.includes('Arama saati'))).toBe(false);
   expect(satirlar.at(-1)).toBe('CV’mi WhatsApp’tan gönderebilirim.');
   await bag.click();
   await expect(page).toHaveURL(/^https:\/\/wa\.me\/905322951080\?text=/);
@@ -218,4 +216,12 @@ test('ulaşım süresi üç seçenektir', async ({ page }) => {
   await page.goto('istoc/');
   const degerler = await page.locator('input[name="ulasim"]').evaluateAll((es) => es.map((e) => (e as HTMLInputElement).value));
   expect(degerler).toEqual(['30 dakikaya kadar', '60 dakikaya kadar', 'Henüz bilmiyorum']);
+});
+
+test('arama saati sorusu formda yoktur', async ({ page }) => {
+  for (const s of ['segika/', 'istoc/']) {
+    await page.goto(s);
+    await expect(page.locator('input[name="saat"]')).toHaveCount(0);
+    await expect(page.getByText('Sizi hangi saatte arayalım?')).toHaveCount(0);
+  }
 });
