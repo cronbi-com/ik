@@ -366,3 +366,17 @@ test('rol seçilmeden alt bilgi ve başka bilgi görünmez', async ({ page }) =>
   const metin = await page.locator('body').innerText();
   expect(metin).not.toMatch(/Öksüzoğulları|08:30|komisyon|Başvurun\b/);
 });
+
+test('rol seçim ekranı 320 px telefonda kaydırmadan tek ekrana sığar', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('istoc/');
+  const kartlar = page.locator('[data-rol-sec]');
+  await expect(kartlar).toHaveCount(2);
+  for (const k of await kartlar.all()) {
+    const b = (await k.boundingBox())!;
+    expect(b.y + b.height).toBeLessThanOrEqual(568);
+    expect(b.height).toBeGreaterThanOrEqual(48);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(568);
+  await expect(page.getByText('Bu rolü seçin')).toHaveCount(0);
+});
