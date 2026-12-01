@@ -106,7 +106,7 @@ test('başvuru formu seçilmeyen alanları canlı listeler', async ({ page }) =>
   await expect(eksik).not.toContainText('Rol');
   await expect(eksik).toContainText('Deneyim');
   await page.locator('#bf-ad').fill('Ayşe Yılmaz');
-  for (const [ad, deger] of [['puan', '7'], ['deneyim', 'Toptan ticaret'], ['ulasim', '30 dakikaya kadar'], ['saat', '09:00 ile 12:00 arası']]) {
+  for (const [ad, deger] of [['puan', '3'], ['deneyim', 'Toptan ticaret'], ['ulasim', '30 dakikaya kadar'], ['saat', '09:00 ile 12:00 arası']]) {
     await page.locator(`label:has(input[name="${ad}"][value="${deger}"])`).click();
   }
   await expect(eksik).toContainText('Hepsi tamam.');
@@ -142,7 +142,7 @@ test('iStoc formu mesajı gösterir ve WhatsApp’ı her alan ayrı satırda aç
   await page.goto('istoc/');
   await page.locator('#bf-ad').fill('Ayşe Yılmaz');
   await sec(page, 'rol', 'Saha pazarlama');
-  await sec(page, 'puan', '7');
+  await sec(page, 'puan', '3');
   await sec(page, 'deneyim', 'Emlak danışmanlığı');
   await sec(page, 'ulasim', '31 ile 45 dakika');
   await sec(page, 'saat', '12:00 ile 15:00 arası');
@@ -150,7 +150,7 @@ test('iStoc formu mesajı gösterir ve WhatsApp’ı her alan ayrı satırda aç
   await expect(onizleme).toHaveText([
     '- Ad soyad: Ayşe Yılmaz',
     '- Rol: Saha pazarlama',
-    '- Satış için pazarlama ve ikna gücü (1-10): 7',
+    '- Satış için pazarlama ve ikna gücü (1-5): 3',
     '- Deneyim: Emlak danışmanlığı',
     '- İSTOÇ’a tek yön ulaşım süresi: 31 ile 45 dakika',
     '- Arama saati: 12:00 ile 15:00 arası',
@@ -175,10 +175,10 @@ test('telefon numarası WhatsApp’ı olmayan kişi için görünür', async ({ 
 test('puan seçeneklerinde klavye odağı alt çizgiyle görünür, halka yoktur', async ({ page }, info) => {
   test.skip(!info.project.name.includes('masaustu'), 'Klavye gerekir.');
   await page.goto('segika/');
-  await page.locator('.bf__puan input').first().check({ force: true });
+  await page.locator('.bf__yildiz input').first().check({ force: true });
   await page.keyboard.press('Tab');
-  await page.locator('.bf__puan input').first().focus();
-  const stil = await page.locator('.bf__puan span').first().evaluate((e) => ({ golge: getComputedStyle(e).boxShadow, cizgi: getComputedStyle(e).outlineStyle }));
+  await page.locator('.bf__yildiz input').first().focus();
+  const stil = await page.locator('.bf__yildiz span').first().evaluate((e) => ({ golge: getComputedStyle(e).boxShadow, cizgi: getComputedStyle(e).outlineStyle }));
   // Çizgi öğeden açık bir boşlukla ayrılır. Böylece dolu seçenekte de görünür.
   expect(stil.golge).toMatch(/rgb\(255, 255, 255\) 0px 2px 0px 0px/);
   expect(stil.golge).toContain('5px');
@@ -193,4 +193,16 @@ test('kaldırılan bölümler sayfada yoktur', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Bu iş size uyar mı?' })).toHaveCount(0);
     await expect(page.getByText('Bu iş size uymaz, eğer:')).toHaveCount(0);
   }
+});
+
+test('ikna gücü 5 yıldızla seçilir, seçilen ve öncekiler dolar', async ({ page }) => {
+  await page.goto('segika/');
+  const yildizlar = page.locator('.bf__yildiz');
+  await expect(yildizlar).toHaveCount(5);
+  await expect(page.locator('input[name="puan"]')).toHaveCount(5);
+  await expect(page.getByRole('radio', { name: '3 yıldız' })).toHaveCount(1);
+  await yildizlar.nth(2).click();
+  const dolu = await yildizlar.evaluateAll((es) => es.map((e) => e.hasAttribute('data-dolu') || getComputedStyle(e.querySelector('svg')!).fill !== 'none'));
+  expect(dolu).toEqual([true, true, true, false, false]);
+  await expect(page.locator('[data-bf-yildiz-yazi]')).toHaveText('5 yıldızdan 3 yıldız');
 });

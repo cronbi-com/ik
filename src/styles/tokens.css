@@ -31,6 +31,10 @@
   --renk-wa-zemin: #ece5dd; /* WhatsApp sohbet zemini */
   --renk-wa-balon: #dcf8c6; /* gönderilen mesaj balonu */
 
+  /* Puan yıldızı. Dolu yıldız kehribar renklidir. */
+  --renk-yildiz: #f5b301;
+  --renk-yildiz-cizgi: #b97f00;
+
   /* Varsayılan vurgu. Sayfa gövdesi bunu kendi rengiyle değiştirir. */
   --vurgu: #12613a;
   --vurgu-koyu: #0d4a2c;

@@ -7,7 +7,9 @@ import { iletisim } from '../data/ortak';
 import { ulasim, aramaSaati, type Program, type Secenek } from '../data/ilanlar';
 interface Props { program: Program }
 const { program } = Astro.props;
-const puanlar = Array.from({ length: 10 }, (_, i) => String(i + 1));
+const puanlar = Array.from({ length: 5 }, (_, i) => String(i + 1));
+// Yıldızın dolu çizimi. İkon çizgisiyle aynı biçimdedir.
+const yildiz = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6.1-.9z';
 const rol: Secenek | null = program.roller.length > 1 ? { ad: 'rol', etiket: 'Hangi rol için başvuruyorsunuz?', secenekler: program.roller.map((r) => r.ad) } : null;
 const deneyim: Secenek = { ad: 'deneyim', etiket: 'Deneyiminiz hangi alanda?', secenekler: program.deneyim };
 const listeler = [...(rol ? [rol] : []), deneyim, ulasim, aramaSaati];
@@ -18,7 +20,7 @@ const kisaAdlar: Record<string, string> = { ad: 'Ad soyad', rol: 'Rol', puan: 'P
 const etiketler: Record<string, string> = {
   ad: 'Ad soyad',
   rol: 'Rol',
-  puan: 'Satış için pazarlama ve ikna gücü (1-10)',
+  puan: 'Satış için pazarlama ve ikna gücü (1-5)',
   deneyim: 'Deneyim',
   ulasim: 'İSTOÇ’a tek yön ulaşım süresi',
   saat: 'Arama saati',
@@ -43,11 +45,17 @@ const etiketler: Record<string, string> = {
 
   <fieldset class="bf__alan" aria-describedby="bf-puan-aciklama">
     <legend>Satış için pazarlama ve ikna gücünüze kaç puan verirsiniz?</legend>
-    <p class="bf__aciklama" id="bf-puan-aciklama">1 en düşük, 10 en yüksek puandır. Kendinize dürüst puan verin.</p>
-    <div class="bf__puanlar">
-      {puanlar.map((p) => <label class="bf__puan"><input type="radio" name="puan" value={p} required /><span>{p}</span></label>)}
+    <p class="bf__aciklama" id="bf-puan-aciklama">1 yıldız en düşük, 5 yıldız en yüksek puandır. Kendinize dürüst puan verin.</p>
+    <div class="bf__yildizlar">
+      {puanlar.map((p) => (
+        <label class="bf__yildiz">
+          <input type="radio" name="puan" value={p} required aria-label={`${p} yıldız`} />
+          <span><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true" focusable="false"><path d={yildiz} /></svg></span>
+        </label>
+      ))}
+      <span class="bf__yildiz-yazi" data-bf-yildiz-yazi aria-hidden="true">Seçilmedi</span>
     </div>
-    <p class="bf__hata" id="bf-puan-hata" hidden>Kendinize 1 ile 10 arasında bir puan verin.</p>
+    <p class="bf__hata" id="bf-puan-hata" hidden>Kendinize 1 ile 5 arasında yıldız verin.</p>
   </fieldset>
 
   {listeler.filter((l) => l.ad !== 'rol').map((l) => (
@@ -82,17 +90,30 @@ const etiketler: Record<string, string> = {
   .bf input[aria-invalid='true'] { border-color: var(--renk-hata); }
   .bf__aciklama { margin: 0; color: var(--renk-soluk); font-size: var(--boy-kucuk); }
 
-  .bf__puanlar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--b-2); }
+  .bf__yildizlar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--b-1); max-width: 20rem; }
+  .bf__yildiz { position: relative; cursor: pointer; }
+  .bf__yildiz input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .bf__yildiz span { display: grid; place-items: center; width: 100%; height: var(--dokunma); border-radius: var(--r-control); color: var(--vurgu); transition: transform var(--sure-kisa) var(--egri); }
+  .bf__yildiz svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; transition: fill var(--sure-kisa) var(--egri); }
+  /* Seçilen yıldız ve ondan önceki yıldızlar dolar. */
+  .bf__yildiz:has(input:checked) svg, .bf__yildiz:has(~ .bf__yildiz input:checked) svg { fill: var(--renk-yildiz); stroke: var(--renk-yildiz-cizgi); }
+  /* Fare üstündeyken seçilecek yıldızlar önceden gösterilir. */
+  @media (hover: hover) {
+    .bf__yildizlar:hover .bf__yildiz svg { fill: none; stroke: currentColor; }
+    .bf__yildizlar:hover .bf__yildiz:hover svg, .bf__yildizlar:hover .bf__yildiz:has(~ .bf__yildiz:hover) svg { fill: var(--renk-yildiz); stroke: var(--renk-yildiz-cizgi); }
+    .bf__yildiz:hover span { transform: scale(1.08); }
+  }
+  .bf__yildiz input[aria-invalid='true'] + span { color: var(--renk-hata); }
+  .bf__yildiz-yazi { grid-column: 1 / -1; font-size: var(--boy-kucuk); font-weight: 600; color: var(--renk-soluk); }
   .bf__liste { display: grid; gap: var(--b-2); }
-  .bf__puan, .bf__secim { position: relative; cursor: pointer; }
-  .bf__puan input, .bf__secim input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-  .bf__puan span, .bf__secim span { display: flex; align-items: center; min-height: var(--dokunma); border-radius: var(--r-control); background: var(--renk-zemin); box-shadow: inset 0 0 0 1px var(--renk-cizgi); font-weight: 600; transition: background-color var(--sure-kisa) var(--egri), color var(--sure-kisa) var(--egri); }
-  .bf__puan span { justify-content: center; }
+  .bf__secim { position: relative; cursor: pointer; }
+  .bf__secim input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .bf__secim span { display: flex; align-items: center; min-height: var(--dokunma); border-radius: var(--r-control); background: var(--renk-zemin); box-shadow: inset 0 0 0 1px var(--renk-cizgi); font-weight: 600; transition: background-color var(--sure-kisa) var(--egri), color var(--sure-kisa) var(--egri); }
   .bf__secim span { padding: var(--b-2) var(--b-4); }
-  .bf__puan:hover span, .bf__secim:hover span { box-shadow: inset 0 0 0 1px var(--vurgu); }
-  .bf__puan input:checked + span, .bf__secim input:checked + span { background: var(--vurgu); color: var(--vurgu-yazi); box-shadow: none; }
-  .bf__puan input[aria-invalid='true'] + span, .bf__secim input[aria-invalid='true'] + span { box-shadow: inset 0 0 0 1px var(--renk-hata); }
-  :global(html[data-klavye]) .bf__puan input:focus-visible + span,
+  .bf__secim:hover span { box-shadow: inset 0 0 0 1px var(--vurgu); }
+  .bf__secim input:checked + span { background: var(--vurgu); color: var(--vurgu-yazi); box-shadow: none; }
+  .bf__secim input[aria-invalid='true'] + span { box-shadow: inset 0 0 0 1px var(--renk-hata); }
+  :global(html[data-klavye]) .bf__yildiz input:focus-visible + span,
   :global(html[data-klavye]) .bf__secim input:focus-visible + span { box-shadow: 0 2px 0 0 var(--renk-yuzey), 0 calc(2px + var(--odak-kalinlik)) 0 0 var(--renk-odak); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 
   .bf__hata { margin: 0; color: var(--renk-hata); font-weight: 600; font-size: var(--boy-kucuk); }
@@ -121,6 +142,7 @@ const etiketler: Record<string, string> = {
     const etiketler = JSON.parse(form.dataset.etiketler!) as Record<string, string>;
     const kisa = JSON.parse(form.dataset.kisa!) as Record<string, string>;
     const eksik = form.querySelector<HTMLElement>('[data-bf-eksik]')!;
+    const yildizYazi = form.querySelector<HTMLElement>('[data-bf-yildiz-yazi]')!;
 
     const deger = (ad: string) => String(new FormData(form).get(ad) ?? '').trim();
     const alanlar = (): Alan[] => sira.map((ad) => ({ etiket: etiketler[ad], deger: deger(ad) }));
@@ -140,6 +162,7 @@ const etiketler: Record<string, string> = {
       p.textContent = kalan.length ? `Şunları henüz seçmediniz: ${kalan.join(', ')}.` : 'Hepsi tamam. Mesajı gönderebilirsiniz.';
       eksik.replaceChildren(p);
       eksik.toggleAttribute('data-tamam', kalan.length === 0);
+      yildizYazi.textContent = deger('puan') ? `5 yıldızdan ${deger('puan')} yıldız` : 'Seçilmedi';
     };
 
     // Hata metni yalnız görünürken alana bağlanır. Böylece ekran okuyucu boş alanı hatalı okumaz.
