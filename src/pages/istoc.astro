@@ -8,8 +8,24 @@ import Ikon from '../components/Ikon.astro';
 import IlanIcerik from '../components/IlanIcerik.astro';
 import { istocCrm, istocSaha } from '../data/ilanlar';
 const roller = [
-  { kod: 'crm', ilan: istocCrm, ad: 'Telefonla CRM', ikon: 'telefon', metin: 'Ofiste, telefonla' },
-  { kod: 'saha', ilan: istocSaha, ad: 'Saha pazarlama', ikon: 'magaza', metin: 'Sahada, yüz yüze' },
+  {
+    kod: 'crm', ilan: istocCrm, ad: 'Telefonla CRM', ikon: 'telefon', metin: 'Ofiste, telefonla', secim: 'Telefonla CRM’i seçiyorum',
+    fark: [
+      { soru: 'Nerede?', cevap: 'Ofiste, masa başında.' },
+      { soru: 'Nasıl?', cevap: 'Telefonla ve WhatsApp’la konuşursunuz.' },
+      { soru: 'Gün', cevap: 'Toptancıları arar, tanıtım randevusu ayarlarsınız.' },
+      { soru: 'Size uyar, eğer', cevap: 'telefonda rahat konuşuyorsanız.' },
+    ],
+  },
+  {
+    kod: 'saha', ilan: istocSaha, ad: 'Saha pazarlama', ikon: 'magaza', metin: 'Sahada, yüz yüze', secim: 'Saha pazarlamayı seçiyorum',
+    fark: [
+      { soru: 'Nerede?', cevap: 'Sahada, toptancıların yanında.' },
+      { soru: 'Nasıl?', cevap: 'Yüz yüze konuşursunuz.' },
+      { soru: 'Gün', cevap: 'Toptancıları ziyaret eder, iStoc’u gösterirsiniz.' },
+      { soru: 'Size uyar, eğer', cevap: 'gün boyu yürümek sizi yormuyorsa.' },
+    ],
+  },
 ];
 ---
 <Taban baslik="iStoc iş ortaklığı programı" aciklama="iStoc iş ortaklığı programı. Önce rolünüzü seçin: telefonla CRM ya da saha pazarlama." vurgu="istoc" marka="iStoc">
@@ -30,12 +46,18 @@ const roller = [
       </ul>
       <dialog class="rk__pencere" data-rol-onay aria-labelledby="rk-onay-b" aria-describedby="rk-onay-m">
         <form method="dialog" class="rk__pencere-ic">
-          <h2 id="rk-onay-b">Emin misiniz?</h2>
-          <p id="rk-onay-m"><strong data-rol-onay-ad></strong> rolünü seçtiniz. Bu seçimi sonra değiştiremezsiniz.</p>
-          <div class="rk__pencere-dugmeler">
-            <button class="dugme dugme--ana dugme--genis" value="evet">Evet, bu rolü seçiyorum</button>
-            <button class="dugme dugme--ikincil dugme--genis" value="vazgec">Vazgeç</button>
-          </div>
+          <h2 id="rk-onay-b">İki rolün farkı</h2>
+          <p id="rk-onay-m" class="rk__uyari">Okuyun, sonra rolünüzü seçin. Seçtiğiniz rolü sonra değiştiremezsiniz.</p>
+          {roller.map((r) => (
+            <section class="rk__rol" data-rol-blok={r.kod} aria-labelledby={`rk-rol-${r.kod}`}>
+              <h3 id={`rk-rol-${r.kod}`}><span class="rk__rol-ikon"><Ikon ad={r.ikon} boyut={22} /></span>{r.ad}</h3>
+              <dl>
+                {r.fark.map((f) => <div><dt>{f.soru}</dt><dd>{f.cevap}</dd></div>)}
+              </dl>
+              <button class="dugme dugme--ana dugme--genis" value={r.kod}>{r.secim}</button>
+            </section>
+          ))}
+          <button class="dugme dugme--ikincil dugme--genis" value="vazgec">Vazgeç</button>
         </form>
       </dialog>
       <noscript><p class="rk__not">Rol sayfasını görmek için tarayıcınızda JavaScript açık olmalı.</p></noscript>
@@ -70,7 +92,7 @@ const roller = [
           a.addEventListener('click', function (e) {
             if (!pencere || typeof pencere.showModal !== 'function') {
               e.preventDefault();
-              if (window.confirm(a.getAttribute('data-rol-ad') + ' rolünü seçtiniz. Bu seçimi sonra değiştiremezsiniz. Emin misiniz?')) {
+              if (window.confirm(a.getAttribute('data-rol-ad') + ' rolünü seçiyorsunuz. Bu seçimi sonra değiştiremezsiniz. Emin misiniz?')) {
                 yaz(a.getAttribute('data-rol-sec'));
                 location.replace('?rol=' + a.getAttribute('data-rol-sec'));
               }
@@ -78,18 +100,23 @@ const roller = [
             }
             e.preventDefault();
             secilen = a;
-            pencere.querySelector('[data-rol-onay-ad]').textContent = a.getAttribute('data-rol-ad');
             pencere.returnValue = '';
             pencere.showModal();
+            // Dokunulan rolün bloğu öne çıkar ve görünür olur.
+            pencere.querySelectorAll('[data-rol-blok]').forEach(function (b) {
+              b.toggleAttribute('data-one-cikan', b.getAttribute('data-rol-blok') === a.getAttribute('data-rol-sec'));
+            });
+            pencere.scrollTop = 0;
           });
         });
         if (pencere) {
           // Pencere dışına dokunmak vazgeçmek demektir.
           pencere.addEventListener('click', function (e) { if (e.target === pencere) pencere.close('vazgec'); });
           pencere.addEventListener('close', function () {
-            if (pencere.returnValue === 'evet' && secilen) {
-              yaz(secilen.getAttribute('data-rol-sec'));
-              location.replace('?rol=' + secilen.getAttribute('data-rol-sec'));
+            var deger = pencere.returnValue;
+            if (gecerli(deger)) {
+              yaz(deger);
+              location.replace('?rol=' + deger);
             } else if (secilen) {
               secilen.focus();
             }
@@ -131,11 +158,18 @@ const roller = [
   .rk__metin { font-size: var(--boy-kucuk); color: var(--renk-soluk); }
   .rk__pencere { width: min(calc(100vw - 2 * var(--kenar)), 26rem); max-width: none; margin: auto; padding: 0; border: 0; border-radius: var(--r-shell); background: var(--renk-yuzey); color: var(--renk-murekkep); box-shadow: var(--golge-3); --renk-odak: var(--vurgu); }
   .rk__pencere::backdrop { background: var(--renk-perde); }
-  .rk__pencere-ic { display: grid; gap: var(--b-3); padding: var(--b-6) var(--b-5) var(--b-5); }
+  .rk__pencere { max-height: calc(100dvh - 2 * var(--b-4)); overflow: auto; overscroll-behavior: contain; }
+  .rk__pencere-ic { display: grid; gap: var(--b-4); padding: var(--b-5); }
   .rk__pencere h2 { margin: 0; font-size: var(--boy-buyuk); }
-  .rk__pencere p { margin: 0 0 var(--b-3); color: var(--renk-soluk); }
-  .rk__pencere strong { color: var(--renk-murekkep); }
-  .rk__pencere-dugmeler { display: grid; gap: var(--b-2); }
+  .rk__uyari { margin: 0; color: var(--renk-soluk); }
+  .rk__rol { display: grid; gap: var(--b-3); padding: var(--b-4); border-radius: var(--r-panel); background: var(--renk-zemin); transition: background-color var(--sure-orta) var(--egri); }
+  .rk__rol[data-one-cikan] { background: var(--vurgu-acik); }
+  .rk__rol h3 { display: flex; align-items: center; gap: var(--b-3); margin: 0; font-size: var(--boy-orta); }
+  .rk__rol-ikon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--r-control); background: var(--vurgu); color: var(--vurgu-yazi); }
+  .rk__rol dl { display: grid; gap: var(--b-2); margin: 0; }
+  .rk__rol dl div { display: grid; gap: 0; }
+  .rk__rol dt { font-size: var(--boy-kucuk); font-weight: 700; color: var(--vurgu); }
+  .rk__rol dd { margin: 0; font-size: var(--boy-kucuk); }
   @media (prefers-reduced-motion: no-preference) {
     .rk__pencere[open] { animation: rk-pencere var(--sure-orta) var(--egri); }
   }

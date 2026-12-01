@@ -319,7 +319,7 @@ test('iStoc sayfası rol seçmeden ilerlemez, seçince adres değişir ve seçim
   await expect(page.locator('[data-basvuru]')).toHaveCount(0);
   await expect(page.locator('[data-kendini-deneyin]')).toHaveCount(0);
   await kapi.getByRole('link', { name: /Saha pazarlama/ }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Evet, bu rolü seçiyorum' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Saha pazarlamayı seçiyorum' }).click();
   await expect(page).toHaveURL(/\/istoc\/\?rol=saha$/);
   await expect(page.locator('[data-rol-kapi]')).toHaveCount(0);
   await expect(page.locator('[data-basvuru]')).toHaveCount(1);
@@ -346,7 +346,7 @@ test('rol seçim ekranında üstteki Başvurun düğmesi görünmez', async ({ p
 test('rol seçilince kilitlenir: adres, geri tuşu ve parametresiz adres seçimi değiştirmez', async ({ page }) => {
   await page.goto('istoc/');
   await page.locator('[data-rol-kapi]').getByRole('link', { name: /Saha pazarlama/ }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Evet, bu rolü seçiyorum' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Saha pazarlamayı seçiyorum' }).click();
   await expect(page).toHaveURL(/\?rol=saha$/);
   await page.goto('istoc/?rol=crm');
   await expect(page).toHaveURL(/\?rol=saha$/);
@@ -383,14 +383,16 @@ test('rol seçim ekranı 320 px telefonda kaydırmadan tek ekrana sığar', asyn
   await expect(page.getByText('Bu rolü seçin')).toHaveCount(0);
 });
 
-test('rol seçilince onay penceresi açılır, vazgeçince seçim yapılmaz', async ({ page }) => {
+test('rol penceresi iki rolün farkını anlatır, kişi pencerede seçer, vazgeçince seçim yapılmaz', async ({ page }) => {
   await page.goto('istoc/');
   await page.locator('[data-rol-sec="crm"]').click();
   const pencere = page.getByRole('dialog');
   await expect(pencere).toBeVisible();
-  await expect(pencere).toContainText('Emin misiniz?');
-  await expect(pencere).toContainText('Telefonla CRM');
-  await expect(pencere).toContainText('sonra değiştiremezsiniz');
+  await expect(pencere).toContainText('İki rolün farkı');
+  for (const metin of ['Ofiste', 'Sahada', 'Telefonla', 'Yüz yüze', 'sonra değiştiremezsiniz']) await expect(pencere).toContainText(metin);
+  await expect(pencere.getByRole('button', { name: 'Telefonla CRM’i seçiyorum' })).toBeVisible();
+  await expect(pencere.getByRole('button', { name: 'Saha pazarlamayı seçiyorum' })).toBeVisible();
+
   await pencere.getByRole('button', { name: 'Vazgeç' }).click();
   await expect(pencere).toBeHidden();
   await expect(page).not.toHaveURL(/rol=/);
@@ -403,7 +405,15 @@ test('rol seçilince onay penceresi açılır, vazgeçince seçim yapılmaz', as
   await expect(page).not.toHaveURL(/rol=/);
 
   await page.locator('[data-rol-sec="saha"]').click();
-  await expect(pencere).toContainText('Saha pazarlama');
-  await pencere.getByRole('button', { name: 'Evet, bu rolü seçiyorum' }).click();
-  await expect(page).toHaveURL(/\?rol=saha$/);
+  await pencere.getByRole('button', { name: 'Telefonla CRM’i seçiyorum' }).click();
+  await expect(page).toHaveURL(/\?rol=crm$/);
+  await expect(page.locator('[data-basvuru]')).toHaveCount(1);
+  await expect(page.locator('input[name="deneyim"][value="Çağrı merkezi"]')).toHaveCount(1);
+});
+
+test('rol penceresi başlığıyla birlikte en üstten açılır', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('istoc/');
+  await page.locator('[data-rol-sec="saha"]').click();
+  await expect(page.getByRole('heading', { name: 'İki rolün farkı' })).toBeInViewport();
 });
