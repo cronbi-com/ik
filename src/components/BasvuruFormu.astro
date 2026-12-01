@@ -2,6 +2,7 @@
 // Başvuru formu. Alanlar Meta başvuru formuyla aynıdır.
 // Veriler sunucuya gitmez. Mesaj tarayıcıda hazırlanır ve WhatsApp'ta açılır.
 // Her alan mesajda ayrı satırda ve madde olarak yazılır.
+import Ikon from './Ikon.astro';
 import { iletisim } from '../data/ortak';
 import { ulasim, aramaSaati, type Program, type Secenek } from '../data/ilanlar';
 interface Props { program: Program }
@@ -59,16 +60,16 @@ const etiketler: Record<string, string> = {
 
   <section class="bf__onizleme" aria-labelledby="bf-onizleme-b">
     <h3 id="bf-onizleme-b">WhatsApp’a gidecek mesaj</h3>
-    <ul data-bf-onizleme></ul>
+    <div class="bf__balon"><ul data-bf-onizleme></ul></div>
   </section>
 
-  <a class="dugme dugme--wa dugme--genis" href={`https://wa.me/${iletisim.whatsapp}`} data-bf-gonder>WhatsApp ile gönderin</a>
+  <a class="dugme dugme--wa dugme--genis" href={`https://wa.me/${iletisim.whatsapp}`} data-bf-gonder><Ikon ad="whatsapp" boyut={22} />WhatsApp ile gönderin</a>
   <p class="bf__not">Düğmeye dokununca WhatsApp açılır. Mesaj hazır gelir. Mesajı WhatsApp’ta siz gönderirsiniz. CV’nizi WhatsApp’tan isteriz.</p>
   <p class="bf__not">WhatsApp’ınız yoksa bu numarayı arayın: <a href={`tel:+${iletisim.whatsapp}`}>{iletisim.whatsappGorunen}</a>.</p>
 </form>
 
 <style>
-  .bf { display: grid; gap: var(--b-5); padding: var(--b-5); border-radius: var(--r-shell); background: var(--renk-yuzey); box-shadow: var(--golge-2); }
+  .bf { display: grid; gap: var(--b-6); padding: var(--b-6) var(--b-5); border-radius: var(--r-shell); background: var(--renk-yuzey); box-shadow: var(--golge-3); }
   .bf__alan { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: var(--b-2); }
   .bf label[for], .bf legend { font-weight: 600; }
   .bf legend { padding: 0; margin-bottom: var(--b-1); }
@@ -92,8 +93,9 @@ const etiketler: Record<string, string> = {
 
   .bf__hata { margin: 0; color: var(--renk-hata); font-weight: 600; font-size: var(--boy-kucuk); }
   .bf__hata[hidden] { display: none; }
-  .bf__onizleme { padding: var(--b-4); border-radius: var(--r-surface); background: var(--renk-zemin); }
-  .bf__onizleme h3 { font-size: var(--boy-govde); margin-bottom: var(--b-2); }
+  .bf__onizleme { padding: var(--b-4); border-radius: var(--r-panel); background: var(--renk-wa-zemin); }
+  .bf__onizleme h3 { font-size: var(--boy-govde); margin-bottom: var(--b-3); }
+  .bf__balon { margin-left: var(--b-5); padding: var(--b-3) var(--b-4); border-radius: var(--r-surface); border-top-right-radius: var(--r-micro); background: var(--renk-wa-balon); box-shadow: var(--golge-1); }
   .bf__onizleme ul { list-style: none; padding: 0; display: grid; gap: var(--b-1); }
   .bf__onizleme li { font-size: var(--boy-kucuk); }
   .bf__onizleme li[data-bos] { color: var(--renk-soluk); }

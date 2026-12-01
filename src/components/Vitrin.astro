@@ -1,5 +1,5 @@
 ---
-// Ürünü iki büyük bilgiyle tanıtan koyu kart.
+// Ürünü iki büyük bilgiyle tanıtan kartlar.
 interface Props { vitrin: { deger: string; metin: string }[] }
 const { vitrin } = Astro.props;
 ---
@@ -9,7 +9,7 @@ const { vitrin } = Astro.props;
 <style>
   .vt { list-style: none; padding: 0; display: grid; gap: var(--b-3); margin-bottom: var(--b-6); }
   @media (min-width: 30rem) { .vt { grid-template-columns: 1fr 1fr; } }
-  .vt li { display: grid; gap: var(--b-2); padding: var(--b-5); border-radius: var(--r-panel); background: var(--renk-gece); color: var(--renk-gece-yazi); }
-  .vt strong { font-size: var(--boy-baslik-2); line-height: 1.1; color: var(--renk-gece-yazi); }
-  .vt span { color: var(--renk-gece-soluk); }
+  .vt li { display: grid; gap: var(--b-2); padding: var(--b-5); border-radius: var(--r-panel); color: var(--vurgu-yazi); background: radial-gradient(120% 120% at 100% 0%, var(--vurgu) 0%, var(--vurgu-derin) 70%); }
+  .vt strong { font-size: var(--boy-baslik-2); line-height: 1.05; letter-spacing: -0.02em; color: var(--vurgu-parlak); }
+  .vt span { color: var(--renk-beyaz-70); }
 </style>

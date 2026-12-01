@@ -1,28 +1,54 @@
 ---
-// Sayfanın ilk ekranı. İşin ne olduğunu üç kısa bilgiyle söyler.
-interface Props { etiket: string; baslik: string; giris: string; bilgiler: { ad: string; deger: string }[] }
+// Sayfanın ilk ekranı. Koyu marka zemini, büyük başlık ve üç temel bilgi kartı.
+import Ikon from './Ikon.astro';
+interface Props { etiket: string; baslik: string; giris: string; bilgiler: { ad: string; deger: string; ikon: string }[] }
 const { etiket, baslik, giris, bilgiler } = Astro.props;
 ---
 <section class="kh">
-  <div class="kap">
-    <p class="ust-etiket">{etiket}</p>
+  <svg class="kh__desen" aria-hidden="true" focusable="false" preserveAspectRatio="none" viewBox="0 0 400 400">
+    <defs><pattern id="kh-izgara" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="currentColor" stroke-width="1" /></pattern></defs>
+    <rect width="400" height="400" fill="url(#kh-izgara)" />
+  </svg>
+  <div class="kap kh__ic">
+    <p class="kh__etiket"><span class="kh__nokta" aria-hidden="true"></span>{etiket}</p>
     <h1 set:html={baslik.replace(/\*(.+?)\*/g, '<span class="kh__vurgu">$1</span>')} />
-    <p class="giris">{giris}</p>
-    <dl class="kh__bilgi">
-      {bilgiler.map((b) => <div><dt>{b.ad}</dt><dd>{b.deger}</dd></div>)}
-    </dl>
-    <div class="kh__eylem">
-      <a class="dugme dugme--ana dugme--genis" href="#deneyin">Bu iş bana uygun mu?</a>
-    </div>
+    <p class="kh__giris">{giris}</p>
+    <a class="dugme kh__eylem" href="#deneyin">Bu iş bana uygun mu?<Ikon ad="asagi" boyut={20} /></a>
   </div>
 </section>
+<div class="kap kh__kart-kap">
+  <dl class="kh__kart">
+    {bilgiler.map((b) => (
+      <div class="kh__satir">
+        <span class="kh__ikon"><Ikon ad={b.ikon} /></span>
+        <div><dt>{b.ad}</dt><dd>{b.deger}</dd></div>
+      </div>
+    ))}
+  </dl>
+</div>
 <style>
-  .kh { padding-block: var(--b-6) var(--b-7); background: radial-gradient(120% 70% at 100% 0%, var(--vurgu-acik) 0%, transparent 60%), var(--renk-zemin); }
-  .kh :global(.kh__vurgu) { color: var(--vurgu); }
-  .kh__bilgi { display: grid; gap: var(--b-2); margin: var(--b-5) 0; }
-  .kh__bilgi div { display: grid; gap: var(--b-1); padding: var(--b-3) var(--b-4); border-radius: var(--r-surface); background: var(--renk-yuzey); box-shadow: var(--golge-1); }
-  .kh__bilgi dt { font-size: var(--boy-kucuk); color: var(--renk-soluk); }
-  .kh__bilgi dd { margin: 0; font-weight: 600; }
-  .kh__eylem { display: grid; gap: var(--b-3); }
-  @media (min-width: 30rem) { .kh__eylem { grid-template-columns: 1fr 1fr; } }
+  .kh { position: relative; overflow: hidden; padding-block: calc(var(--b-8) + var(--b-5)) calc(var(--b-8) + var(--b-6)); color: var(--vurgu-yazi);
+    background:
+      radial-gradient(90% 60% at 100% 0%, var(--vurgu) 0%, transparent 70%),
+      radial-gradient(80% 60% at 0% 100%, var(--vurgu-koyu) 0%, transparent 70%),
+      var(--vurgu-derin);
+    --renk-odak: var(--vurgu-parlak); }
+  .kh__desen { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--renk-beyaz-8); pointer-events: none; }
+  .kh__ic { position: relative; }
+  .kh__etiket { display: inline-flex; align-items: center; gap: var(--b-2); margin: 0 0 var(--b-5); padding: var(--b-1) var(--b-3); border-radius: var(--r-tam); background: var(--renk-beyaz-12); font-size: var(--boy-kucuk); font-weight: 600; }
+  .kh__nokta { width: 0.5rem; height: 0.5rem; border-radius: var(--r-tam); background: var(--vurgu-parlak); }
+  .kh h1 { font-size: clamp(2.5rem, 1.7rem + 4vw, 3.5rem); line-height: 1.02; letter-spacing: -0.03em; margin-bottom: var(--b-5); }
+  .kh :global(.kh__vurgu) { color: var(--vurgu-parlak); }
+  .kh__giris { font-size: var(--boy-orta); color: var(--renk-beyaz-70); margin-bottom: var(--b-6); }
+  .kh__eylem { background: var(--vurgu-parlak); color: var(--vurgu-derin); width: 100%; }
+  .kh__eylem:hover { background: var(--vurgu-yazi); color: var(--vurgu-derin); }
+  @media (min-width: 30rem) { .kh__eylem { width: auto; } }
+
+  .kh__kart-kap { position: relative; z-index: 2; margin-top: calc(var(--b-8) * -1); }
+  .kh__kart { display: grid; margin: 0; padding: var(--b-2) var(--b-5); border-radius: var(--r-shell); background: var(--renk-yuzey); box-shadow: var(--golge-3); }
+  .kh__satir { display: grid; grid-template-columns: 2.75rem 1fr; gap: var(--b-4); align-items: start; padding-block: var(--b-4); }
+  .kh__satir + .kh__satir { box-shadow: inset 0 1px 0 0 var(--renk-cizgi); }
+  .kh__ikon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--r-control); background: var(--vurgu-acik); color: var(--vurgu); }
+  .kh__satir dt { font-size: var(--boy-kucuk); color: var(--renk-soluk); }
+  .kh__satir dd { margin: 0; font-weight: 600; }
 </style>

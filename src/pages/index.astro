@@ -1,39 +1,15 @@
 ---
+// Kök adres hiçbir programı anmaz. Her program yalnız kendi reklamındaki adresle açılır.
 import Taban from '../layouts/Taban.astro';
-import { y } from '../lib';
-const ilanlar = [
-  { yol: '/segika/', etiket: 'Segika', baslik: 'Segika iş ortaklığı programı', metin: 'İşverenleri telefonla arar, tanıtım randevusu ayarlarsınız.', sinif: 'vurgu-segika' },
-  { yol: '/istoc/', etiket: 'iStoc', baslik: 'iStoc iş ortaklığı programı', metin: 'Toptancıları telefonla arar ya da yerinde ziyaret edersiniz.', sinif: 'vurgu-istoc' },
-];
 ---
-<Taban baslik="İş ortaklığı programları" aciklama="Segika ve iStoc iş ortaklığı programları. Başvurmadan önce işi öğrenin.">
-  <section class="bant giris-bant">
+<Taban baslik="Başvuru sayfası" aciklama="Başvuru sayfası." dizine={false}>
+  <section class="bant kok">
     <div class="kap">
-      <p class="ust-etiket">İş ortaklığı</p>
-      <h1>Hangi programa bakıyorsunuz?</h1>
-      <p class="giris">İki ayrı program var. İkisi de satış ve pazarlama işidir. Çalışma modelini ilk görüşmede birlikte seçiyoruz. Sigortalı çalışma seçeneği de görüşülür.</p>
-      <ul class="secim">
-        {ilanlar.map((i) => (
-          <li class={i.sinif}>
-            <p class="secim__etiket">{i.etiket}</p>
-            <h2><a href={y(i.yol)}>{i.baslik}</a></h2>
-            <p>{i.metin}</p>
-            <span class="secim__ok" aria-hidden="true">Programı okuyun</span>
-          </li>
-        ))}
-      </ul>
+      <h1>Başvuru sayfası</h1>
+      <p class="giris">Başvuru için size verilen bağlantıyı açın.</p>
     </div>
   </section>
 </Taban>
 <style>
-  .giris-bant { min-height: 70vh; }
-  .secim { list-style: none; padding: 0; display: grid; gap: var(--b-4); margin-top: var(--b-5); }
-  .secim li { position: relative; padding: var(--b-5); border-radius: var(--r-panel); background: var(--renk-yuzey); box-shadow: var(--golge-1); transition: box-shadow var(--sure-orta) var(--egri); }
-  .secim li:hover { box-shadow: var(--golge-2); }
-  .secim__etiket { margin: 0 0 var(--b-2); color: var(--vurgu); font-weight: 700; font-size: var(--boy-kucuk); }
-  .secim h2 { font-size: var(--boy-buyuk); margin-bottom: var(--b-2); }
-  .secim h2 a { color: var(--renk-murekkep); text-decoration: none; }
-  .secim h2 a::after { content: ''; position: absolute; inset: 0; }
-  .secim p { color: var(--renk-soluk); }
-  .secim__ok { display: inline-flex; min-height: var(--dokunma); align-items: center; padding: var(--b-2) var(--b-4); border-radius: var(--r-control); background: var(--vurgu); color: var(--vurgu-yazi); font-weight: 600; }
+  .kok { min-height: 80vh; display: grid; align-content: center; }
 </style>

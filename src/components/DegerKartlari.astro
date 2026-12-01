@@ -1,24 +1,25 @@
 ---
-// Numaralı değer kartları. Her kart bir faydayı ve kanıtını gösterir.
-interface Props { kartlar: { baslik: string; metin: string; kaynak?: string }[] }
+// Değer kartları. Her kart bir faydayı ikonla gösterir.
+import Ikon from './Ikon.astro';
+interface Props { kartlar: { baslik: string; metin: string; ikon?: string }[] }
 const { kartlar } = Astro.props;
 ---
-<ol class="dk">
-  {kartlar.map((k, i) => (
+<ul class="dk">
+  {kartlar.map((k) => (
     <li class="dk__kart">
-      <span class="dk__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-      <h3>{k.baslik}</h3>
-      <p>{k.metin}</p>
-      {k.kaynak && <p class="dk__kaynak">{k.kaynak}</p>}
+      <span class="dk__ikon"><Ikon ad={k.ikon ?? 'yildiz'} /></span>
+      <div>
+        <h3>{k.baslik}</h3>
+        <p>{k.metin}</p>
+      </div>
     </li>
   ))}
-</ol>
+</ul>
 <style>
   .dk { list-style: none; padding: 0; display: grid; gap: var(--b-3); }
-  .dk__kart { position: relative; padding: var(--b-5); border-radius: var(--r-panel); background: var(--renk-yuzey); box-shadow: var(--golge-1); }
-  .bant--yuzey .dk__kart { background: var(--renk-zemin); box-shadow: none; }
-  .dk__no { display: inline-grid; place-items: center; min-width: 2.75rem; height: 2.75rem; margin-bottom: var(--b-3); border-radius: var(--r-control); background: var(--vurgu); color: var(--vurgu-yazi); font-weight: 700; font-size: var(--boy-kucuk); }
-  .dk__kart h3 { margin-bottom: var(--b-2); }
+  .dk__kart { display: grid; grid-template-columns: 3rem 1fr; gap: var(--b-4); align-items: start; padding: var(--b-5); border-radius: var(--r-panel); background: var(--renk-yuzey); box-shadow: var(--golge-1); transition: box-shadow var(--sure-orta) var(--egri); }
+  .dk__kart:hover { box-shadow: var(--golge-2); }
+  .dk__ikon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--r-surface); background: var(--vurgu); color: var(--vurgu-yazi); }
+  .dk__kart h3 { margin: var(--b-1) 0 var(--b-2); font-size: var(--boy-govde); }
   .dk__kart p { margin: 0; color: var(--renk-soluk); }
-  .dk__kaynak { margin-top: var(--b-3) !important; font-size: var(--boy-kucuk); }
 </style>

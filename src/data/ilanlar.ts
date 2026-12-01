@@ -9,15 +9,16 @@ export type Rol = { kod: string; ad: string; ozet: string; gun: { baslik: string
 
 export type Program = {
   kod: 'segika' | 'istoc';
+  marka: string;
   programAdi: string; // WhatsApp mesajında yazar
   sayfaBasligi: string;
   aciklama: string;
   etiket: string;
   baslik: string; // *yıldızlı* kısım vurgulanır
   giris: string;
-  bilgiler: { ad: string; deger: string }[];
+  bilgiler: { ad: string; deger: string; ikon: string }[];
   urun: { baslik: string; giris: string; vitrin: { deger: string; metin: string }[] };
-  degerler: { baslik: string; metin: string }[];
+  degerler: { baslik: string; metin: string; ikon: string }[];
   roller: Rol[];
   uygun: string[];
   degil: string[];
@@ -55,16 +56,17 @@ const crmGunu = (kimi: string) => [
 
 export const segika: Program = {
   kod: 'segika',
+  marka: 'Segika',
   programAdi: 'Segika iş ortaklığı programı',
   sayfaBasligi: 'Segika iş ortaklığı programı',
   aciklama: 'Segika iş ortaklığı programı: işverenleri telefonla arayıp tanıtım randevusu ayarlarsınız. Başvurmadan önce işi bu sayfadan öğrenin.',
-  etiket: 'Segika iş ortaklığı programı',
+  etiket: 'Telefonla CRM rolü',
   baslik: 'İşverenleri arayın, *Segika’yı* anlatın.',
   giris: 'Segika bir SGK yazılımıdır. Siz işverenleri telefonla arar, tanıtım randevusu ayarlarsınız. Başvurmadan önce bu sayfayı okuyun.',
   bilgiler: [
-    { ad: 'Çalışma modeli', deger: `${modelCumlesi} ${sigortaCumlesi}` },
-    { ad: 'Çalışma yeri', deger: yer },
-    { ad: 'Çalışma saatleri', deger: saatler },
+    { ad: 'Çalışma modeli', deger: `${modelCumlesi} ${sigortaCumlesi}`, ikon: 'model' },
+    { ad: 'Çalışma yeri', deger: yer, ikon: 'konum' },
+    { ad: 'Çalışma saatleri', deger: saatler, ikon: 'saat' },
   ],
   urun: {
     baslik: 'Ne anlatıyoruz?',
@@ -75,11 +77,11 @@ export const segika: Program = {
     ],
   },
   degerler: [
-    { baslik: 'Sağlık raporunu SMS kodu beklemeden onaylar.', metin: 'Elle onayda SMS kodu yöneticinin telefonuna gider. Çalışan bu kodu bekler. Segika raporu kendiliğinden onaylar.' },
-    { baslik: 'İŞKUR çizelgesini tek tuşla gönderir.', metin: 'Çizelge tek tuşla hazırlanır ve gönderilir. İşveren İŞKUR sitesine girip şifre yazmaz.' },
-    { baslik: 'Kimlik bildirimini her gece yapar.', metin: 'İşe giren ve çıkan çalışan Emniyete ya da Jandarmaya kendiliğinden bildirilir. Otel ve fabrikalarda bu iş çok zaman alır.' },
-    { baslik: 'Teşviki dakikalar içinde hesaplar.', metin: 'Segika her çalışan için teşvik hesabını yapar. Kaçan teşvik, fazladan ödenen primdir.' },
-    { baslik: 'Yeni iş kazası kaydını haber verir.', metin: 'Yeni iş kazası kaydı çıkınca yetkiliye e-posta gider. İş kazası SGK’ya en geç 3 iş günü içinde bildirilir.' },
+    { baslik: 'Sağlık raporunu SMS kodu beklemeden onaylar.', metin: 'Elle onayda SMS kodu yöneticinin telefonuna gider. Çalışan bu kodu bekler. Segika raporu kendiliğinden onaylar.', ikon: 'hiz' },
+    { baslik: 'İŞKUR çizelgesini tek tuşla gönderir.', metin: 'Çizelge tek tuşla hazırlanır ve gönderilir. İşveren İŞKUR sitesine girip şifre yazmaz.', ikon: 'belge' },
+    { baslik: 'Kimlik bildirimini her gece yapar.', metin: 'İşe giren ve çıkan çalışan Emniyete ya da Jandarmaya kendiliğinden bildirilir. Otel ve fabrikalarda bu iş çok zaman alır.', ikon: 'kisi' },
+    { baslik: 'Teşviki dakikalar içinde hesaplar.', metin: 'Segika her çalışan için teşvik hesabını yapar. Kaçan teşvik, fazladan ödenen primdir.', ikon: 'grafik' },
+    { baslik: 'Yeni iş kazası kaydını haber verir.', metin: 'Yeni iş kazası kaydı çıkınca yetkiliye e-posta gider. İş kazası SGK’ya en geç 3 iş günü içinde bildirilir.', ikon: 'kalkan' },
   ],
   roller: [
     { kod: 'crm', ad: 'Telefonla CRM', ozet: 'İşverenleri telefonla arar, tanıtım randevusu ayarlarsınız.', gun: crmGunu('İşverenleri, mali müşavirleri ve İK yöneticilerini') },
@@ -124,17 +126,18 @@ export const segika: Program = {
 
 export const istoc: Program = {
   kod: 'istoc',
+  marka: 'iStoc',
   programAdi: 'iStoc iş ortaklığı programı',
   sayfaBasligi: 'iStoc iş ortaklığı programı',
   aciklama: 'iStoc iş ortaklığı programı: telefonla CRM ya da saha pazarlama. Başvurmadan önce işi bu sayfadan öğrenin.',
-  etiket: 'iStoc iş ortaklığı programı',
+  etiket: 'Telefonla CRM ve saha pazarlama rolleri',
   baslik: 'Toptancılara *iStoc’u* anlatın.',
   giris: 'Toptancı thoptan.com ile istoc.com ağına katılır. Siz bu hizmeti toptancılara ve üreticilere anlatırsınız. Başvurmadan önce bu sayfayı okuyun.',
   bilgiler: [
-    { ad: 'Çalışma modeli', deger: `${modelCumlesi} ${sigortaCumlesi}` },
-    { ad: 'Roller', deger: 'Telefonla CRM ya da saha pazarlama. Rolünüzü formda seçersiniz.' },
-    { ad: 'Çalışma yeri', deger: yer },
-    { ad: 'Çalışma saatleri', deger: saatler },
+    { ad: 'Çalışma modeli', deger: `${modelCumlesi} ${sigortaCumlesi}`, ikon: 'model' },
+    { ad: 'Roller', deger: 'Telefonla CRM ya da saha pazarlama. Rolünüzü formda seçersiniz.', ikon: 'kisi' },
+    { ad: 'Çalışma yeri', deger: yer, ikon: 'konum' },
+    { ad: 'Çalışma saatleri', deger: saatler, ikon: 'saat' },
   ],
   urun: {
     baslik: 'Ne anlatıyoruz?',
@@ -145,13 +148,13 @@ export const istoc: Program = {
     ],
   },
   degerler: [
-    { baslik: 'Satıştan komisyon alınmaz.', metin: 'Toptancı aylık abonelik öder. Kendi müşterisini de getirebilir. Müşterisi kendisinde kalır.' },
-    { baslik: 'WhatsApp siparişleri tek ekranda toplanır.', metin: 'Alıcı katalog bağlantısını açar. Siparişini kendisi yazar. Toptancı siparişleri tek ekranda görür.' },
-    { baslik: 'Fiyatlar tek dokunuşla güncellenir.', metin: 'Bütün fiyatlar yüzdeyle bir kerede artırılır ya da azaltılır.' },
-    { baslik: 'Teklif 2 dakikada hazırlanır.', metin: 'Toptancı alıcıya PDF teklifi 2 dakikada gönderir.' },
-    { baslik: 'Stok telefonda görünür.', metin: 'Toptancı stoğunu telefonundan görür.' },
-    { baslik: 'Cari hesap WhatsApp’tan gider.', metin: 'Hesap özeti ve ödeme hatırlatması alıcıya WhatsApp’tan gönderilir.' },
-    { baslik: 'Mağaza bir günde açılır.', metin: 'Kurulum ekibi ürün fotoğraflarını mağazada çeker. Mağaza bir günde açılır.' },
+    { baslik: 'Satıştan komisyon alınmaz.', metin: 'Toptancı aylık abonelik öder. Kendi müşterisini de getirebilir. Müşterisi kendisinde kalır.', ikon: 'yildiz' },
+    { baslik: 'WhatsApp siparişleri tek ekranda toplanır.', metin: 'Alıcı katalog bağlantısını açar. Siparişini kendisi yazar. Toptancı siparişleri tek ekranda görür.', ikon: 'mesaj' },
+    { baslik: 'Fiyatlar tek dokunuşla güncellenir.', metin: 'Bütün fiyatlar yüzdeyle bir kerede artırılır ya da azaltılır.', ikon: 'hiz' },
+    { baslik: 'Teklif 2 dakikada hazırlanır.', metin: 'Toptancı alıcıya PDF teklifi 2 dakikada gönderir.', ikon: 'belge' },
+    { baslik: 'Stok telefonda görünür.', metin: 'Toptancı stoğunu telefonundan görür.', ikon: 'liste' },
+    { baslik: 'Cari hesap WhatsApp’tan gider.', metin: 'Hesap özeti ve ödeme hatırlatması alıcıya WhatsApp’tan gönderilir.', ikon: 'whatsapp' },
+    { baslik: 'Mağaza bir günde açılır.', metin: 'Kurulum ekibi ürün fotoğraflarını mağazada çeker. Mağaza bir günde açılır.', ikon: 'magaza' },
   ],
   roller: [
     { kod: 'crm', ad: 'Telefonla CRM', ozet: 'Satıcı adaylarını telefonla arar, tanıtım randevusu ayarlarsınız.', gun: crmGunu('Toptancıları ve üreticileri, yani satıcı adaylarını') },

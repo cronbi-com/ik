@@ -1,13 +1,12 @@
 ---
+// Sayfa iskeleti. Her program sayfası bağımsızdır.
+// Üst bölümde ve alt bilgide başka bir programa bağlantı ya da bilgi yoktur.
 import '../styles/temel.css';
+import Ikon from '../components/Ikon.astro';
 import { y } from '../lib';
-interface Props { baslik: string; aciklama: string; vurgu?: 'segika' | 'istoc'; etkin?: 'segika' | 'istoc' }
-const { baslik, aciklama, vurgu, etkin } = Astro.props;
+interface Props { baslik: string; aciklama: string; vurgu?: 'segika' | 'istoc'; marka?: string; dizine?: boolean }
+const { baslik, aciklama, vurgu, marka, dizine = true } = Astro.props;
 const kanonik = new URL(Astro.url.pathname, Astro.site);
-const ilanlar = [
-  { kod: 'segika', ad: 'Segika', yol: '/segika/' },
-  { kod: 'istoc', ad: 'iStoc', yol: '/istoc/' },
-] as const;
 ---
 <!doctype html>
 <html lang="tr">
@@ -17,8 +16,8 @@ const ilanlar = [
     <title>{baslik}</title>
     <meta name="description" content={aciklama} />
     <link rel="canonical" href={kanonik} />
+    {!dizine && <meta name="robots" content="noindex" />}
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="İş ortaklığı programları" />
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:title" content={baslik} />
     <meta property="og:description" content={aciklama} />
@@ -28,40 +27,42 @@ const ilanlar = [
   </head>
   <body class:list={[vurgu && `vurgu-${vurgu}`]}>
     <a class="icerige-gec" href="#icerik">İçeriğe geç</a>
-    <header class="ust">
-      <div class="kap ust__ic">
-        <a class="ust__marka" href={y('/')}>İş ortaklığı</a>
-        <nav aria-label="Programlar">
-          <ul class="ust__liste">
-            {ilanlar.map((i) => (
-              <li><a class:list={['ust__bag', `ust__bag--${i.kod}`]} href={y(i.yol)} aria-current={etkin === i.kod ? 'page' : undefined}>{i.ad}</a></li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-    </header>
+    {marka && (
+      <header class="ust">
+        <div class="kap ust__ic">
+          <p class="ust__marka"><span class="ust__ad">{marka}</span><span class="ust__alt">İş ortaklığı programı</span></p>
+          <a class="ust__basvur" href="#basvuru">Başvurun</a>
+        </div>
+      </header>
+    )}
     <main id="icerik" tabindex="-1">
       <slot />
     </main>
-    <footer class="alt">
-      <div class="kap">
-        <p>Bu sayfalar iş ortaklığı programlarını anlatır. Çalışma modelini ilk görüşmede birlikte seçiyoruz.</p>
-        <p>İçerik CC BY 4.0, kod MIT lisanslıdır.</p>
-      </div>
-    </footer>
+    {marka && (
+      <footer class="alt">
+        <div class="kap">
+          <p class="alt__marka">{marka}</p>
+          <p class="alt__satir"><Ikon ad="saat" boyut={20} /><span>Hafta içi 08:30 ile 18:30 arası. Cumartesi 08:30 ile 13:30 arası.</span></p>
+          <p class="alt__satir"><Ikon ad="konum" boyut={20} /><span>Ofis İSTOÇ’ta, M3 İSTOÇ durağının yanında.</span></p>
+          <p class="alt__lisans">İçerik CC BY 4.0, kod MIT lisanslıdır.</p>
+        </div>
+      </footer>
+    )}
     <script>import '../scripts/genel';</script>
   </body>
 </html>
 
 <style>
-  .ust { position: relative; z-index: 20; background: var(--renk-gece); color: var(--renk-gece-yazi); --renk-odak: var(--renk-odak-gece); }
-  .ust__ic { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--b-2) var(--b-4); padding-block: var(--b-2); }
-  .ust__marka { color: var(--renk-gece-yazi); font-weight: 700; font-size: var(--boy-govde); text-decoration: none; min-height: var(--dokunma); display: inline-flex; align-items: center; }
-  .ust__liste { list-style: none; padding: 0; display: flex; gap: var(--b-2); }
-  .ust__bag { display: inline-flex; align-items: center; min-height: var(--dokunma); padding: var(--b-2) var(--b-3); border-radius: var(--r-control); color: var(--renk-gece-yazi); text-decoration: none; font-weight: 600; font-size: var(--boy-kucuk); transition: background-color var(--sure-kisa) var(--egri); }
-  .ust__bag:hover { background: var(--renk-gece-2); }
-  .ust__bag[aria-current='page'] { background: var(--renk-yuzey); color: var(--renk-murekkep); }
-  @media (min-width: 30rem) and (min-height: 30rem) { .ust { position: sticky; top: 0; } }
-  .alt { padding-block: var(--b-6); background: var(--renk-gece); color: var(--renk-gece-soluk); font-size: var(--boy-kucuk); }
-  .alt p { margin: 0 0 var(--b-2); }
+  .ust { position: absolute; inset: 0 0 auto; z-index: 20; color: var(--vurgu-yazi); --renk-odak: var(--vurgu-parlak); }
+  .ust__ic { display: flex; align-items: center; justify-content: space-between; gap: var(--b-4); padding-block: var(--b-4); }
+  .ust__marka { margin: 0; display: grid; line-height: 1.1; }
+  .ust__ad { font-size: var(--boy-buyuk); font-weight: 800; letter-spacing: -0.02em; }
+  .ust__alt { font-size: var(--boy-kucuk); color: var(--renk-beyaz-70); }
+  .ust__basvur { display: inline-flex; align-items: center; min-height: var(--dokunma); padding: var(--b-2) var(--b-4); border-radius: var(--r-tam); background: var(--renk-beyaz-12); color: var(--vurgu-yazi); font-weight: 600; font-size: var(--boy-kucuk); text-decoration: none; transition: background-color var(--sure-kisa) var(--egri); }
+  .ust__basvur:hover { background: var(--vurgu-parlak); color: var(--vurgu-derin); }
+  .alt { padding-block: var(--b-7); background: var(--vurgu-derin); color: var(--renk-beyaz-70); font-size: var(--boy-kucuk); --renk-odak: var(--vurgu-parlak); }
+  .alt__marka { margin: 0 0 var(--b-4); color: var(--vurgu-yazi); font-size: var(--boy-buyuk); font-weight: 800; }
+  .alt__satir { display: flex; gap: var(--b-3); align-items: flex-start; margin: 0 0 var(--b-3); }
+  .alt__satir :global(.ikon) { flex: none; margin-top: 0.15rem; color: var(--vurgu-parlak); }
+  .alt__lisans { margin: var(--b-5) 0 0; }
 </style>

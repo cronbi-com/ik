@@ -1,7 +1,9 @@
 ---
 // Bir iş ortaklığı programının bütün sayfası. Segika ve iStoc sayfaları bu şablonu kullanır.
-// Sayfanın amacı: okur işi anlasın, uygun değilse yola çıkmadan kendisi karar versin.
+// Sayfa bağımsızdır: başka bir programa bağlantı ya da bilgi içermez.
+// Amaç: okur işi anlasın, uygun değilse yola çıkmadan kendisi karar versin.
 import Taban from '../layouts/Taban.astro';
+import Ikon from './Ikon.astro';
 import Kahraman from './Kahraman.astro';
 import Bolum from './Bolum.astro';
 import Vitrin from './Vitrin.astro';
@@ -18,70 +20,73 @@ interface Props { ilan: Program }
 const { ilan } = Astro.props;
 const tekRol = ilan.roller.length === 1;
 ---
-<Taban baslik={ilan.sayfaBasligi} aciklama={ilan.aciklama} vurgu={ilan.kod} etkin={ilan.kod}>
+<Taban baslik={ilan.sayfaBasligi} aciklama={ilan.aciklama} vurgu={ilan.kod} marka={ilan.marka}>
   <Kahraman etiket={ilan.etiket} baslik={ilan.baslik} giris={ilan.giris} bilgiler={ilan.bilgiler} />
 
-  <section class="bant bant--gece once" aria-labelledby="once-b">
-    <div class="kap">
-      <h2 id="once-b">Önce bunu okuyun.</h2>
-      <p>Bu sayfa, yolda boşuna vakit kaybetmeyin diye var. Başvurmadan önce sayfanın tamamını okuyun.</p>
-      <p>İşi anlayın. Size uymuyorsa başvurmayın. Size uyuyorsa formu doldurun.</p>
-    </div>
-  </section>
+  <div class="kap">
+    <aside class="once" aria-labelledby="once-b">
+      <span class="once__ikon"><Ikon ad="saat" /></span>
+      <div>
+        <h2 id="once-b">Önce bu sayfayı okuyun.</h2>
+        <p>Bu sayfa, yolda boşuna vakit kaybetmeyin diye var. İşi anlayın. Size uymuyorsa başvurmayın. Size uyuyorsa formu doldurun.</p>
+      </div>
+    </aside>
+  </div>
 
-  <Bolum id="urun" etiket="Ürün" baslik={ilan.urun.baslik} giris={ilan.urun.giris} tur="yuzey">
+  <Bolum id="urun" no={1} etiket="Ürün" baslik={ilan.urun.baslik} giris={ilan.urun.giris}>
     <Vitrin vitrin={ilan.urun.vitrin} />
     <h3 class="alt-baslik">Müşteri neden alır?</h3>
     <DegerKartlari kartlar={ilan.degerler} />
   </Bolum>
 
-  <Bolum id="gun" etiket="İş" baslik="Bu işte ne yaparsınız?" giris={tekRol ? 'Her gün şu işleri yaparsınız.' : 'Bu programda iki rol var. Rolünüzü formda seçersiniz.'}>
+  <Bolum id="gun" no={2} etiket="İş" baslik="Bu işte ne yaparsınız?" giris={tekRol ? 'Her gün şu işleri yaparsınız.' : 'Bu programda iki rol var. Rolünüzü formda seçersiniz.'} tur="yuzey">
     {ilan.roller.map((r) => (
       <div class="rol">
-        {!tekRol && <h3 class="rol__ad">{r.ad}</h3>}
+        {!tekRol && <h3 class="rol__ad"><Ikon ad={r.kod === 'saha' ? 'magaza' : 'telefon'} />{r.ad}</h3>}
         <p class="rol__ozet">{r.ozet}</p>
         <Adimlar adimlar={r.gun} />
       </div>
     ))}
   </Bolum>
 
-  <Bolum id="kim" etiket="Kişi" baslik="Kimi arıyoruz?" giris="İki listeyi de okuyun. Kendinizi hangi listede görüyorsunuz?" tur="yuzey">
+  <Bolum id="kim" no={3} etiket="Kişi" baslik="Bu iş size uyar mı?" giris="İki listeyi de okuyun. Kendinizi hangi listede görüyorsunuz?">
     <UygunMu uygun={ilan.uygun} degil={ilan.degil} />
   </Bolum>
 
-  <Bolum id="kurallar" etiket="Kurallar" baslik="Müşteriye bu sözleri vermeyiz." giris="Dürüst satış yaparız. Bu sözler bu işte yasaktır." tur="gece">
+  <Bolum id="kurallar" no={4} etiket="Kurallar" baslik="Müşteriye bu sözleri vermeyiz." giris="Dürüst satış yaparız. Bu sözler bu işte yasaktır." tur="gece">
     <Kurallar kurallar={ilan.kurallar} />
   </Bolum>
 
-  <Bolum id="deneyin" etiket="Test" baslik="Bu iş size uygun mu?" giris="Soruları dürüstçe cevaplayın. Sonuç hemen çıkar.">
+  <Bolum id="deneyin" no={5} etiket="Test" baslik="Bu iş size uygun mu?" giris="Soruları dürüstçe cevaplayın. Sonuç hemen çıkar.">
     <KendiniDeneyin sorular={ilan.test} />
   </Bolum>
 
-  <Bolum id="sonra" etiket="Süreç" baslik="Başvurduktan sonra ne olur?" tur="yuzey">
+  <Bolum id="sonra" no={6} etiket="Süreç" baslik="Başvurduktan sonra ne olur?" tur="yuzey">
     <Adimlar adimlar={basvuruSonrasi} />
   </Bolum>
 
-  <Bolum id="konum" etiket="Yer" baslik="Görüşme nerede?" giris="Yola çıkmadan önce yeri haritada görün. Yol size uzunsa başvurmadan önce düşünün.">
+  <Bolum id="konum" no={7} etiket="Yer" baslik="Görüşme nerede?" giris="Yola çıkmadan önce yeri haritada görün. Yol size uzunsa başvurmadan önce düşünün.">
     <Konum metin="Ofis İSTOÇ’ta, M3 İSTOÇ durağının yanında." />
   </Bolum>
 
-  <Bolum id="basvuru" etiket="Başvuru" baslik="Başvurun." giris="Formu doldurun. WhatsApp açılır. Mesajı siz gönderirsiniz." tur="vurgu">
+  <Bolum id="basvuru" no={8} etiket="Başvuru" baslik="Başvurun." giris="Formu doldurun. WhatsApp açılır. Mesajı siz gönderirsiniz." tur="vurgu">
     <BasvuruFormu program={ilan} />
     <p class="kvkk">Formdaki bilgiler bu sitede saklanmaz. Bilgiler yalnız siz WhatsApp’tan gönderirseniz bize ulaşır. Bilgileri yalnız başvurunuzu değerlendirmek için kullanırız.</p>
   </Bolum>
 
-  <Bolum id="sss" etiket="Sorular" baslik="Sık sorulan sorular">
+  <Bolum id="sss" no={9} etiket="Sorular" baslik="Sık sorulan sorular">
     <Sss sorular={ilan.sss} />
   </Bolum>
 </Taban>
 
 <style>
-  .once { padding-block: var(--b-6); }
-  .once h2 { font-size: var(--boy-buyuk); }
-  .once p:last-child { margin-bottom: 0; }
-  .alt-baslik { font-size: var(--boy-buyuk); margin-top: var(--b-2); }
+  .once { display: grid; grid-template-columns: 2.75rem 1fr; gap: var(--b-4); margin-top: var(--b-5); padding: var(--b-5); border-radius: var(--r-panel); background: var(--vurgu-acik); color: var(--vurgu-derin); }
+  .once__ikon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--r-tam); background: var(--vurgu); color: var(--vurgu-yazi); }
+  .once h2 { font-size: var(--boy-orta); margin: var(--b-2) 0 var(--b-2); }
+  .once p { margin: 0; }
+  .alt-baslik { font-size: var(--boy-buyuk); margin-top: var(--b-2); letter-spacing: -0.01em; }
   .rol + .rol { margin-top: var(--b-7); }
-  .rol__ad { font-size: var(--boy-buyuk); padding: var(--b-3) var(--b-4); border-radius: var(--r-control); background: var(--vurgu-acik); color: var(--vurgu-koyu); }
+  .rol__ad { display: flex; align-items: center; gap: var(--b-3); padding: var(--b-3) var(--b-4); border-radius: var(--r-surface); background: var(--vurgu); color: var(--vurgu-yazi); font-size: var(--boy-orta); }
   .rol__ozet { font-weight: 600; margin-bottom: var(--b-5); }
   .kvkk { margin: var(--b-5) 0 0; font-size: var(--boy-kucuk); color: var(--renk-soluk); }
 </style>

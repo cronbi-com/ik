@@ -34,7 +34,6 @@ html[data-klavye] :focus-visible:not([tabindex='-1']) {
   border-bottom-right-radius: 0;
 }
 html[data-klavye] a:focus-visible:not([class]) { text-decoration-color: var(--renk-odak); text-decoration-thickness: 3px; }
-.bant--gece { --renk-odak: var(--renk-odak-gece); }
 @media (forced-colors: active) {
   html[data-klavye] :focus-visible { outline: 2px solid CanvasText; box-shadow: none; }
 }
@@ -49,12 +48,12 @@ html[data-klavye] a:focus-visible:not([class]) { text-decoration-color: var(--re
 @media (min-width: 30rem) { :root { --kenar: 1.5rem; } }
 .bant { padding-block: var(--b-7); }
 .bant--yuzey { background: var(--renk-yuzey); }
-.bant--gece { background: var(--renk-gece); color: var(--renk-gece-yazi); }
-.bant--gece p { color: var(--renk-gece-soluk); }
+.bant--gece { background: var(--vurgu-derin); color: var(--vurgu-yazi); --renk-odak: var(--vurgu-parlak); }
+.bant--gece p { color: var(--renk-beyaz-70); }
 .bant--vurgu { background: var(--vurgu-acik); }
 
 .ust-etiket { margin: 0 0 var(--b-3); font-size: var(--boy-kucuk); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--vurgu); }
-.bant--gece .ust-etiket { color: var(--renk-gece-soluk); }
+.bant--gece .ust-etiket { color: var(--vurgu-parlak); }
 .giris { font-size: var(--boy-orta); color: var(--renk-soluk); }
 
 /* Düğmeler */

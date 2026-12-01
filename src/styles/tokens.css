@@ -28,12 +28,19 @@
   /* WhatsApp düğmesi. Marka yeşilinin koyu tonu, beyaz yazıyla 5:1 üstü. */
   --renk-wa: #0b7a5c;
   --renk-wa-koyu: #08624a;
+  --renk-wa-zemin: #ece5dd; /* WhatsApp sohbet zemini */
+  --renk-wa-balon: #dcf8c6; /* gönderilen mesaj balonu */
 
   /* Varsayılan vurgu. Sayfa gövdesi bunu kendi rengiyle değiştirir. */
   --vurgu: #12613a;
   --vurgu-koyu: #0d4a2c;
   --vurgu-acik: #dff2e6;
   --vurgu-yazi: #ffffff;
+  --vurgu-derin: #072a18;
+  --vurgu-parlak: #7ee2a8;
+  --renk-beyaz-70: rgb(255 255 255 / 0.72);
+  --renk-beyaz-12: rgb(255 255 255 / 0.12);
+  --renk-beyaz-8: rgb(255 255 255 / 0.08);
 
   /* Odak */
   --renk-odak: #12613a;
@@ -77,6 +84,7 @@
   /* Gölge */
   --golge-1: 0 1px 2px rgb(20 24 31 / 0.06), 0 4px 14px rgb(20 24 31 / 0.06);
   --golge-2: 0 10px 30px rgb(20 24 31 / 0.12);
+  --golge-3: 0 24px 60px rgb(20 24 31 / 0.22);
 
   /* Hareket. Simetrik easeInOut Cubic. */
   --egri: cubic-bezier(.65, 0, .35, 1);
@@ -89,17 +97,21 @@
   :root { --sure-kisa: 1ms; --sure-orta: 1ms; --sure-uzun: 1ms; }
 }
 
-/* Sayfa vurguları */
+/* Sayfa vurguları. Her program kendi rengini taşır.
+   --vurgu-parlak koyu zemin üstündeki vurgudur. --vurgu-koyu ile en az 7:1 kontrast verir. */
 .vurgu-segika {
   --vurgu: #12613a;
-  --vurgu-koyu: #0d4a2c;
-  --vurgu-acik: #dff2e6;
+  --vurgu-koyu: #0a3a22;
+  --vurgu-derin: #072a18;
+  --vurgu-acik: #e2f4e9;
+  --vurgu-parlak: #7ee2a8;
   --renk-odak: #12613a;
 }
 .vurgu-istoc {
   --vurgu: #1e3a8a;
-  --vurgu-koyu: #172c6b;
-  --vurgu-acik: #e3e9f8;
-  --vurgu-ikinci: #b45309; /* kehribar, yalnız küçük işaretlerde */
+  --vurgu-koyu: #13265c;
+  --vurgu-derin: #0b1838;
+  --vurgu-acik: #e6ebf8;
+  --vurgu-parlak: #fbbf24;
   --renk-odak: #1e3a8a;
 }

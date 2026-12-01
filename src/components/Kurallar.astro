@@ -1,13 +1,14 @@
 ---
-// Bu işte söz verilmeyecek şeyler. Dürüst satış kuralları.
+// Müşteriye verilmeyecek sözler. Dürüst satış kuralları.
+import Ikon from './Ikon.astro';
 interface Props { kurallar: string[] }
 const { kurallar } = Astro.props;
 ---
 <ul class="kr">
-  {kurallar.map((k) => <li><span class="kr__isaret" aria-hidden="true">!</span><span>{k}</span></li>)}
+  {kurallar.map((k) => <li><span class="kr__ikon"><Ikon ad="kalkan" boyut={22} /></span><span>{k}</span></li>)}
 </ul>
 <style>
   .kr { list-style: none; padding: 0; display: grid; gap: var(--b-3); }
-  .kr li { display: grid; grid-template-columns: 2rem 1fr; gap: var(--b-3); align-items: start; padding: var(--b-4); border-radius: var(--r-surface); background: var(--renk-gece-2); color: var(--renk-gece-yazi); }
-  .kr__isaret { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--r-tam); background: var(--renk-yuzey); color: var(--renk-gece); font-weight: 700; }
+  .kr li { display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--b-4); align-items: start; padding: var(--b-4) var(--b-5); border-radius: var(--r-panel); background: var(--renk-beyaz-8); color: var(--vurgu-yazi); }
+  .kr__ikon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--r-control); background: var(--vurgu-parlak); color: var(--vurgu-derin); }
 </style>

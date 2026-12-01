@@ -39,16 +39,22 @@ test('içerik genişliği 640 px’i geçmez', async ({ page }) => {
   expect(genislik).toBeLessThanOrEqual(640);
 });
 
-test('menü iki programa bağlanır ve etkin programı işaretler', async ({ page }) => {
+test('her sayfa bağımsızdır: öbür programa bağlantı ya da bilgi yoktur', async ({ page }) => {
+  await page.goto('segika/');
+  expect(await page.locator('a[href*="/istoc"]').count()).toBe(0);
+  expect(await page.locator('body').innerText()).not.toMatch(/iStoc|thoptan|istoc\.com|toptancı/i);
   await page.goto('istoc/');
-  await expect(page.locator('nav[aria-label="Programlar"] a')).toHaveCount(2);
-  await expect(page.locator('nav[aria-label="Programlar"] a[aria-current="page"]')).toHaveText('iStoc');
+  expect(await page.locator('a[href*="/segika"]').count()).toBe(0);
+  expect(await page.locator('body').innerText()).not.toMatch(/segika|teşvik|bordro/i);
+  await page.goto('');
+  expect(await page.locator('body').innerText()).not.toMatch(/segika|istoc/i);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });
 
 test('sayfalar iş ortaklığı çerçevesini ve reklam cümlelerini taşır, yaş ve cinsiyet geçmez', async ({ page }) => {
   for (const s of ['segika/', 'istoc/']) {
     await page.goto(s);
-    await expect(page.locator('body')).toContainText('iş ortaklığı programı');
+    await expect(page).toHaveTitle(/iş ortaklığı programı/);
     await expect(page.locator('body')).toContainText('Çalışma modelini ilk görüşmede birlikte seçiyoruz.');
     await expect(page.locator('body')).toContainText('Sigortalı çalışma seçeneği de görüşülür.');
     await expect(page.locator('body')).toContainText('Bu iş yalnız veri girişi değildir.');

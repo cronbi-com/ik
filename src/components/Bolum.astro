@@ -1,19 +1,24 @@
 ---
-// Başlıklı içerik bandı. Tür: yuzey, gece, vurgu ya da düz zemin.
-interface Props { id?: string; etiket?: string; baslik: string; giris?: string; tur?: 'duz' | 'yuzey' | 'gece' | 'vurgu' }
-const { id, etiket, baslik, giris, tur = 'duz' } = Astro.props;
+// Başlıklı içerik bandı. Numaralı üst etiket bölümler arasında yön verir.
+interface Props { id?: string; no?: number; etiket?: string; baslik: string; giris?: string; tur?: 'duz' | 'yuzey' | 'gece' | 'vurgu' }
+const { id, no, etiket, baslik, giris, tur = 'duz' } = Astro.props;
 const kimlik = id ?? baslik.toLocaleLowerCase('tr-TR').replace(/[^a-z0-9çğıöşü]+/g, '-');
 ---
-<section id={id} class:list={['bant', tur !== 'duz' && `bant--${tur}`]} aria-labelledby={`${kimlik}-b`}>
+<section id={id} class:list={['bant', 'bl', tur !== 'duz' && `bant--${tur}`]} aria-labelledby={`${kimlik}-b`}>
   <div class="kap">
-    {etiket && <p class="ust-etiket">{etiket}</p>}
+    {etiket && <p class="bl__etiket">{no && <span class="bl__no">{String(no).padStart(2, '0')}</span>}{etiket}</p>}
     <h2 id={`${kimlik}-b`}>{baslik}</h2>
-    {giris && <p class="giris bolum__giris">{giris}</p>}
+    {giris && <p class="giris bl__giris">{giris}</p>}
     <slot />
   </div>
 </section>
 <style>
-  section { scroll-margin-top: 4rem; }
-  .bolum__giris { margin-bottom: var(--b-5); }
-  .bant--gece .bolum__giris { color: var(--renk-gece-soluk); }
+  .bl { scroll-margin-top: var(--b-4); }
+  .bl__etiket { display: flex; align-items: center; gap: var(--b-3); margin: 0 0 var(--b-3); font-size: var(--boy-kucuk); font-weight: 700; letter-spacing: 0.04em; color: var(--vurgu); }
+  .bl__no { display: inline-grid; place-items: center; min-width: 2.25rem; height: 2.25rem; border-radius: var(--r-tam); background: var(--vurgu); color: var(--vurgu-yazi); font-size: var(--boy-kucuk); }
+  .bant--gece .bl__etiket { color: var(--vurgu-parlak); }
+  .bant--gece .bl__no { background: var(--vurgu-parlak); color: var(--vurgu-derin); }
+  .bl h2 { letter-spacing: -0.02em; }
+  .bl__giris { margin-bottom: var(--b-6); }
+  .bant--gece .bl__giris { color: var(--renk-beyaz-70); }
 </style>

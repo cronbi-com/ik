@@ -1,14 +1,26 @@
 ---
-// Görüşme yeri. Düğme haritada yol tarifini açar.
+// Görüşme yeri. Düğme haritada yol tarifini açar. Çizim yalnız süstür.
+import Ikon from './Ikon.astro';
 import { iletisim } from '../data/ortak';
 interface Props { metin: string }
 const { metin } = Astro.props;
 ---
 <div class="kn">
-  <p>{metin}</p>
-  <a class="dugme dugme--ana dugme--genis" href={iletisim.harita} target="_blank" rel="noopener">Yol tarifini açın<span class="gizli"> (Google Haritalar yeni sekmede açılır)</span></a>
+  <svg class="kn__harita" viewBox="0 0 320 140" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
+    <path d="M0 96 C80 80 120 120 200 100 S300 60 320 70" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" opacity="0.18" />
+    <path d="M60 0 L90 140 M230 0 L210 140 M0 40 L320 30" fill="none" stroke="currentColor" stroke-width="6" opacity="0.12" />
+    <path d="M0 96 C80 80 120 120 200 100 S300 60 320 70" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 8" opacity="0.5" />
+  </svg>
+  <span class="kn__igne"><Ikon ad="konum" boyut={28} /></span>
+  <div class="kn__govde">
+    <p class="kn__metin">{metin}</p>
+    <a class="dugme dugme--ana dugme--genis" href={iletisim.harita} target="_blank" rel="noopener"><Ikon ad="ok" boyut={20} />Yol tarifini açın<span class="gizli"> (Google Haritalar yeni sekmede açılır)</span></a>
+  </div>
 </div>
 <style>
-  .kn { padding: var(--b-5); border-radius: var(--r-panel); background: var(--renk-yuzey); box-shadow: var(--golge-1); }
-  .bant--gece .kn { background: var(--renk-gece-2); box-shadow: none; }
+  .kn { position: relative; overflow: hidden; border-radius: var(--r-shell); background: var(--renk-yuzey); box-shadow: var(--golge-2); }
+  .kn__harita { display: block; width: 100%; height: 8.75rem; background: var(--vurgu-acik); color: var(--vurgu); }
+  .kn__igne { position: absolute; top: 3rem; left: 50%; translate: -50% 0; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: var(--r-tam); background: var(--vurgu); color: var(--vurgu-yazi); box-shadow: var(--golge-2); }
+  .kn__govde { padding: var(--b-5); }
+  .kn__metin { font-weight: 600; font-size: var(--boy-orta); }
 </style>
