@@ -1,0 +1,29 @@
+---
+// Sayfanın ilk ekranı. İşin ne olduğunu üç kısa bilgiyle söyler.
+interface Props { etiket: string; baslik: string; giris: string; bilgiler: { ad: string; deger: string }[] }
+const { etiket, baslik, giris, bilgiler } = Astro.props;
+---
+<section class="kh">
+  <div class="kap">
+    <p class="ust-etiket">{etiket}</p>
+    <h1 set:html={baslik.replace(/\*(.+?)\*/g, '<span class="kh__vurgu">$1</span>')} />
+    <p class="giris">{giris}</p>
+    <dl class="kh__bilgi">
+      {bilgiler.map((b) => <div><dt>{b.ad}</dt><dd>{b.deger}</dd></div>)}
+    </dl>
+    <div class="kh__eylem">
+      <a class="dugme dugme--ana dugme--genis" href="#deneyin">Bu iş bana uygun mu?</a>
+      <a class="dugme dugme--ikincil dugme--genis" href="#basvuru">Hemen başvurun</a>
+    </div>
+  </div>
+</section>
+<style>
+  .kh { padding-block: var(--b-6) var(--b-7); background: radial-gradient(120% 70% at 100% 0%, var(--vurgu-acik) 0%, transparent 60%), var(--renk-zemin); }
+  .kh :global(.kh__vurgu) { color: var(--vurgu); }
+  .kh__bilgi { display: grid; gap: var(--b-2); margin: var(--b-5) 0; }
+  .kh__bilgi div { display: grid; gap: var(--b-1); padding: var(--b-3) var(--b-4); border-radius: var(--r-surface); background: var(--renk-yuzey); box-shadow: var(--golge-1); }
+  .kh__bilgi dt { font-size: var(--boy-kucuk); color: var(--renk-soluk); }
+  .kh__bilgi dd { margin: 0; font-weight: 600; }
+  .kh__eylem { display: grid; gap: var(--b-3); }
+  @media (min-width: 30rem) { .kh__eylem { grid-template-columns: 1fr 1fr; } }
+</style>

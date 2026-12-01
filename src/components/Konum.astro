@@ -1,0 +1,14 @@
+---
+// Görüşme yeri. Düğme haritada yol tarifini açar.
+import { iletisim } from '../data/ortak';
+interface Props { metin: string }
+const { metin } = Astro.props;
+---
+<div class="kn">
+  <p>{metin}</p>
+  <a class="dugme dugme--ana dugme--genis" href={iletisim.harita} target="_blank" rel="noopener">Yol tarifini açın<span class="gizli"> (Google Haritalar yeni sekmede açılır)</span></a>
+</div>
+<style>
+  .kn { padding: var(--b-5); border-radius: var(--r-panel); background: var(--renk-yuzey); box-shadow: var(--golge-1); }
+  .bant--gece .kn { background: var(--renk-gece-2); box-shadow: none; }
+</style>

@@ -1,0 +1,83 @@
+---
+// Kısa evet ve hayır testi. Okur cevap verir, sonucu hemen görür.
+// Test kimseyi engellemez. Uymayan cevapları ve nedenini gösterir.
+// Sonuç başvuru mesajına da yazılır.
+interface Props { sorular: { s: string; beklenen: 'evet' | 'hayir'; neden: string }[] }
+const { sorular } = Astro.props;
+---
+<form class="kd" data-kendini-deneyin novalidate>
+  <ol class="kd__liste">
+    {sorular.map((q, i) => (
+      <li class="kd__soru" data-beklenen={q.beklenen} data-neden={q.neden}>
+        <fieldset>
+          <legend><span class="kd__no">{i + 1}.</span> {q.s}</legend>
+          <div class="kd__secenek">
+            <label class="kd__cip"><input type="radio" name={`s${i}`} value="evet" /><span>Evet</span></label>
+            <label class="kd__cip"><input type="radio" name={`s${i}`} value="hayir" /><span>Hayır</span></label>
+          </div>
+        </fieldset>
+      </li>
+    ))}
+  </ol>
+  <button class="dugme dugme--ana dugme--genis" type="submit">Sonucu görün</button>
+  <div class="kd__sonuc" data-kd-sonuc tabindex="-1" aria-live="polite" hidden></div>
+</form>
+
+<style>
+  .kd__liste { list-style: none; padding: 0; display: grid; gap: var(--b-3); margin-bottom: var(--b-5); }
+  .kd__soru fieldset { margin: 0; padding: var(--b-4); border: 0; border-radius: var(--r-panel); background: var(--renk-yuzey); box-shadow: var(--golge-1); }
+  .kd__soru legend { float: left; width: 100%; padding: 0; margin-bottom: var(--b-3); font-weight: 600; }
+  .kd__no { color: var(--vurgu); }
+  .kd__secenek { clear: both; display: grid; grid-template-columns: 1fr 1fr; gap: var(--b-2); }
+  .kd__cip { position: relative; cursor: pointer; }
+  .kd__cip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .kd__cip span { display: flex; align-items: center; justify-content: center; min-height: var(--dokunma); border-radius: var(--r-control); background: var(--renk-zemin); box-shadow: inset 0 0 0 1px var(--renk-cizgi); font-weight: 600; transition: background-color var(--sure-kisa) var(--egri), color var(--sure-kisa) var(--egri); }
+  .kd__cip:hover span { box-shadow: inset 0 0 0 1px var(--vurgu); }
+  .kd__cip input:checked + span { background: var(--vurgu); color: var(--vurgu-yazi); box-shadow: none; }
+  :global(html[data-klavye]) .kd__cip input:focus-visible + span { box-shadow: 0 var(--odak-kalinlik) 0 0 var(--renk-odak); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .kd__sonuc { margin-top: var(--b-5); padding: var(--b-5); border-radius: var(--r-panel); scroll-margin-top: 5rem; }
+  .kd__sonuc[hidden] { display: none; }
+  .kd__sonuc[data-durum='uygun'] { background: var(--renk-evet-zemin); color: var(--renk-evet-yazi); }
+  .kd__sonuc[data-durum='uymuyor'] { background: var(--renk-hayir-zemin); color: var(--renk-hayir-yazi); }
+  .kd__sonuc[data-durum='eksik'] { background: var(--renk-yuzey); color: var(--renk-murekkep); box-shadow: var(--golge-1); }
+  .kd__sonuc :global(p) { margin: 0 0 var(--b-3); }
+  .kd__sonuc :global(ul) { padding-left: 1.25rem; display: grid; gap: var(--b-2); margin-bottom: var(--b-3); }
+  .kd__sonuc :global(a) { color: inherit; font-weight: 700; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-kendini-deneyin]').forEach((form) => {
+    const sonuc = form.querySelector<HTMLElement>('[data-kd-sonuc]')!;
+    const sorular = [...form.querySelectorAll<HTMLLIElement>('.kd__soru')];
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cevaplar = sorular.map((s) => s.querySelector<HTMLInputElement>('input:checked')?.value);
+      const bos = cevaplar.filter((c) => !c).length;
+      const uymayan = sorular.filter((s, i) => cevaplar[i] && cevaplar[i] !== s.dataset.beklenen);
+      sonuc.hidden = false;
+      sonuc.replaceChildren();
+      const p = (metin: string) => { const e = document.createElement('p'); e.textContent = metin; return e; };
+      if (bos) {
+        sonuc.dataset.durum = 'eksik';
+        sonuc.append(p(`${bos} soru cevapsız kaldı. Bütün soruları cevaplayın.`));
+        sorular[cevaplar.findIndex((c) => !c)].querySelector<HTMLInputElement>('input')!.focus();
+        return;
+      }
+      const uygun = sorular.length - uymayan.length;
+      document.dispatchEvent(new CustomEvent('kendini-deneyin', { detail: { uygun, toplam: sorular.length } }));
+      if (uymayan.length) {
+        sonuc.dataset.durum = 'uymuyor';
+        sonuc.append(p('Bu iş size uygun olmayabilir. Şu cevaplar işe uymuyor:'));
+        const ul = document.createElement('ul');
+        uymayan.forEach((s) => { const li = document.createElement('li'); li.textContent = s.dataset.neden!; ul.append(li); });
+        sonuc.append(ul, p('Görüşme için yola çıkmadan önce bir kez daha düşünün. Yine de başvurabilirsiniz.'));
+      } else {
+        sonuc.dataset.durum = 'uygun';
+        sonuc.append(p('Cevaplarınız bu işe uyuyor. Aşağıdaki formu doldurun.'));
+        const a = document.createElement('a'); a.href = '#basvuru'; a.textContent = 'Başvuru formuna gidin';
+        sonuc.append(a);
+      }
+      sonuc.focus();
+    });
+  });
+</script>

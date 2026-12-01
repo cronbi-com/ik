@@ -1,0 +1,105 @@
+/* Tasarım tokenları. Bileşenler sabit değer yazmaz, bu tokenları kullanır.
+   Kimlik: ciddi ve kurumsal bir zemin. Her ilan kendi vurgu rengini taşır.
+   Segika sayfası yeşil, İstoç sayfası lacivert ve kehribar vurgu kullanır. */
+:root {
+  /* Zemin ve yüzey */
+  --renk-zemin: #f4f2ee;
+  --renk-yuzey: #ffffff;
+  --renk-yuzey-2: #ebe8e2;
+  --renk-cizgi: #d9d4cb;
+
+  /* Yazı */
+  --renk-murekkep: #14181f;
+  --renk-soluk: #4b5260;
+
+  /* Koyu bant */
+  --renk-gece: #111827;
+  --renk-gece-2: #1c2533;
+  --renk-gece-yazi: #f3f4f6;
+  --renk-gece-soluk: #b4bccb;
+
+  /* Durum renkleri */
+  --renk-evet-zemin: #e3f3e8;
+  --renk-evet-yazi: #14532d;
+  --renk-hayir-zemin: #fbe7e3;
+  --renk-hayir-yazi: #8a1f11;
+  --renk-hata: #a61b0f;
+
+  /* WhatsApp düğmesi. Marka yeşilinin koyu tonu, beyaz yazıyla 5:1 üstü. */
+  --renk-wa: #0b7a5c;
+  --renk-wa-koyu: #08624a;
+
+  /* Varsayılan vurgu. Sayfa gövdesi bunu kendi rengiyle değiştirir. */
+  --vurgu: #12613a;
+  --vurgu-koyu: #0d4a2c;
+  --vurgu-acik: #dff2e6;
+  --vurgu-yazi: #ffffff;
+
+  /* Odak */
+  --renk-odak: #12613a;
+  --renk-odak-gece: #8fe0ad;
+  --odak-kalinlik: 3px;
+
+  /* Yazı tipi */
+  --yazi-govde: 'Outfit Variable', 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Yazı boyutu. Alt sınır 1rem (16 px). Kök boyut tarayıcıya bırakılır. */
+  --boy-kucuk: 1rem;
+  --boy-govde: 1.125rem;
+  --boy-orta: 1.25rem;
+  --boy-buyuk: 1.5rem;
+  --boy-baslik-2: clamp(1.75rem, 1.4rem + 1.6vw, 2.25rem);
+  --boy-baslik-1: clamp(2.25rem, 1.6rem + 3.2vw, 3.25rem);
+
+  /* Boşluk */
+  --b-1: 0.25rem;
+  --b-2: 0.5rem;
+  --b-3: 0.75rem;
+  --b-4: 1rem;
+  --b-5: 1.5rem;
+  --b-6: 2rem;
+  --b-7: 3rem;
+  --b-8: 4.5rem;
+  --kenar: 1rem; /* telefon kenar boşluğu */
+  --en-genis: 40rem; /* 640 px içerik sınırı */
+
+  /* Dokunma alanı */
+  --dokunma: 3rem;
+
+  /* Yarıçap. İç içe kutuda dış = iç + boşluk (en çok 16 px). */
+  --r-micro: 3px;
+  --r-control: 9px;
+  --r-surface: 13px;
+  --r-panel: 21px;
+  --r-shell: 29px;
+  --r-tam: 999px;
+
+  /* Gölge */
+  --golge-1: 0 1px 2px rgb(20 24 31 / 0.06), 0 4px 14px rgb(20 24 31 / 0.06);
+  --golge-2: 0 10px 30px rgb(20 24 31 / 0.12);
+
+  /* Hareket. Simetrik easeInOut Cubic. */
+  --egri: cubic-bezier(.65, 0, .35, 1);
+  --sure-kisa: 160ms;
+  --sure-orta: 280ms;
+  --sure-uzun: 480ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --sure-kisa: 1ms; --sure-orta: 1ms; --sure-uzun: 1ms; }
+}
+
+/* Sayfa vurguları */
+.vurgu-segika {
+  --vurgu: #12613a;
+  --vurgu-koyu: #0d4a2c;
+  --vurgu-acik: #dff2e6;
+  --renk-odak: #12613a;
+}
+.vurgu-istoc {
+  --vurgu: #1e3a8a;
+  --vurgu-koyu: #172c6b;
+  --vurgu-acik: #e3e9f8;
+  --vurgu-ikinci: #b45309; /* kehribar, yalnız küçük işaretlerde */
+  --renk-odak: #1e3a8a;
+}

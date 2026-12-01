@@ -1,0 +1,39 @@
+---
+import Taban from '../layouts/Taban.astro';
+import { y } from '../lib';
+const ilanlar = [
+  { yol: '/segika/', etiket: 'Segika', baslik: 'Telefonla satış ve pazarlama uzmanı', metin: 'İşverenleri ve mali müşavirleri telefonla arayıp Segika’yı anlatırsınız.', sinif: 'vurgu-segika' },
+  { yol: '/istoc/', etiket: 'thoptan.com', baslik: 'İstoç’ta saha satış uzmanı', metin: 'İstoç’taki mağazaları gezip thoptan.com’u anlatırsınız.', sinif: 'vurgu-istoc' },
+];
+---
+<Taban baslik="İş ilanları" aciklama="İki satış ilanı: Segika telefonla satış ve thoptan.com saha satış. Başvurmadan önce işi öğrenin.">
+  <section class="bant giris-bant">
+    <div class="kap">
+      <p class="ust-etiket">İş ilanları</p>
+      <h1>Hangi ilana bakıyorsunuz?</h1>
+      <p class="giris">İki ayrı iş var. İkisi de satış işidir. İkisi de SGK’lı ve maaşlıdır. İlanınızı seçin.</p>
+      <ul class="secim">
+        {ilanlar.map((i) => (
+          <li class={i.sinif}>
+            <p class="secim__etiket">{i.etiket}</p>
+            <h2><a href={y(i.yol)}>{i.baslik}</a></h2>
+            <p>{i.metin}</p>
+            <span class="secim__ok" aria-hidden="true">İlanı okuyun</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Taban>
+<style>
+  .giris-bant { min-height: 70vh; }
+  .secim { list-style: none; padding: 0; display: grid; gap: var(--b-4); margin-top: var(--b-5); }
+  .secim li { position: relative; padding: var(--b-5); border-radius: var(--r-panel); background: var(--renk-yuzey); box-shadow: var(--golge-1); transition: box-shadow var(--sure-orta) var(--egri); }
+  .secim li:hover { box-shadow: var(--golge-2); }
+  .secim__etiket { margin: 0 0 var(--b-2); color: var(--vurgu); font-weight: 700; font-size: var(--boy-kucuk); }
+  .secim h2 { font-size: var(--boy-buyuk); margin-bottom: var(--b-2); }
+  .secim h2 a { color: var(--renk-murekkep); text-decoration: none; }
+  .secim h2 a::after { content: ''; position: absolute; inset: 0; }
+  .secim p { color: var(--renk-soluk); }
+  .secim__ok { display: inline-flex; min-height: var(--dokunma); align-items: center; padding: var(--b-2) var(--b-4); border-radius: var(--r-control); background: var(--vurgu); color: var(--vurgu-yazi); font-weight: 600; }
+</style>

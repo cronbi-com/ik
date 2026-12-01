@@ -1,0 +1,150 @@
+---
+// Başvuru formu. Veriler sunucuya gitmez. Mesaj tarayıcıda hazırlanır ve WhatsApp'ta açılır.
+// Her alan mesajda ayrı satırda ve madde olarak yazılır.
+import { iletisim } from '../data/ortak';
+interface Props { ilan: string }
+const { ilan } = Astro.props;
+const puanlar = Array.from({ length: 10 }, (_, i) => i + 1);
+---
+<form class="bf" data-basvuru data-ilan={ilan} data-numara={iletisim.whatsapp} novalidate>
+  <div class="bf__alan">
+    <label for="bf-ad">Adınız ve soyadınız</label>
+    <input id="bf-ad" name="ad" type="text" autocomplete="name" required minlength="3" aria-describedby="bf-ad-hata" />
+    <p class="bf__hata" id="bf-ad-hata" hidden>Adınızı ve soyadınızı yazın.</p>
+  </div>
+
+  <fieldset class="bf__alan" aria-describedby="bf-puan-aciklama bf-puan-hata">
+    <legend>Satış için pazarlama ve ikna gücünüze kaç puan verirsiniz?</legend>
+    <p class="bf__aciklama" id="bf-puan-aciklama">1 en düşük, 10 en yüksek puandır. Kendinize dürüst puan verin.</p>
+    <div class="bf__puanlar">
+      {puanlar.map((p) => (
+        <label class="bf__puan"><input type="radio" name="puan" value={p} required /><span>{p}</span></label>
+      ))}
+    </div>
+    <p class="bf__hata" id="bf-puan-hata" hidden>Kendinize 1 ile 10 arasında bir puan verin.</p>
+  </fieldset>
+
+  <div class="bf__alan">
+    <label class="bf__onay">
+      <input name="okudum" type="checkbox" required aria-describedby="bf-okudum-hata" />
+      <span>Bu sayfayı okudum. İşin ne olduğunu anladım.</span>
+    </label>
+    <p class="bf__hata" id="bf-okudum-hata" hidden>Başvurmadan önce sayfayı okuyun ve bu kutuyu işaretleyin.</p>
+  </div>
+
+  <section class="bf__onizleme" aria-labelledby="bf-onizleme-b">
+    <h3 id="bf-onizleme-b">WhatsApp’a gidecek mesaj</h3>
+    <ul data-bf-onizleme></ul>
+  </section>
+
+  <button class="dugme dugme--wa dugme--genis" type="submit">WhatsApp ile gönderin</button>
+  <p class="bf__not">Düğmeye dokununca WhatsApp açılır. Mesaj hazır gelir. Mesajı WhatsApp’ta siz gönderirsiniz. CV’nizi WhatsApp’tan isteriz.</p>
+  <p class="bf__yedek" data-bf-yedek hidden>WhatsApp açılmadıysa <a data-bf-bag href="#">buraya dokunun</a>.</p>
+</form>
+
+<style>
+  .bf { display: grid; gap: var(--b-5); padding: var(--b-5); border-radius: var(--r-shell); background: var(--renk-yuzey); box-shadow: var(--golge-2); }
+  .bf__alan { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: var(--b-2); }
+  .bf label, .bf legend { font-weight: 600; }
+  .bf legend { padding: 0; margin-bottom: var(--b-1); }
+  .bf input[type='text'] { width: 100%; min-height: var(--dokunma); padding: var(--b-3) var(--b-4); border: 1px solid var(--renk-cizgi); border-radius: var(--r-control); background: var(--renk-zemin); color: var(--renk-murekkep); font: inherit; font-size: var(--boy-govde); transition: border-color var(--sure-kisa) var(--egri); }
+  .bf input[type='text']:hover { border-color: var(--vurgu); }
+  .bf input[aria-invalid='true'] { border-color: var(--renk-hata); }
+  .bf__aciklama { margin: 0; color: var(--renk-soluk); font-size: var(--boy-kucuk); }
+  .bf__puanlar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--b-2); }
+  .bf__puan { position: relative; cursor: pointer; }
+  .bf__puan input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .bf__puan span { display: flex; align-items: center; justify-content: center; min-height: var(--dokunma); border-radius: var(--r-control); background: var(--renk-zemin); box-shadow: inset 0 0 0 1px var(--renk-cizgi); font-weight: 700; transition: background-color var(--sure-kisa) var(--egri), color var(--sure-kisa) var(--egri); }
+  .bf__puan:hover span { box-shadow: inset 0 0 0 1px var(--vurgu); }
+  .bf__puan input:checked + span { background: var(--vurgu); color: var(--vurgu-yazi); box-shadow: none; }
+  :global(html[data-klavye]) .bf__puan input:focus-visible + span { box-shadow: 0 var(--odak-kalinlik) 0 0 var(--renk-odak); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .bf__onay { display: flex; gap: var(--b-3); align-items: flex-start; cursor: pointer; }
+  .bf__onay input { flex: none; width: 1.5rem; height: 1.5rem; margin-top: 0.15rem; accent-color: var(--vurgu); }
+  :global(html[data-klavye]) .bf__onay:has(input:focus-visible) { box-shadow: 0 var(--odak-kalinlik) 0 0 var(--renk-odak); }
+  .bf__hata { margin: 0; color: var(--renk-hata); font-weight: 600; font-size: var(--boy-kucuk); }
+  .bf__hata[hidden] { display: none; }
+  .bf__onizleme { padding: var(--b-4); border-radius: var(--r-surface); background: var(--renk-zemin); }
+  .bf__onizleme h3 { font-size: var(--boy-govde); margin-bottom: var(--b-2); }
+  .bf__onizleme ul { list-style: none; padding: 0; display: grid; gap: var(--b-1); }
+  .bf__onizleme li { font-size: var(--boy-kucuk); }
+  .bf__onizleme li[data-bos] { color: var(--renk-soluk); }
+  .bf__not { margin: 0; color: var(--renk-soluk); font-size: var(--boy-kucuk); }
+  .bf__yedek { margin: 0; }
+  .bf__yedek[hidden] { display: none; }
+</style>
+
+<script>
+  import { mesajKur, waAdresi, type Alan } from '../scripts/whatsapp';
+
+  document.querySelectorAll<HTMLFormElement>('[data-basvuru]').forEach((form) => {
+    const onizleme = form.querySelector<HTMLUListElement>('[data-bf-onizleme]')!;
+    const yedek = form.querySelector<HTMLElement>('[data-bf-yedek]')!;
+    const yedekBag = form.querySelector<HTMLAnchorElement>('[data-bf-bag]')!;
+    let test = '';
+    document.addEventListener('kendini-deneyin', (e) => {
+      const d = (e as CustomEvent<{ uygun: number; toplam: number }>).detail;
+      test = `${d.toplam} sorudan ${d.uygun} tanesi işe uygun`;
+      ciz();
+    });
+
+    const alanlar = (): Alan[] => {
+      const v = new FormData(form);
+      const liste: Alan[] = [
+        { etiket: 'Ad soyad', deger: String(v.get('ad') ?? '') },
+        { etiket: 'Satış için pazarlama ve ikna gücü (1-10)', deger: String(v.get('puan') ?? '') },
+        { etiket: 'Sayfayı okudum ve işi anladım', deger: v.get('okudum') ? 'Evet' : '' },
+      ];
+      if (test) liste.push({ etiket: 'Uygunluk testi', deger: test });
+      return liste;
+    };
+
+    const ciz = () => {
+      onizleme.replaceChildren(...alanlar().map((a) => {
+        const li = document.createElement('li');
+        li.textContent = `- ${a.etiket}: ${a.deger.trim() || '…'}`;
+        if (!a.deger.trim()) li.dataset.bos = '';
+        return li;
+      }));
+    };
+
+    const hataGoster = (alan: string, goster: boolean) => {
+      const h = form.querySelector<HTMLElement>(`#bf-${alan}-hata`)!;
+      h.hidden = !goster;
+      form.querySelectorAll<HTMLInputElement>(`[name="${alan}"]`).forEach((i) => i.setAttribute('aria-invalid', String(goster)));
+    };
+
+    const denetle = () => {
+      const v = new FormData(form);
+      const ad = String(v.get('ad') ?? '').trim();
+      const hatalar = { ad: ad.length < 3, puan: !v.get('puan'), okudum: !v.get('okudum') };
+      (Object.keys(hatalar) as (keyof typeof hatalar)[]).forEach((k) => hataGoster(k, hatalar[k]));
+      const ilk = (Object.keys(hatalar) as (keyof typeof hatalar)[]).find((k) => hatalar[k]);
+      if (ilk) form.querySelector<HTMLInputElement>(`[name="${ilk}"]`)!.focus();
+      return !ilk;
+    };
+
+    form.addEventListener('input', () => {
+      ciz();
+      // Hata gösterildiyse kullanıcı düzelttikçe kaybolur.
+      form.querySelectorAll<HTMLElement>('.bf__hata:not([hidden])').forEach(() => denetleSessiz());
+    });
+    const denetleSessiz = () => {
+      const v = new FormData(form);
+      if (String(v.get('ad') ?? '').trim().length >= 3) hataGoster('ad', false);
+      if (v.get('puan')) hataGoster('puan', false);
+      if (v.get('okudum')) hataGoster('okudum', false);
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      ciz();
+      if (!denetle()) return;
+      const adres = waAdresi(form.dataset.numara!, mesajKur(form.dataset.ilan!, alanlar()));
+      yedekBag.href = adres;
+      yedek.hidden = false;
+      window.open(adres, '_blank', 'noopener');
+    });
+
+    ciz();
+  });
+</script>

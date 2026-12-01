@@ -1,0 +1,22 @@
+---
+// Sıralı adımlar. Her adım tek bir iştir.
+interface Props { adimlar: { baslik: string; metin: string }[] }
+const { adimlar } = Astro.props;
+---
+<ol class="ad">
+  {adimlar.map((a, i) => (
+    <li class="ad__oge">
+      <span class="ad__no" aria-hidden="true">{i + 1}</span>
+      <div><h3>{a.baslik}</h3><p>{a.metin}</p></div>
+    </li>
+  ))}
+</ol>
+<style>
+  .ad { list-style: none; padding: 0; display: grid; gap: var(--b-4); }
+  .ad__oge { display: grid; grid-template-columns: 2.75rem 1fr; gap: var(--b-3); align-items: start; }
+  .ad__no { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--r-tam); background: var(--vurgu-acik); color: var(--vurgu-koyu); font-weight: 700; }
+  .bant--gece .ad__no { background: var(--renk-gece-2); color: var(--renk-gece-yazi); }
+  .ad__oge h3 { margin: var(--b-2) 0 var(--b-1); }
+  .ad__oge p { margin: 0; color: var(--renk-soluk); }
+  .bant--gece .ad__oge p { color: var(--renk-gece-soluk); }
+</style>

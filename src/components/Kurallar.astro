@@ -1,0 +1,13 @@
+---
+// Bu işte söz verilmeyecek şeyler. Dürüst satış kuralları.
+interface Props { kurallar: string[] }
+const { kurallar } = Astro.props;
+---
+<ul class="kr">
+  {kurallar.map((k) => <li><span class="kr__isaret" aria-hidden="true">!</span><span>{k}</span></li>)}
+</ul>
+<style>
+  .kr { list-style: none; padding: 0; display: grid; gap: var(--b-3); }
+  .kr li { display: grid; grid-template-columns: 2rem 1fr; gap: var(--b-3); align-items: start; padding: var(--b-4); border-radius: var(--r-surface); background: var(--renk-gece-2); color: var(--renk-gece-yazi); }
+  .kr__isaret { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--r-tam); background: var(--renk-yuzey); color: var(--renk-gece); font-weight: 700; }
+</style>

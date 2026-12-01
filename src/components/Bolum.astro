@@ -1,0 +1,19 @@
+---
+// Başlıklı içerik bandı. Tür: yuzey, gece, vurgu ya da düz zemin.
+interface Props { id?: string; etiket?: string; baslik: string; giris?: string; tur?: 'duz' | 'yuzey' | 'gece' | 'vurgu' }
+const { id, etiket, baslik, giris, tur = 'duz' } = Astro.props;
+const kimlik = id ?? baslik.toLocaleLowerCase('tr-TR').replace(/[^a-z0-9çğıöşü]+/g, '-');
+---
+<section id={id} class:list={['bant', tur !== 'duz' && `bant--${tur}`]} aria-labelledby={`${kimlik}-b`}>
+  <div class="kap">
+    {etiket && <p class="ust-etiket">{etiket}</p>}
+    <h2 id={`${kimlik}-b`}>{baslik}</h2>
+    {giris && <p class="giris bolum__giris">{giris}</p>}
+    <slot />
+  </div>
+</section>
+<style>
+  section { scroll-margin-top: 4rem; }
+  .bolum__giris { margin-bottom: var(--b-5); }
+  .bant--gece .bolum__giris { color: var(--renk-gece-soluk); }
+</style>

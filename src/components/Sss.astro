@@ -1,0 +1,26 @@
+---
+// Sık sorulan sorular. Yerel details öğesi kullanılır. JavaScript gerekmez.
+interface Props { sorular: { s: string; c: string }[] }
+const { sorular } = Astro.props;
+---
+<div class="sss">
+  {sorular.map((q) => (
+    <details class="sss__oge" name="sss">
+      <summary><span>{q.s}</span><span class="sss__arti" aria-hidden="true"></span></summary>
+      <p>{q.c}</p>
+    </details>
+  ))}
+</div>
+<style>
+  .sss { display: grid; gap: var(--b-2); }
+  .sss__oge { border-radius: var(--r-panel); background: var(--renk-yuzey); box-shadow: var(--golge-1); interpolate-size: allow-keywords; }
+  .sss__oge summary { display: flex; align-items: center; justify-content: space-between; gap: var(--b-4); min-height: var(--dokunma); padding: var(--b-4) var(--b-5); cursor: pointer; list-style: none; font-weight: 600; }
+  .sss__oge summary::-webkit-details-marker { display: none; }
+  .sss__arti { position: relative; flex: none; width: 1.75rem; height: 1.75rem; border-radius: var(--r-control); background: var(--vurgu-acik); }
+  .sss__arti::before, .sss__arti::after { content: ''; position: absolute; left: 50%; top: 50%; width: 0.75rem; height: 2px; margin: -1px 0 0 -0.375rem; background: var(--vurgu-koyu); transition: transform var(--sure-orta) var(--egri); }
+  .sss__arti::after { transform: rotate(90deg); }
+  .sss__oge[open] .sss__arti::after { transform: rotate(0deg); }
+  .sss__oge p { margin: 0; padding: 0 var(--b-5) var(--b-5); color: var(--renk-soluk); }
+  .sss__oge::details-content { block-size: 0; overflow: hidden; transition: block-size var(--sure-orta) var(--egri), content-visibility var(--sure-orta) var(--egri); transition-behavior: allow-discrete; }
+  .sss__oge[open]::details-content { block-size: auto; }
+</style>

@@ -1,0 +1,30 @@
+{
+  "name": "cronbi-ik",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cronbi iş ilanı ön bilgi sayfaları: Segika ve İstoç.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check && node scripts/ui-kapisi.mjs",
+    "test": "playwright test",
+    "birim": "node --experimental-strip-types --test tests/*.birim.test.mjs",
+    "verify": "npm run check && npm run birim && npm run build && playwright test"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/outfit": "5.3.0",
+    "astro": "7.4.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.10",
+    "@playwright/test": "1.64.1",
+    "@types/node": "24.19.2",
+    "typescript": "6.0.3"
+  }
+}

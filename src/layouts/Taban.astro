@@ -1,0 +1,66 @@
+---
+import '../styles/temel.css';
+import { y } from '../lib';
+interface Props { baslik: string; aciklama: string; vurgu?: 'segika' | 'istoc'; etkin?: 'segika' | 'istoc' }
+const { baslik, aciklama, vurgu, etkin } = Astro.props;
+const kanonik = new URL(Astro.url.pathname, Astro.site);
+const ilanlar = [
+  { kod: 'segika', ad: 'Segika ilanı', yol: '/segika/' },
+  { kod: 'istoc', ad: 'İstoç ilanı', yol: '/istoc/' },
+] as const;
+---
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{baslik}</title>
+    <meta name="description" content={aciklama} />
+    <link rel="canonical" href={kanonik} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:title" content={baslik} />
+    <meta property="og:description" content={aciklama} />
+    <meta property="og:url" content={kanonik} />
+    <meta name="theme-color" content="#111827" />
+    <link rel="icon" href={y('/favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body class:list={[vurgu && `vurgu-${vurgu}`]}>
+    <a class="icerige-gec" href="#icerik">İçeriğe geç</a>
+    <header class="ust">
+      <div class="kap ust__ic">
+        <a class="ust__marka" href={y('/')}>İş ilanları</a>
+        <nav aria-label="İlanlar">
+          <ul class="ust__liste">
+            {ilanlar.map((i) => (
+              <li><a class:list={['ust__bag', `ust__bag--${i.kod}`]} href={y(i.yol)} aria-current={etkin === i.kod ? 'page' : undefined}>{i.ad}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="icerik" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="alt">
+      <div class="kap">
+        <p>Bu sayfalar iş ilanı ön bilgisidir. Ücret ve şartlar görüşmede konuşulur.</p>
+        <p>İçerik CC BY 4.0, kod MIT lisanslıdır.</p>
+      </div>
+    </footer>
+    <script>import '../scripts/genel';</script>
+  </body>
+</html>
+
+<style>
+  .ust { position: relative; z-index: 20; background: var(--renk-gece); color: var(--renk-gece-yazi); --renk-odak: var(--renk-odak-gece); }
+  .ust__ic { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--b-2) var(--b-4); padding-block: var(--b-2); }
+  .ust__marka { color: var(--renk-gece-yazi); font-weight: 700; font-size: var(--boy-govde); text-decoration: none; min-height: var(--dokunma); display: inline-flex; align-items: center; }
+  .ust__liste { list-style: none; padding: 0; display: flex; gap: var(--b-2); }
+  .ust__bag { display: inline-flex; align-items: center; min-height: var(--dokunma); padding: var(--b-2) var(--b-3); border-radius: var(--r-control); color: var(--renk-gece-yazi); text-decoration: none; font-weight: 600; font-size: var(--boy-kucuk); transition: background-color var(--sure-kisa) var(--egri); }
+  .ust__bag:hover { background: var(--renk-gece-2); }
+  .ust__bag[aria-current='page'] { background: var(--renk-yuzey); color: var(--renk-murekkep); }
+  @media (min-width: 30rem) { .ust { position: sticky; top: 0; } }
+  .alt { padding-block: var(--b-6); background: var(--renk-gece); color: var(--renk-gece-soluk); font-size: var(--boy-kucuk); }
+  .alt p { margin: 0 0 var(--b-2); }
+</style>
