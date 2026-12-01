@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const sayfalar = ['', 'segika/', 'istoc-crm/', 'istoc-saha/', 'istoc/'];
-const programlar = ['segika/', 'istoc-crm/', 'istoc-saha/'];
+const sayfalar = ['', 'segika/', 'istoc/?rol=crm', 'istoc/?rol=saha', 'istoc/'];
+const programlar = ['segika/', 'istoc/?rol=crm', 'istoc/?rol=saha'];
 
 // WhatsApp adresine gidişi yakalar. Gerçek WhatsApp açılmaz.
 const waYakala = async (page: Page) => {
@@ -43,20 +43,20 @@ test('içerik genişliği 640 px’i geçmez', async ({ page }) => {
 test('her sayfa bağımsızdır: öbür sayfalara bağlantı ya da bilgi yoktur', async ({ page }) => {
   const yasak: Record<string, RegExp> = {
     'segika/': /iStoc|thoptan|istoc\.com|toptancı|saha pazarlama/i,
-    'istoc-crm/': /segika|teşvik|bordro|saha pazarlama|ziyaret edersiniz/i,
-    'istoc-saha/': /segika|teşvik|bordro|telefonla crm|telefonla ararsınız/i,
+    'istoc/?rol=crm': /segika|teşvik|bordro|saha pazarlama|ziyaret edersiniz/i,
+    'istoc/?rol=saha': /segika|teşvik|bordro|telefonla crm|telefonla ararsınız/i,
   };
   for (const s of programlar) {
     await page.goto(s);
-    const digerleri = programlar.filter((x) => x !== s).map((x) => x.replace('/', ''));
-    for (const d of digerleri) expect(await page.locator(`a[href*="/${d}"]`).count()).toBe(0);
+    if (s === 'segika/') expect(await page.locator('a[href*="istoc"]').count()).toBe(0);
+    else expect(await page.locator('a[href*="segika"]').count()).toBe(0);
     expect(await page.locator('body').innerText()).not.toMatch(yasak[s]);
   }
-  for (const s of ['', 'istoc/']) {
-    await page.goto(s);
-    expect(await page.locator('body').innerText()).not.toMatch(/segika|istoc/i);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
-  }
+  await page.goto('');
+  expect(await page.locator('body').innerText()).not.toMatch(/segika|istoc/i);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  await page.goto('istoc/');
+  expect(await page.locator('body').innerText()).not.toMatch(/segika|teşvik|bordro/i);
 });
 
 test('sayfalar iş ortaklığı çerçevesini ve reklam cümlelerini taşır, yaş ve cinsiyet geçmez', async ({ page }) => {
@@ -65,7 +65,7 @@ test('sayfalar iş ortaklığı çerçevesini ve reklam cümlelerini taşır, ya
     await expect(page).toHaveTitle(/iş ortaklığı programı/);
     await expect(page.locator('body')).toContainText('Çalışma modelini ilk görüşmede birlikte seçiyoruz.');
     await expect(page.locator('body')).toContainText('Sigortalı çalışma seçeneği de görüşülür.');
-    if (s !== 'istoc-saha/') await expect(page.locator('body')).toContainText('Bu iş yalnız veri girişi değildir.');
+    if (s !== 'istoc/?rol=saha') await expect(page.locator('body')).toContainText('Bu iş yalnız veri girişi değildir.');
     await expect(page.locator('body')).toContainText('Ofis Öksüzoğulları Plaza’da, İSTOÇ’un yanında.');
     expect(await page.locator('body').innerText()).not.toMatch(/M3|durağı/);
     const metin = (await page.locator('body').innerText()).toLocaleLowerCase('tr-TR');
@@ -106,7 +106,7 @@ test('uygunluk testi düğmesiz çalışır: sonuç ve eksik sorular hemen gör�
 });
 
 test('başvuru formu seçilmeyen alanları canlı listeler', async ({ page }) => {
-  await page.goto('istoc-saha/');
+  await page.goto('istoc/?rol=saha');
   const eksik = page.locator('[data-bf-eksik]');
   await expect(eksik).toContainText('Şunları henüz seçmediniz:');
   await expect(eksik).toContainText('Deneyim');
@@ -121,15 +121,15 @@ test('başvuru formu seçilmeyen alanları canlı listeler', async ({ page }) =>
 
 test('başvuru formu boşsa hata gösterir, ilk alana odaklanır ve WhatsApp açılmaz', async ({ page }) => {
   await waYakala(page);
-  await page.goto('istoc-saha/');
+  await page.goto('istoc/?rol=saha');
   await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
   for (const a of ['ad', 'puan', 'deneyim', 'ulasim']) await expect(page.locator(`#bf-${a}-hata`)).toBeVisible();
   await expect(page.locator('#bf-ad')).toBeFocused();
-  expect(page.url()).toContain('/istoc-saha/');
+  expect(page.url()).toContain('/istoc/?rol=saha');
 });
 
 test('hata metni yalnız görünürken alana bağlanır', async ({ page }) => {
-  await page.goto('istoc-saha/');
+  await page.goto('istoc/?rol=saha');
   await expect(page.locator('#bf-ad')).toHaveAccessibleDescription('');
   await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
   await expect(page.locator('#bf-ad')).toHaveAccessibleDescription('Adınızı ve soyadınızı yazın.');
@@ -148,7 +148,7 @@ const sec = (page: Page, ad: string, deger: string) => page.locator(`input[name=
 
 test('iStoc saha formu mesajı gösterir ve WhatsApp’ı her alan ayrı satırda açar', async ({ page }) => {
   await waYakala(page);
-  await page.goto('istoc-saha/');
+  await page.goto('istoc/?rol=saha');
   await page.locator('#bf-ad').fill('Ayşe Yılmaz');
   await sec(page, 'puan', '3');
   await sec(page, 'deneyim', 'Emlak danışmanlığı');
@@ -219,7 +219,7 @@ test('Segika deneyim listesinde bordro ve başka bir iş seçenekleri yoktur', a
 });
 
 test('ulaşım süresi üç seçenektir', async ({ page }) => {
-  await page.goto('istoc-saha/');
+  await page.goto('istoc/?rol=saha');
   const degerler = await page.locator('input[name="ulasim"]').evaluateAll((es) => es.map((e) => (e as HTMLInputElement).value));
   expect(degerler).toEqual(['30 dakikaya kadar', '60 dakikaya kadar', 'Henüz bilmiyorum']);
 });
@@ -233,7 +233,7 @@ test('arama saati sorusu formda yoktur', async ({ page }) => {
 });
 
 test('ilerleme çubukları üstte birikerek yapışık kalır', async ({ page }) => {
-  await page.goto('istoc-saha/');
+  await page.goto('istoc/?rol=saha');
   await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
   const yigin = page.locator('[data-yigin]');
   const test_ = yigin.locator('[data-yigin-oge="test"]');
@@ -288,10 +288,40 @@ test('üst kartta Roller satırı yoktur', async ({ page }) => {
 });
 
 test('iStoc CRM ve saha sayfaları kendi rolünü anlatır', async ({ page }) => {
-  await page.goto('istoc-crm/');
+  await page.goto('istoc/?rol=crm');
   await expect(page).toHaveTitle('iStoc iş ortaklığı programı: telefonla CRM');
   await expect(page.locator('#gun')).toContainText('telefonla ararsınız');
-  await page.goto('istoc-saha/');
+  await page.goto('istoc/?rol=saha');
   await expect(page).toHaveTitle('iStoc iş ortaklığı programı: saha pazarlama');
   await expect(page.locator('#gun')).toContainText('ziyaret edersiniz');
+});
+
+test('iStoc sayfası rol seçmeden ilerlemez, seçince adres değişir ve seçim kaybolur', async ({ page }) => {
+  await page.goto('istoc/');
+  const kapi = page.locator('[data-rol-kapi]');
+  await expect(kapi).toBeVisible();
+  await expect(page.locator('[data-basvuru]')).toHaveCount(0);
+  await expect(page.locator('[data-kendini-deneyin]')).toHaveCount(0);
+  await kapi.getByRole('link', { name: /Saha pazarlama/ }).click();
+  await expect(page).toHaveURL(/\/istoc\/\?rol=saha$/);
+  await expect(page.locator('[data-rol-kapi]')).toHaveCount(0);
+  await expect(page.locator('[data-basvuru]')).toHaveCount(1);
+  await expect(page).toHaveTitle('iStoc iş ortaklığı programı: saha pazarlama');
+});
+
+test('geçersiz rol parametresi seçim ekranını gösterir', async ({ page }) => {
+  await page.goto('istoc/?rol=yok');
+  await expect(page.locator('[data-rol-kapi]')).toBeVisible();
+  await expect(page.locator('[data-basvuru]')).toHaveCount(0);
+});
+
+test('eski ayrı rol adresleri kaldırıldı', async ({ request }) => {
+  for (const s of ['istoc-crm/', 'istoc-saha/']) expect((await request.get(s)).status()).toBe(404);
+});
+
+test('rol seçim ekranında üstteki Başvurun düğmesi görünmez', async ({ page }) => {
+  await page.goto('istoc/');
+  await expect(page.locator('.ust__basvur')).toBeHidden();
+  await page.goto('istoc/?rol=crm');
+  await expect(page.locator('.ust__basvur')).toBeVisible();
 });

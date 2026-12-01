@@ -1,15 +1,80 @@
 ---
-// Eski adres. iStoc iki ayrı rol sayfasına bölündü. Bu adres hiçbir sayfayı anmaz.
+// iStoc iş ortaklığı programı: tek sayfa, iki rol.
+// Reklam bağlantıları ?rol=crm ve ?rol=saha parametresiyle gelir. Bu kişi seçim ekranını görmez.
+// Parametresiz gelen kişi önce rolünü seçer. Seçmeden içerik açılmaz. Seçince adres değişir, seçim ekranı kaybolur.
+// İki rolün içeriği şablon (template) olarak gelir. Sayfa yalnız seçilen rolü çizer.
 import Taban from '../layouts/Taban.astro';
+import Ikon from '../components/Ikon.astro';
+import IlanIcerik from '../components/IlanIcerik.astro';
+import { istocCrm, istocSaha } from '../data/ilanlar';
+const roller = [
+  { kod: 'crm', ilan: istocCrm, ad: 'Telefonla CRM', ikon: 'telefon', metin: 'Toptancıları ve üreticileri telefonla arar, tanıtım randevusu ayarlarsınız. İş ofiste yapılır.' },
+  { kod: 'saha', ilan: istocSaha, ad: 'Saha pazarlama', ikon: 'magaza', metin: 'Toptancıları ve üreticileri yerinde ziyaret eder, iStoc’u gösterirsiniz. İş sahada yapılır.' },
+];
 ---
-<Taban baslik="Başvuru sayfası" aciklama="Başvuru sayfası." dizine={false}>
-  <section class="bant kok">
+<Taban baslik="iStoc iş ortaklığı programı" aciklama="iStoc iş ortaklığı programı. Önce rolünüzü seçin: telefonla CRM ya da saha pazarlama." vurgu="istoc" marka="iStoc">
+  <section class="rk" data-rol-kapi aria-labelledby="rk-b">
     <div class="kap">
-      <h1>Başvuru sayfası</h1>
-      <p class="giris">Başvuru için size verilen bağlantıyı açın.</p>
+      <p class="rk__etiket"><span class="rk__nokta" aria-hidden="true"></span>iStoc iş ortaklığı programı</p>
+      <h1 id="rk-b">Hangi rol için <span class="rk__vurgu">başvuruyorsunuz?</span></h1>
+      <p class="rk__giris">Önce rolünüzü seçin. Sonra rolünüzün sayfası açılır. Rol seçmeden devam edemezsiniz.</p>
+      <ul class="rk__liste">
+        {roller.map((r) => (
+          <li>
+            <a class="rk__kart" href={`?rol=${r.kod}`}>
+              <span class="rk__ikon"><Ikon ad={r.ikon} boyut={28} /></span>
+              <span class="rk__ad">{r.ad}</span>
+              <span class="rk__metin">{r.metin}</span>
+              <span class="rk__sec">Bu rolü seçin<Ikon ad="ok" boyut={20} /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <noscript><p class="rk__not">Rol sayfasını görmek için tarayıcınızda JavaScript açık olmalı.</p></noscript>
     </div>
   </section>
+
+  <div id="rol-yer"></div>
+  {roller.map((r) => (
+    <template id={`rol-${r.kod}`} data-baslik={r.ilan.sayfaBasligi} data-aciklama={r.ilan.aciklama}>
+      <IlanIcerik ilan={r.ilan} />
+    </template>
+  ))}
+  <script is:inline>
+    (function () {
+      var rol = new URLSearchParams(location.search).get('rol');
+      var sablon = (rol === 'crm' || rol === 'saha') ? document.getElementById('rol-' + rol) : null;
+      if (!sablon) return;
+      document.getElementById('rol-yer').appendChild(sablon.content.cloneNode(true));
+      var kapi = document.querySelector('[data-rol-kapi]');
+      if (kapi) kapi.remove();
+      document.title = sablon.dataset.baslik;
+      var aciklama = document.querySelector('meta[name="description"]');
+      if (aciklama) aciklama.setAttribute('content', sablon.dataset.aciklama);
+    })();
+  </script>
 </Taban>
+
 <style>
-  .kok { min-height: 80vh; display: grid; align-content: center; }
+  .rk { min-height: 100dvh; padding-block: calc(var(--b-8) + var(--b-5)) var(--b-8); color: var(--vurgu-yazi);
+    background:
+      radial-gradient(90% 60% at 100% 0%, var(--vurgu) 0%, transparent 70%),
+      radial-gradient(80% 60% at 0% 100%, var(--vurgu-koyu) 0%, transparent 70%),
+      var(--vurgu-derin);
+    --renk-odak: var(--vurgu-parlak); }
+  .rk__etiket { display: inline-flex; align-items: center; gap: var(--b-2); margin: 0 0 var(--b-5); padding: var(--b-1) var(--b-3); border-radius: var(--r-tam); background: var(--renk-beyaz-12); font-size: var(--boy-kucuk); font-weight: 600; }
+  .rk__nokta { width: 0.5rem; height: 0.5rem; border-radius: var(--r-tam); background: var(--vurgu-parlak); }
+  .rk h1 { font-size: clamp(2.25rem, 1.6rem + 3.4vw, 3.25rem); line-height: 1.05; letter-spacing: -0.03em; margin-bottom: var(--b-4); }
+  .rk__vurgu { color: var(--vurgu-parlak); }
+  .rk__giris { color: var(--renk-beyaz-70); font-size: var(--boy-orta); margin-bottom: var(--b-6); }
+  .rk__liste { list-style: none; padding: 0; display: grid; gap: var(--b-4); }
+  .rk__kart { display: grid; grid-template-columns: 3.25rem 1fr; gap: var(--b-2) var(--b-4); padding: var(--b-5); border-radius: var(--r-shell); background: var(--renk-yuzey); color: var(--renk-murekkep); text-decoration: none; box-shadow: var(--golge-3); transition: transform var(--sure-orta) var(--egri), box-shadow var(--sure-orta) var(--egri); }
+  .rk__kart:hover { transform: translateY(-2px); }
+  .rk__ikon { grid-row: span 2; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: var(--r-surface); background: var(--vurgu); color: var(--vurgu-yazi); }
+  .rk__ad { font-size: var(--boy-buyuk); font-weight: 800; letter-spacing: -0.01em; }
+  .rk__metin { color: var(--renk-soluk); }
+  .rk__sec { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: var(--b-2); min-height: var(--dokunma); margin-top: var(--b-2); border-radius: var(--r-control); background: var(--vurgu-parlak); color: var(--vurgu-derin); font-weight: 700; }
+  /* Rol seçilmeden form yoktur. Üstteki Başvurun düğmesi gizlenir. */
+  :global(body:has([data-rol-kapi]) .ust__basvur) { display: none; }
+  .rk__not { margin-top: var(--b-5); color: var(--renk-beyaz-70); }
 </style>

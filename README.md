@@ -4,9 +4,8 @@ Bu site iki iş ortaklığı programını anlatır. Okur işi başvurmadan önce
 
 - Canlı adres: https://cronbi-com.github.io/ik/
 - Segika, telefonla CRM: `/segika/`
-- iStoc, telefonla CRM: `/istoc-crm/`
-- iStoc, saha pazarlama: `/istoc-saha/`
-- Kök adres ve eski `/istoc/` adresi hiçbir programı anmaz. Üç sayfa birbirine bağlantı ya da bilgi içermez.
+- iStoc: `/istoc/`. Tek sayfa, iki rol. Reklam bağlantıları `/istoc/?rol=crm` ve `/istoc/?rol=saha` biçimindedir. Parametresiz gelen kişi önce rolünü seçer. Seçince adres değişir ve seçim ekranı kaybolur.
+- Kök adres hiçbir programı anmaz. Segika ve iStoc sayfaları birbirine bağlantı ya da bilgi içermez.
 
 Sayfalar Meta reklam kampanyasının bitiş adresleridir. Çalışma modeli ilk görüşmede birlikte seçilir.
 
