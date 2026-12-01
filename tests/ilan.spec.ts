@@ -144,7 +144,7 @@ test('iStoc formu mesajı gösterir ve WhatsApp’ı her alan ayrı satırda aç
   await sec(page, 'rol', 'Saha pazarlama');
   await sec(page, 'puan', '3');
   await sec(page, 'deneyim', 'Emlak danışmanlığı');
-  await sec(page, 'ulasim', '31 ile 45 dakika');
+  await sec(page, 'ulasim', '60 dakikaya kadar');
   await sec(page, 'saat', '12:00 ile 15:00 arası');
   const onizleme = page.locator('[data-bf-onizleme] li');
   await expect(onizleme).toHaveText([
@@ -152,7 +152,7 @@ test('iStoc formu mesajı gösterir ve WhatsApp’ı her alan ayrı satırda aç
     '- Rol: Saha pazarlama',
     '- Satış için pazarlama ve ikna gücü (1-5): 3',
     '- Deneyim: Emlak danışmanlığı',
-    '- İSTOÇ’a tek yön ulaşım süresi: 31 ile 45 dakika',
+    '- İSTOÇ’a tek yön ulaşım süresi: 60 dakikaya kadar',
     '- Arama saati: 12:00 ile 15:00 arası',
   ]);
   const bag = page.getByRole('link', { name: 'WhatsApp ile gönderin' });
@@ -212,4 +212,10 @@ test('Segika deneyim listesinde bordro ve başka bir iş seçenekleri yoktur', a
   await expect(page.locator('input[name="deneyim"]')).toHaveCount(4);
   await expect(page.locator('input[name="deneyim"][value="Bordro ya da insan kaynakları"]')).toHaveCount(0);
   await expect(page.locator('input[name="deneyim"][value="Başka bir iş"]')).toHaveCount(0);
+});
+
+test('ulaşım süresi üç seçenektir', async ({ page }) => {
+  await page.goto('istoc/');
+  const degerler = await page.locator('input[name="ulasim"]').evaluateAll((es) => es.map((e) => (e as HTMLInputElement).value));
+  expect(degerler).toEqual(['30 dakikaya kadar', '60 dakikaya kadar', 'Henüz bilmiyorum']);
 });

@@ -36,7 +36,7 @@ const yer = 'Ofis Öksüzoğulları Plaza’da, İSTOÇ’un yanında.';
 export const ulasim: Secenek = {
   ad: 'ulasim',
   etiket: 'İSTOÇ’a tek yön ulaşım süreniz',
-  secenekler: ['30 dakikaya kadar', '31 ile 45 dakika', '46 ile 60 dakika', '60 dakikadan fazla', 'Henüz bilmiyorum'],
+  secenekler: ['30 dakikaya kadar', '60 dakikaya kadar', 'Henüz bilmiyorum'],
 };
 export const aramaSaati: Secenek = {
   ad: 'saat',
