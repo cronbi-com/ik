@@ -443,3 +443,21 @@ test('iStoc rol adları pazarlama destek masası ve saha satışıdır', async (
   await expect(pencere).toContainText('Saha satışı');
   await expect(pencere).not.toContainText(/Telefon işi|Saha işi|Telefonla CRM|Saha pazarlama/);
 });
+
+test('Vazgeç düğmesi beyaz zeminli, kırmızı yazılı, çerçeveli ve kabarıktır', async ({ page }) => {
+  await page.goto('istoc/');
+  await page.locator('[data-rol-sec="crm"]').click();
+  const dugme = page.getByRole('dialog').getByRole('button', { name: 'Vazgeç' });
+  const stil = await dugme.evaluate((e) => {
+    const s = getComputedStyle(e);
+    return { zemin: s.backgroundColor, yazi: s.color, cerceve: parseFloat(s.borderTopWidth), cerceveRenk: s.borderTopColor, golge: s.boxShadow, altCizgi: s.textDecorationLine };
+  });
+  expect(stil.zemin).toBe('rgb(255, 255, 255)');
+  expect(stil.yazi).toBe('rgb(166, 27, 15)');
+  expect(stil.cerceve).toBeGreaterThanOrEqual(2);
+  expect(stil.cerceveRenk).toBe('rgb(166, 27, 15)');
+  expect(stil.golge).not.toBe('none');
+  expect(stil.altCizgi).toBe('none');
+  const kutu = (await dugme.boundingBox())!;
+  expect(kutu.height).toBeGreaterThanOrEqual(44);
+});

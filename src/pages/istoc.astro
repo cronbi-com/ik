@@ -162,8 +162,10 @@ const roller = [
   .rk__kisa { font-size: var(--boy-orta); font-weight: 800; line-height: 1.2; margin-bottom: var(--b-1); }
   .rk__satir { font-size: var(--boy-kucuk); font-weight: 500; line-height: 1.35; }
   .rk__uyari { margin: 0; text-align: center; font-weight: 600; color: var(--renk-hayir-yazi); }
-  .rk__vazgec { justify-self: center; min-height: var(--dokunma); padding: var(--b-2) var(--b-5); border: 0; border-radius: var(--r-control); background: transparent; color: var(--renk-soluk); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
-  .rk__vazgec:hover { color: var(--renk-murekkep); }
+  /* Vazgeç: beyaz zemin, kırmızı yazı ve çerçeve. Alttaki koyu kırmızı şerit kabarık görünüm verir. */
+  .rk__vazgec { justify-self: stretch; min-height: var(--dokunma); padding: var(--b-2) var(--b-5); border: 2px solid var(--renk-hata); border-radius: var(--r-control); background: var(--renk-yuzey); color: var(--renk-hata); font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 0 var(--renk-hata-koyu); transition: transform var(--sure-kisa) var(--egri), box-shadow var(--sure-kisa) var(--egri), background-color var(--sure-kisa) var(--egri); }
+  .rk__vazgec:hover { background: var(--renk-hayir-zemin); }
+  .rk__vazgec:active { transform: translateY(3px); box-shadow: 0 1px 0 0 var(--renk-hata-koyu); }
   @media (prefers-reduced-motion: no-preference) {
     .rk__pencere[open] { animation: rk-pencere var(--sure-orta) var(--egri); }
   }
