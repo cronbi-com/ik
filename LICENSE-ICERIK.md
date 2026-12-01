@@ -10,4 +10,5 @@ Bu depoda iki ayrı lisans vardır.
 Şunlar iki lisansın da dışındadır. Bütün hakları sahiplerinde kalır.
 
 - Segika, thoptan.com ve İstoç adları. Bu adlar sahiplerinin markasıdır.
+- Phosphor Icons piktogramları (kulaklık ve yürüyen kişi). MIT lisanslıdır. Lisans metni `docs/lisanslar/Phosphor-MIT.txt` dosyasındadır.
 - Outfit yazı tipi. Yazı tipi kendi lisansıyla (SIL Open Font License 1.1) gelir. Lisans metni `docs/lisanslar/Outfit-OFL-1.1.txt` dosyasındadır.

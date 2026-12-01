@@ -7,16 +7,12 @@ import Taban from '../layouts/Taban.astro';
 import Ikon from '../components/Ikon.astro';
 import IlanIcerik from '../components/IlanIcerik.astro';
 import { istocCrm, istocSaha } from '../data/ilanlar';
+// Piktogramlar Phosphor Icons 2.1.1 "fill" setindendir. Lisans MIT: docs/lisanslar/Phosphor-MIT.txt
+const kulaklik = 'M232,128v80a40,40,0,0,1-40,40H136a8,8,0,0,1,0-16h56a24,24,0,0,0,24-24H192a24,24,0,0,1-24-24V144a24,24,0,0,1,24-24h23.65A88,88,0,0,0,66,65.54,87.29,87.29,0,0,0,40.36,120H64a24,24,0,0,1,24,24v40a24,24,0,0,1-24,24H48a24,24,0,0,1-24-24V128A104.11,104.11,0,0,1,201.89,54.66,103.41,103.41,0,0,1,232,128Z';
+const yuruyen = 'M120,48a32,32,0,1,1,32,32A32,32,0,0,1,120,48Zm88,88c-28.64,0-41.81-13.3-55.75-27.37-3.53-3.57-7.18-7.26-11-10.58-37-32.14-96.22,22.73-98.72,25.08a8,8,0,0,0,10.95,11.66A163.88,163.88,0,0,1,84,113c13.78-7.38,25.39-10.23,34.7-8.58L64.66,228.81a8,8,0,0,0,4.15,10.52A7.84,7.84,0,0,0,72,240a8,8,0,0,0,7.34-4.81l33.59-77.27L144,180.12V232a8,8,0,0,0,16,0V176a8,8,0,0,0-3.35-6.51l-37.2-26.57L132.88,112c2.64,2.44,5.26,5.07,8,7.84C155.05,134.19,172.69,152,208,152a8,8,0,0,0,0-16Z';
 const roller = [
-  { kod: 'crm', ilan: istocCrm, ad: 'Telefonla CRM', kisaAd: 'Telefon işi', ikon: 'telefon', metin: 'Ofiste, telefonla', secim: 'Telefon işini seçiyorum' },
-  { kod: 'saha', ilan: istocSaha, ad: 'Saha pazarlama', kisaAd: 'Saha işi', ikon: 'magaza', metin: 'Sahada, yüz yüze', secim: 'Saha işini seçiyorum' },
-];
-// İki rolün farkı. Aynı soru, iki kısa cevap. Cevaplar günlük kelimelerle yazılır.
-const farklar = [
-  { soru: 'Nerede?', crm: 'Ofiste', saha: 'Dışarıda, sahada' },
-  { soru: 'Nasıl konuşursunuz?', crm: 'Telefonla', saha: 'Yüz yüze' },
-  { soru: 'Ne yaparsınız?', crm: 'Toptancıyı ararsınız', saha: 'Toptancıya gidersiniz' },
-  { soru: 'Gün boyu', crm: 'Masada oturursunuz', saha: 'Yürürsünüz' },
+  { kod: 'crm', ilan: istocCrm, ad: 'Telefonla CRM', kisaAd: 'Telefon işi', ikon: 'telefon', metin: 'Ofiste, telefonla', secim: 'Telefon işini seçiyorum', piktogram: 'kulaklik', yol: kulaklik, satirlar: ['Ofiste oturursunuz.', 'Telefonla ararsınız.'] },
+  { kod: 'saha', ilan: istocSaha, ad: 'Saha pazarlama', kisaAd: 'Saha işi', ikon: 'magaza', metin: 'Sahada, yüz yüze', secim: 'Saha işini seçiyorum', piktogram: 'yuruyen', yol: yuruyen, satirlar: ['Dışarıda yürürsünüz.', 'Yüz yüze konuşursunuz.'] },
 ];
 ---
 <Taban baslik="iStoc iş ortaklığı programı" aciklama="iStoc iş ortaklığı programı. Önce rolünüzü seçin: telefonla CRM ya da saha pazarlama." vurgu="istoc" marka="iStoc">
@@ -37,36 +33,19 @@ const farklar = [
       </ul>
       <dialog class="rk__pencere" data-rol-onay aria-labelledby="rk-onay-b" aria-describedby="rk-onay-m">
         <form method="dialog" class="rk__pencere-ic">
-          <h2 id="rk-onay-b" tabindex="-1" autofocus>İki rolün farkı</h2>
-          <div class="rk__ozet" id="rk-onay-m" data-rol-ozet>
-            <p>Telefon işinde ofiste oturur, ararsınız.</p>
-            <p>Saha işinde dışarıda gezer, yüz yüze konuşursunuz.</p>
-          </div>
-          <div class="rk__kiyas" role="group" aria-label="İki rolün karşılaştırması">
-            <div class="rk__iki rk__iki--baslik">
-              {roller.map((r) => (
-                <p class={`rk__baslik rk__baslik--${r.kod}`} data-rol-baslik>
-                  <span class="rk__rol-ikon"><Ikon ad={r.ikon} boyut={22} /></span>
-                  <span class="rk__kisa">{r.kisaAd}</span>
-                  <span class="rk__resmi">{r.ad}</span>
-                </p>
-              ))}
-            </div>
-            {farklar.map((f) => (
-              <div class="rk__satir" data-rol-satir>
-                <p class="rk__soru">{f.soru}</p>
-                <div class="rk__iki">
-                  <p class="rk__hucre rk__hucre--crm"><span class="gizli">Telefon işi: </span>{f.crm}</p>
-                  <p class="rk__hucre rk__hucre--saha"><span class="gizli">Saha işi: </span>{f.saha}</p>
-                </div>
-              </div>
+          <h2 id="rk-onay-b" tabindex="-1" autofocus>Hangisi size uygun?</h2>
+          <div class="rk__secimler">
+            {roller.map((r) => (
+              <button class={`rk__secenek rk__secenek--${r.kod}`} value={r.kod}>
+                <span class="gizli">{r.secim}. </span>
+                <svg class="rk__piktogram" data-piktogram={r.piktogram} viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d={r.yol} /></svg>
+                <span class="rk__kisa">{r.kisaAd}</span>
+                {r.satirlar.map((x) => <span class="rk__satir">{x}</span>)}
+              </button>
             ))}
           </div>
-          <p class="rk__uyari">Rolünüzü seçin. Seçtiğiniz rolü sonra değiştiremezsiniz.</p>
-          <div class="rk__secimler">
-            {roller.map((r) => <button class={`dugme dugme--genis rk__secim rk__secim--${r.kod}`} value={r.kod}>{r.secim}</button>)}
-          </div>
-          <button class="dugme dugme--ikincil dugme--genis" value="vazgec">Vazgeç</button>
+          <p class="rk__uyari" id="rk-onay-m">Seçiminizi sonra değiştiremezsiniz.</p>
+          <button class="rk__vazgec" value="vazgec">Vazgeç</button>
         </form>
       </dialog>
       <noscript><p class="rk__not">Rol sayfasını görmek için tarayıcınızda JavaScript açık olmalı.</p></noscript>
@@ -168,44 +147,23 @@ const farklar = [
   .rk__pencere { width: min(calc(100vw - 2 * var(--kenar)), 26rem); max-width: none; margin: auto; padding: 0; border: 0; border-radius: var(--r-shell); background: var(--renk-yuzey); color: var(--renk-murekkep); box-shadow: var(--golge-3); --renk-odak: var(--vurgu); }
   .rk__pencere::backdrop { background: var(--renk-perde); }
   .rk__pencere { max-height: calc(100dvh - 2 * var(--b-4)); overflow: auto; overscroll-behavior: contain; }
-  .rk__pencere-ic { display: grid; gap: var(--b-4); padding: var(--b-5); }
+  .rk__pencere-ic { display: grid; gap: var(--b-4); padding: var(--b-5) var(--b-4); }
   .rk__pencere h2 { margin: 0; font-size: var(--boy-buyuk); }
   .rk__uyari { margin: 0; color: var(--renk-soluk); }
-  .rk__ozet { display: grid; gap: var(--b-1); padding: var(--b-3) var(--b-4); border-radius: var(--r-surface); background: var(--renk-zemin); }
-  .rk__ozet p { margin: 0; font-weight: 600; }
-  .rk__kiyas { display: grid; gap: var(--b-3); }
-  .rk__iki { display: grid; grid-template-columns: 1fr 1fr; gap: var(--b-2); }
-  .rk__baslik { display: grid; gap: var(--b-1); margin: 0; padding: var(--b-3); border-radius: var(--r-surface); }
-  .rk__baslik--crm { background: var(--vurgu); color: var(--vurgu-yazi); }
-  .rk__baslik--saha { background: var(--vurgu-parlak); color: var(--vurgu-derin); }
-  .rk__kisa { font-size: var(--boy-orta); font-weight: 800; line-height: 1.2; }
-  .rk__resmi { font-size: var(--boy-kucuk); font-weight: 500; opacity: 0.85; }
-  .rk__satir { display: grid; gap: var(--b-1); }
-  .rk__soru { margin: 0; font-size: var(--boy-kucuk); font-weight: 700; color: var(--renk-soluk); }
-  /* Kelime ortadan bölünmez. Metin yalnız kelime arasından alt satıra geçer. */
-  .rk__hucre { margin: 0; padding: var(--b-2) var(--b-3); border-radius: var(--r-control); font-size: var(--boy-kucuk); font-weight: 600; line-height: 1.35; overflow-wrap: normal; word-break: normal; hyphens: none; }
-  .rk__hucre--crm { background: var(--vurgu-acik); color: var(--vurgu-derin); }
-  .rk__hucre--saha { background: var(--renk-saha-acik); color: var(--renk-saha-yazi); }
-  .rk__uyari { margin: 0; color: var(--renk-soluk); }
-  .rk__ozet { display: grid; gap: var(--b-1); padding: var(--b-3) var(--b-4); border-radius: var(--r-surface); background: var(--renk-zemin); }
-  .rk__ozet p { margin: 0; font-weight: 600; }
-  .rk__tablo { width: 100%; border-collapse: separate; border-spacing: var(--b-1); table-layout: fixed; font-size: var(--boy-kucuk); }
-  .rk__tablo td:first-child, .rk__tablo tbody th { width: 30%; }
-  .rk__tablo tbody th { text-align: left; font-weight: 700; color: var(--renk-soluk); vertical-align: top; padding: var(--b-2) var(--b-1) var(--b-2) 0; }
-  .rk__baslik { padding: var(--b-2); border-radius: var(--r-control) var(--r-control) 0 0; text-align: left; vertical-align: top; }
-  .rk__baslik--crm { background: var(--vurgu); color: var(--vurgu-yazi); }
-  .rk__baslik--saha { background: var(--vurgu-parlak); color: var(--vurgu-derin); }
-  .rk__kisa { display: block; font-size: var(--boy-govde); font-weight: 800; line-height: 1.2; }
-  .rk__resmi { display: block; font-size: var(--boy-kucuk); font-weight: 500; opacity: 0.85; }
-  .rk__tablo td { padding: var(--b-2); vertical-align: top; font-weight: 600; line-height: 1.35; }
-  .rk__hucre--crm { background: var(--vurgu-acik); color: var(--vurgu-derin); }
-  .rk__hucre--saha { background: var(--renk-saha-acik); color: var(--renk-saha-yazi); }
-  .rk__uyari { margin: 0; font-weight: 600; color: var(--renk-hayir-yazi); }
-  .rk__secimler { display: grid; gap: var(--b-2); }
-  .rk__secim--crm { background: var(--vurgu); color: var(--vurgu-yazi); }
-  .rk__secim--crm:hover { background: var(--vurgu-koyu); color: var(--vurgu-yazi); }
-  .rk__secim--saha { background: var(--vurgu-parlak); color: var(--vurgu-derin); }
-  .rk__secim--saha:hover { background: var(--renk-saha-koyu); color: var(--vurgu-derin); }
+  .rk__pencere h2 { text-align: center; }
+  .rk__secimler { display: grid; grid-template-columns: 1fr 1fr; gap: var(--b-3); }
+  .rk__secenek { display: grid; justify-items: center; align-content: start; gap: var(--b-1); padding: var(--b-4) var(--b-2); border: 0; border-radius: var(--r-panel); font: inherit; text-align: center; cursor: pointer; transition: transform var(--sure-kisa) var(--egri), background-color var(--sure-kisa) var(--egri); }
+  .rk__secenek:active { transform: scale(0.97); }
+  .rk__secenek--crm { background: var(--vurgu); color: var(--vurgu-yazi); }
+  .rk__secenek--crm:hover { background: var(--vurgu-koyu); }
+  .rk__secenek--saha { background: var(--vurgu-parlak); color: var(--vurgu-derin); }
+  .rk__secenek--saha:hover { background: var(--renk-saha-koyu); }
+  .rk__piktogram { width: 4rem; height: 4rem; margin-bottom: var(--b-2); fill: currentColor; }
+  .rk__kisa { font-size: var(--boy-orta); font-weight: 800; line-height: 1.2; margin-bottom: var(--b-1); }
+  .rk__satir { font-size: var(--boy-kucuk); font-weight: 500; line-height: 1.35; }
+  .rk__uyari { margin: 0; text-align: center; font-weight: 600; color: var(--renk-hayir-yazi); }
+  .rk__vazgec { justify-self: center; min-height: var(--dokunma); padding: var(--b-2) var(--b-5); border: 0; border-radius: var(--r-control); background: transparent; color: var(--renk-soluk); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+  .rk__vazgec:hover { color: var(--renk-murekkep); }
   @media (prefers-reduced-motion: no-preference) {
     .rk__pencere[open] { animation: rk-pencere var(--sure-orta) var(--egri); }
   }
