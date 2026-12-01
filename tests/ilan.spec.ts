@@ -161,3 +161,13 @@ test('puan seçeneklerinde klavye odağı alt çizgiyle görünür, halka yoktur
   expect(stil.golge).toContain('5px');
   expect(stil.cizgi).toBe('none');
 });
+
+test('kaldırılan bölümler sayfada yoktur', async ({ page }) => {
+  for (const s of ['segika/', 'istoc/']) {
+    await page.goto(s);
+    await expect(page.locator('.kh__kart dt', { hasText: 'Çalışma modeli' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Müşteriye bu sözleri vermeyiz.' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Bu iş size uyar mı?' })).toHaveCount(0);
+    await expect(page.getByText('Bu iş size uymaz, eğer:')).toHaveCount(0);
+  }
+});

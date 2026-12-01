@@ -9,8 +9,6 @@ import Bolum from './Bolum.astro';
 import Vitrin from './Vitrin.astro';
 import DegerKartlari from './DegerKartlari.astro';
 import Adimlar from './Adimlar.astro';
-import UygunMu from './UygunMu.astro';
-import Kurallar from './Kurallar.astro';
 import KendiniDeneyin from './KendiniDeneyin.astro';
 import Konum from './Konum.astro';
 import BasvuruFormu from './BasvuruFormu.astro';
@@ -49,32 +47,26 @@ const tekRol = ilan.roller.length === 1;
     ))}
   </Bolum>
 
-  <Bolum id="kim" no={3} etiket="Kişi" baslik="Bu iş size uyar mı?" giris="İki listeyi de okuyun. Kendinizi hangi listede görüyorsunuz?">
-    <UygunMu uygun={ilan.uygun} degil={ilan.degil} />
-  </Bolum>
 
-  <Bolum id="kurallar" no={4} etiket="Kurallar" baslik="Müşteriye bu sözleri vermeyiz." giris="Dürüst satış yaparız. Bu sözler bu işte yasaktır." tur="gece">
-    <Kurallar kurallar={ilan.kurallar} />
-  </Bolum>
 
-  <Bolum id="deneyin" no={5} etiket="Test" baslik="Bu iş size uygun mu?" giris="Soruları dürüstçe cevaplayın. Sonuç hemen çıkar.">
+  <Bolum id="deneyin" no={3} etiket="Test" baslik="Bu iş size uygun mu?" giris="Soruları dürüstçe cevaplayın. Sonuç hemen çıkar.">
     <KendiniDeneyin sorular={ilan.test} />
   </Bolum>
 
-  <Bolum id="sonra" no={6} etiket="Süreç" baslik="Başvurduktan sonra ne olur?" tur="yuzey">
+  <Bolum id="sonra" no={4} etiket="Süreç" baslik="Başvurduktan sonra ne olur?" tur="yuzey">
     <Adimlar adimlar={basvuruSonrasi} />
   </Bolum>
 
-  <Bolum id="konum" no={7} etiket="Yer" baslik="Görüşme nerede?" giris="Yola çıkmadan önce yeri haritada görün. Yol size uzunsa başvurmadan önce düşünün.">
+  <Bolum id="konum" no={5} etiket="Yer" baslik="Görüşme nerede?" giris="Yola çıkmadan önce yeri haritada görün. Yol size uzunsa başvurmadan önce düşünün.">
     <Konum metin="Ofis İSTOÇ’ta, M3 İSTOÇ durağının yanında." />
   </Bolum>
 
-  <Bolum id="basvuru" no={8} etiket="Başvuru" baslik="Başvurun." giris="Formu doldurun. WhatsApp açılır. Mesajı siz gönderirsiniz." tur="vurgu">
+  <Bolum id="basvuru" no={6} etiket="Başvuru" baslik="Başvurun." giris="Formu doldurun. WhatsApp açılır. Mesajı siz gönderirsiniz." tur="vurgu">
     <BasvuruFormu program={ilan} />
     <p class="kvkk">Formdaki bilgiler bu sitede saklanmaz. Bilgiler yalnız siz WhatsApp’tan gönderirseniz bize ulaşır. Bilgileri yalnız başvurunuzu değerlendirmek için kullanırız.</p>
   </Bolum>
 
-  <Bolum id="sss" no={9} etiket="Sorular" baslik="Sık sorulan sorular">
+  <Bolum id="sss" no={7} etiket="Sorular" baslik="Sık sorulan sorular">
     <Sss sorular={ilan.sss} />
   </Bolum>
 </Taban>

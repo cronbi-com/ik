@@ -11,14 +11,13 @@ Sayfalar Meta reklam kampanyasının bitiş adresleridir. Çalışma modeli ilk 
 
 ## Sayfada neler var?
 
-1. Çalışma modeli, yeri ve saatleri.
+1. Çalışma yeri ve saatleri.
 2. Satılan ürün ve müşterinin onu neden aldığı.
 3. Günlük iş.
-4. Bu iş kime uygun, kime uygun değil.
-5. Müşteriye verilmeyecek sözler.
-6. Kısa uygunluk testi.
-7. Başvurudan sonraki adımlar ve yol tarifi.
-8. WhatsApp başvuru formu.
+4. Kısa uygunluk testi.
+5. Başvurudan sonraki adımlar ve yol tarifi.
+6. WhatsApp başvuru formu.
+7. Sık sorulan sorular.
 
 ## Başvuru formu
 

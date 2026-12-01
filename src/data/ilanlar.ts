@@ -20,9 +20,6 @@ export type Program = {
   urun: { baslik: string; giris: string; vitrin: { deger: string; metin: string }[] };
   degerler: { baslik: string; metin: string; ikon: string }[];
   roller: Rol[];
-  uygun: string[];
-  degil: string[];
-  kurallar: string[];
   test: { s: string; beklenen: 'evet' | 'hayir'; neden: string }[];
   deneyim: string[];
   sss: { s: string; c: string }[];
@@ -64,7 +61,6 @@ export const segika: Program = {
   baslik: 'İşverenleri arayın, *Segika’yı* anlatın.',
   giris: 'Segika bir SGK yazılımıdır. Siz işverenleri telefonla arar, tanıtım randevusu ayarlarsınız. Başvurmadan önce bu sayfayı okuyun.',
   bilgiler: [
-    { ad: 'Çalışma modeli', deger: `${modelCumlesi} ${sigortaCumlesi}`, ikon: 'model' },
     { ad: 'Çalışma yeri', deger: yer, ikon: 'konum' },
     { ad: 'Çalışma saatleri', deger: saatler, ikon: 'saat' },
   ],
@@ -85,26 +81,6 @@ export const segika: Program = {
   ],
   roller: [
     { kod: 'crm', ad: 'Telefonla CRM', ozet: 'İşverenleri telefonla arar, tanıtım randevusu ayarlarsınız.', gun: crmGunu('İşverenleri, mali müşavirleri ve İK yöneticilerini') },
-  ],
-  uygun: [
-    'Telefonda yabancı biriyle rahat konuşuyorsanız.',
-    'Günde çok sayıda arama yapmak sizi yormuyorsa.',
-    'Bilgisayarda kayıt tutabiliyorsanız.',
-    'SGK, bordro ve teşvik konularını öğrenmeye istekliyseniz.',
-  ],
-  degil: [
-    'Telefonda konuşmayı sevmiyorsanız.',
-    'Her gün İSTOÇ’a gelemiyorsanız.',
-    'Yalnız masa başı veri girişi istiyorsanız.',
-    '“Hayır” cevabı alınca uzun süre toparlanamıyorsanız.',
-    'Çalışma saatleri size uymuyorsa.',
-  ],
-  kurallar: [
-    'İşverene kesin teşvik tutarı söz verilmez. Teşvik işyerinin durumuna göre değişir.',
-    'Geçmişe dönük teşvik sözü verilmez.',
-    '“Teşviki yalnız biz buluruz” denmez.',
-    'Mali müşavire komisyon sözü verilmez.',
-    'Gerçek bordro dosyası istenmez. Tanıtımda yalnız örnek veri kullanılır.',
   ],
   test: [
     { s: 'Telefonla tanımadığınız kişileri arayıp konuşabilir misiniz?', beklenen: 'evet', neden: 'Bu işin çoğu telefonla tanımadığınız kişileri aramaktır.' },
@@ -134,7 +110,6 @@ export const istoc: Program = {
   baslik: 'Toptancılara *iStoc’u* anlatın.',
   giris: 'Toptancı thoptan.com ile istoc.com ağına katılır. Siz bu hizmeti toptancılara ve üreticilere anlatırsınız. Başvurmadan önce bu sayfayı okuyun.',
   bilgiler: [
-    { ad: 'Çalışma modeli', deger: `${modelCumlesi} ${sigortaCumlesi}`, ikon: 'model' },
     { ad: 'Roller', deger: 'Telefonla CRM ya da saha pazarlama. Rolünüzü formda seçersiniz.', ikon: 'kisi' },
     { ad: 'Çalışma yeri', deger: yer, ikon: 'konum' },
     { ad: 'Çalışma saatleri', deger: saatler, ikon: 'saat' },
@@ -167,26 +142,6 @@ export const istoc: Program = {
         { baslik: 'Her şeyi kayda yazarsınız.', metin: 'Her ziyaretin sonucunu her gün müşteri kayıt programına (CRM) yazarsınız.' },
       ],
     },
-  ],
-  uygun: [
-    'Esnafla rahat konuşuyorsanız.',
-    'Telefonda uygulama kullanıp müşteriye gösterebiliyorsanız.',
-    'Saha rolünde gün boyu yürüyerek çalışabiliyorsanız.',
-    'CRM rolünde günde çok sayıda arama yapmak sizi yormuyorsa.',
-    'Her işin sonucunu düzenli olarak kayda yazıyorsanız.',
-  ],
-  degil: [
-    'Telefonda konuşmayı sevmiyorsanız.',
-    'Her gün İSTOÇ’a gelemiyorsanız.',
-    'Yalnız masa başı veri girişi istiyorsanız.',
-    '“Hayır” cevabı alınca uzun süre toparlanamıyorsanız.',
-    'Çalışma saatleri size uymuyorsa.',
-  ],
-  kurallar: [
-    'Toptancıya alıcı, sipariş ya da satış garantisi verilmez.',
-    'Fiyat listedeki fiyattır. Herkese aynıdır. İndirim ya da bedava ay sözü verilmez.',
-    'İhracat hizmeti sözü verilmez.',
-    '“Bu site çarşının resmî sitesidir” denmez. Böyle bir bağ yoktur.',
   ],
   test: [
     { s: 'Tanımadığınız biriyle telefonda ya da yüz yüze konuşabilir misiniz?', beklenen: 'evet', neden: 'Bu işin çoğu tanımadığınız kişilerle konuşmaktır.' },
