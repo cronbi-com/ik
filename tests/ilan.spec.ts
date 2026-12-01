@@ -45,8 +45,8 @@ test('her sayfa bağımsızdır: öbür sayfalara bağlantı ya da bilgi yoktur'
   await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
   const yasak: Record<string, RegExp> = {
     'segika/': /iStoc|thoptan|istoc\.com|toptancı|saha pazarlama/i,
-    'istoc/?rol=crm': /segika|teşvik|bordro|saha pazarlama|ziyaret edersiniz/i,
-    'istoc/?rol=saha': /segika|teşvik|bordro|telefonla crm|telefonla ararsınız/i,
+    'istoc/?rol=crm': /segika|teşvik|bordro|saha satışı|ziyaret edersiniz/i,
+    'istoc/?rol=saha': /segika|teşvik|bordro|pazarlama destek|telefonla ararsınız/i,
   };
   for (const s of programlar) {
     await page.goto(s);
@@ -170,7 +170,7 @@ test('iStoc saha formu mesajı gösterir ve WhatsApp’ı her alan ayrı satırd
   const adres = (await bag.getAttribute('href'))!;
   expect(adres.startsWith('https://wa.me/905322951080?text=')).toBe(true);
   const satirlar = decodeURIComponent(adres.split('text=')[1]).split('\n');
-  expect(satirlar).toContain('Program: iStoc iş ortaklığı programı, saha pazarlama');
+  expect(satirlar).toContain('Program: iStoc iş ortaklığı programı, saha satışı');
   expect(satirlar.some((x) => x.includes('Arama saati'))).toBe(false);
   expect(satirlar.at(-1)).toBe('CV’mi WhatsApp’tan gönderebilirim.');
   await bag.click();
@@ -305,10 +305,10 @@ test('iStoc CRM ve saha sayfaları kendi rolünü anlatır', async ({ page }) =>
   // Bu test iki rolü sırayla açar. Rol kilidi her açılışta sıfırlanır.
   await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
   await page.goto('istoc/?rol=crm');
-  await expect(page).toHaveTitle('iStoc iş ortaklığı programı: telefonla CRM');
+  await expect(page).toHaveTitle('iStoc iş ortaklığı programı: pazarlama destek masası');
   await expect(page.locator('#gun')).toContainText('telefonla ararsınız');
   await page.goto('istoc/?rol=saha');
-  await expect(page).toHaveTitle('iStoc iş ortaklığı programı: saha pazarlama');
+  await expect(page).toHaveTitle('iStoc iş ortaklığı programı: saha satışı');
   await expect(page.locator('#gun')).toContainText('ziyaret edersiniz');
 });
 
@@ -318,12 +318,12 @@ test('iStoc sayfası rol seçmeden ilerlemez, seçince adres değişir ve seçim
   await expect(kapi).toBeVisible();
   await expect(page.locator('[data-basvuru]')).toHaveCount(0);
   await expect(page.locator('[data-kendini-deneyin]')).toHaveCount(0);
-  await kapi.getByRole('link', { name: /Saha pazarlama/ }).click();
-  await page.getByRole('dialog').getByRole('button', { name: /Saha işini seçiyorum/ }).click();
+  await kapi.getByRole('link', { name: /Saha satışı/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /Saha satışını seçiyorum/ }).click();
   await expect(page).toHaveURL(/\/istoc\/\?rol=saha$/);
   await expect(page.locator('[data-rol-kapi]')).toHaveCount(0);
   await expect(page.locator('[data-basvuru]')).toHaveCount(1);
-  await expect(page).toHaveTitle('iStoc iş ortaklığı programı: saha pazarlama');
+  await expect(page).toHaveTitle('iStoc iş ortaklığı programı: saha satışı');
 });
 
 test('geçersiz rol parametresi seçim ekranını gösterir', async ({ page }) => {
@@ -345,12 +345,12 @@ test('rol seçim ekranında üstteki Başvurun düğmesi görünmez', async ({ p
 
 test('rol seçilince kilitlenir: adres, geri tuşu ve parametresiz adres seçimi değiştirmez', async ({ page }) => {
   await page.goto('istoc/');
-  await page.locator('[data-rol-kapi]').getByRole('link', { name: /Saha pazarlama/ }).click();
-  await page.getByRole('dialog').getByRole('button', { name: /Saha işini seçiyorum/ }).click();
+  await page.locator('[data-rol-kapi]').getByRole('link', { name: /Saha satışı/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /Saha satışını seçiyorum/ }).click();
   await expect(page).toHaveURL(/\?rol=saha$/);
   await page.goto('istoc/?rol=crm');
   await expect(page).toHaveURL(/\?rol=saha$/);
-  await expect(page).toHaveTitle('iStoc iş ortaklığı programı: saha pazarlama');
+  await expect(page).toHaveTitle('iStoc iş ortaklığı programı: saha satışı');
   await page.goto('istoc/');
   await expect(page).toHaveURL(/\?rol=saha$/);
   await expect(page.locator('[data-rol-kapi]')).toHaveCount(0);
@@ -390,8 +390,8 @@ test('rol penceresi iki rolün farkını anlatır, kişi pencerede seçer, vazge
   await expect(pencere).toBeVisible();
   await expect(pencere).toContainText('Hangisi size uygun?');
   for (const metin of ['Ofiste', 'Dışarıda', 'Telefonla', 'Yüz yüze', 'sonra değiştiremezsiniz']) await expect(pencere).toContainText(metin);
-  await expect(pencere.getByRole('button', { name: /Telefon işini seçiyorum/ })).toBeVisible();
-  await expect(pencere.getByRole('button', { name: /Saha işini seçiyorum/ })).toBeVisible();
+  await expect(pencere.getByRole('button', { name: /Pazarlama destek masasını seçiyorum/ })).toBeVisible();
+  await expect(pencere.getByRole('button', { name: /Saha satışını seçiyorum/ })).toBeVisible();
 
   await pencere.getByRole('button', { name: 'Vazgeç' }).click();
   await expect(pencere).toBeHidden();
@@ -405,7 +405,7 @@ test('rol penceresi iki rolün farkını anlatır, kişi pencerede seçer, vazge
   await expect(page).not.toHaveURL(/rol=/);
 
   await page.locator('[data-rol-sec="saha"]').click();
-  await pencere.getByRole('button', { name: /Telefon işini seçiyorum/ }).click();
+  await pencere.getByRole('button', { name: /Pazarlama destek masasını seçiyorum/ }).click();
   await expect(page).toHaveURL(/\?rol=crm$/);
   await expect(page.locator('[data-basvuru]')).toHaveCount(1);
   await expect(page.locator('input[name="deneyim"][value="Çağrı merkezi"]')).toHaveCount(1);
@@ -431,4 +431,15 @@ test('rol penceresi kısa: piktogramlı iki kart 320x568 ekrana kaydırmadan sı
   const kutu = (await pencere.boundingBox())!;
   expect(kutu.y).toBeGreaterThanOrEqual(0);
   expect(kutu.y + kutu.height).toBeLessThanOrEqual(568);
+});
+
+test('iStoc rol adları pazarlama destek masası ve saha satışıdır', async ({ page }) => {
+  await page.goto('istoc/');
+  await expect(page.locator('[data-rol-sec="crm"]')).toContainText('Pazarlama destek masası');
+  await expect(page.locator('[data-rol-sec="saha"]')).toContainText('Saha satışı');
+  await page.locator('[data-rol-sec="crm"]').click();
+  const pencere = page.getByRole('dialog');
+  await expect(pencere).toContainText('Pazarlama destek masası');
+  await expect(pencere).toContainText('Saha satışı');
+  await expect(pencere).not.toContainText(/Telefon işi|Saha işi|Telefonla CRM|Saha pazarlama/);
 });

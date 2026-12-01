@@ -11,11 +11,11 @@ import { istocCrm, istocSaha } from '../data/ilanlar';
 const kulaklik = 'M232,128v80a40,40,0,0,1-40,40H136a8,8,0,0,1,0-16h56a24,24,0,0,0,24-24H192a24,24,0,0,1-24-24V144a24,24,0,0,1,24-24h23.65A88,88,0,0,0,66,65.54,87.29,87.29,0,0,0,40.36,120H64a24,24,0,0,1,24,24v40a24,24,0,0,1-24,24H48a24,24,0,0,1-24-24V128A104.11,104.11,0,0,1,201.89,54.66,103.41,103.41,0,0,1,232,128Z';
 const yuruyen = 'M120,48a32,32,0,1,1,32,32A32,32,0,0,1,120,48Zm88,88c-28.64,0-41.81-13.3-55.75-27.37-3.53-3.57-7.18-7.26-11-10.58-37-32.14-96.22,22.73-98.72,25.08a8,8,0,0,0,10.95,11.66A163.88,163.88,0,0,1,84,113c13.78-7.38,25.39-10.23,34.7-8.58L64.66,228.81a8,8,0,0,0,4.15,10.52A7.84,7.84,0,0,0,72,240a8,8,0,0,0,7.34-4.81l33.59-77.27L144,180.12V232a8,8,0,0,0,16,0V176a8,8,0,0,0-3.35-6.51l-37.2-26.57L132.88,112c2.64,2.44,5.26,5.07,8,7.84C155.05,134.19,172.69,152,208,152a8,8,0,0,0,0-16Z';
 const roller = [
-  { kod: 'crm', ilan: istocCrm, ad: 'Telefonla CRM', kisaAd: 'Telefon işi', ikon: 'telefon', metin: 'Ofiste, telefonla', secim: 'Telefon işini seçiyorum', piktogram: 'kulaklik', yol: kulaklik, satirlar: ['Ofiste oturursunuz.', 'Telefonla ararsınız.'] },
-  { kod: 'saha', ilan: istocSaha, ad: 'Saha pazarlama', kisaAd: 'Saha işi', ikon: 'magaza', metin: 'Sahada, yüz yüze', secim: 'Saha işini seçiyorum', piktogram: 'yuruyen', yol: yuruyen, satirlar: ['Dışarıda yürürsünüz.', 'Yüz yüze konuşursunuz.'] },
+  { kod: 'crm', ilan: istocCrm, ad: 'Pazarlama destek masası', kisaAd: 'Pazarlama destek masası', ikon: 'telefon', metin: 'Ofiste, telefonla', secim: 'Pazarlama destek masasını seçiyorum', piktogram: 'kulaklik', yol: kulaklik, satirlar: ['Ofiste oturursunuz.', 'Telefonla ararsınız.'] },
+  { kod: 'saha', ilan: istocSaha, ad: 'Saha satışı', kisaAd: 'Saha satışı', ikon: 'magaza', metin: 'Sahada, yüz yüze', secim: 'Saha satışını seçiyorum', piktogram: 'yuruyen', yol: yuruyen, satirlar: ['Dışarıda yürürsünüz.', 'Yüz yüze konuşursunuz.'] },
 ];
 ---
-<Taban baslik="iStoc iş ortaklığı programı" aciklama="iStoc iş ortaklığı programı. Önce rolünüzü seçin: telefonla CRM ya da saha pazarlama." vurgu="istoc" marka="iStoc">
+<Taban baslik="iStoc iş ortaklığı programı" aciklama="iStoc iş ortaklığı programı. Önce rolünüzü seçin: pazarlama destek masası ya da saha satışı." vurgu="istoc" marka="iStoc">
   <section class="rk" data-rol-kapi aria-labelledby="rk-b">
     <div class="kap rk__ic">
       <h1 id="rk-b">Rolünüzü <span class="rk__vurgu">seçin.</span></h1>
