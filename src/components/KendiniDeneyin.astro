@@ -6,10 +6,6 @@ interface Props { sorular: { s: string; beklenen: 'evet' | 'hayir'; neden: strin
 const { sorular } = Astro.props;
 ---
 <form class="kd" data-kendini-deneyin novalidate>
-  <div class="kd__ust">
-  <div class="kd__ilerleme" aria-hidden="true"><span class="kd__dolu" data-kd-dolu></span></div>
-  <p class="kd__sayac" data-kd-sayac>0 / {sorular.length} soru cevaplandı</p>
-  </div>
   <ol class="kd__liste">
     {sorular.map((q, i) => (
       <li class="kd__soru" id={`kd-s${i + 1}`} data-beklenen={q.beklenen} data-neden={q.neden}>
@@ -30,9 +26,6 @@ const { sorular } = Astro.props;
 </form>
 
 <style>
-  .kd__ilerleme { height: 0.5rem; border-radius: var(--r-tam); background: var(--renk-yuzey-2); overflow: hidden; }
-  .kd__dolu { display: block; height: 100%; width: 0; border-radius: var(--r-tam); background: var(--vurgu); transition: width var(--sure-orta) var(--egri); }
-  .kd__sayac { margin: var(--b-2) 0 var(--b-2); font-size: var(--boy-kucuk); color: var(--renk-soluk); font-weight: 600; }
   .kd__liste { list-style: none; padding: 0; display: grid; gap: var(--b-3); margin-bottom: var(--b-5); }
   .kd__soru { scroll-margin-top: var(--b-6); }
   .kd__soru fieldset { margin: 0; padding: var(--b-4); border: 0; border-radius: var(--r-panel); background: var(--renk-yuzey); box-shadow: var(--golge-1); }
@@ -63,8 +56,6 @@ const { sorular } = Astro.props;
   // Cevaplanmayan sorular adıyla listelenir. Uymayan cevabın altında nedeni yazar.
   document.querySelectorAll<HTMLFormElement>('[data-kendini-deneyin]').forEach((form) => {
     const sonuc = form.querySelector<HTMLElement>('[data-kd-sonuc]')!;
-    const dolu = form.querySelector<HTMLElement>('[data-kd-dolu]')!;
-    const sayac = form.querySelector<HTMLElement>('[data-kd-sayac]')!;
     const sorular = [...form.querySelectorAll<HTMLLIElement>('.kd__soru')];
     form.addEventListener('submit', (e) => e.preventDefault());
 
@@ -73,8 +64,6 @@ const { sorular } = Astro.props;
     const guncelle = () => {
       const cevaplar = sorular.map((s) => s.querySelector<HTMLInputElement>('input:checked')?.value);
       const cevapli = cevaplar.filter(Boolean).length;
-      dolu.style.width = `${(cevapli / sorular.length) * 100}%`;
-      sayac.textContent = `${cevapli} / ${sorular.length} soru cevaplandı`;
       document.dispatchEvent(new CustomEvent('ilerleme', { detail: { kod: 'test', n: cevapli, toplam: sorular.length } }));
 
       // Her sorunun altındaki geri bildirim

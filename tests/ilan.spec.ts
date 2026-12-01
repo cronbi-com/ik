@@ -257,3 +257,9 @@ test('ilerleme çubukları üstte birikerek yapışık kalır', async ({ page })
   await expect(test_).toBeHidden();
   await expect(form).toBeHidden();
 });
+
+test('test bölümünde ayrı ilerleme çubuğu yoktur', async ({ page }) => {
+  await page.goto('segika/');
+  await expect(page.locator('#deneyin .kd__ilerleme')).toHaveCount(0);
+  await expect(page.locator('#deneyin').getByText('soru cevaplandı')).toHaveCount(0);
+});
