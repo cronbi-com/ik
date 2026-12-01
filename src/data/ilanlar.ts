@@ -8,7 +8,8 @@ export type Secenek = { ad: string; etiket: string; secenekler: string[] };
 export type Rol = { kod: string; ad: string; ozet: string; gun: { baslik: string; metin: string }[] };
 
 export type Program = {
-  kod: 'segika' | 'istoc';
+  kod: 'segika' | 'istoc-crm' | 'istoc-saha';
+  vurgu: 'segika' | 'istoc';
   marka: string;
   programAdi: string; // WhatsApp mesajında yazar
   sayfaBasligi: string;
@@ -49,6 +50,7 @@ const crmGunu = (kimi: string) => [
 export const segika: Program = {
   kod: 'segika',
   marka: 'Segika',
+  vurgu: 'segika',
   programAdi: 'Segika iş ortaklığı programı',
   sayfaBasligi: 'Segika iş ortaklığı programı',
   aciklama: 'Segika iş ortaklığı programı: işverenleri telefonla arayıp tanıtım randevusu ayarlarsınız. Başvurmadan önce işi bu sayfadan öğrenin.',
@@ -95,15 +97,10 @@ export const segika: Program = {
   ],
 };
 
-export const istoc: Program = {
-  kod: 'istoc',
+// iStoc için ortak bilgiler. İki rol sayfası bu bilgileri paylaşır ama birbirini anmaz.
+const istocOrtak = {
   marka: 'iStoc',
-  programAdi: 'iStoc iş ortaklığı programı',
-  sayfaBasligi: 'iStoc iş ortaklığı programı',
-  aciklama: 'iStoc iş ortaklığı programı: telefonla CRM ya da saha pazarlama. Başvurmadan önce işi bu sayfadan öğrenin.',
-  etiket: 'Telefonla CRM ve saha pazarlama rolleri',
-  baslik: 'Toptancılara *iStoc’u* anlatın.',
-  giris: 'Toptancı thoptan.com ile istoc.com ağına katılır. Siz bu hizmeti toptancılara ve üreticilere anlatırsınız. Başvurmadan önce bu sayfayı okuyun.',
+  vurgu: 'istoc' as const,
   bilgiler: [
     { ad: 'Çalışma yeri', deger: yer, ikon: 'konum' },
     { ad: 'Çalışma saatleri', deger: saatler, ikon: 'saat' },
@@ -125,8 +122,61 @@ export const istoc: Program = {
     { baslik: 'Cari hesap WhatsApp’tan gider.', metin: 'Hesap özeti ve ödeme hatırlatması alıcıya WhatsApp’tan gönderilir.', ikon: 'whatsapp' },
     { baslik: 'Mağaza bir günde açılır.', metin: 'Kurulum ekibi ürün fotoğraflarını mağazada çeker. Mağaza bir günde açılır.', ikon: 'magaza' },
   ],
+  ortakTest: [
+    { s: '“Hayır” cevabı alınca uzun süre toparlanamaz mısınız?', beklenen: 'hayir' as const, neden: 'Satışta çok sayıda “hayır” cevabı alınır. Bu işte hemen toparlanmak gerekir.' },
+    { s: 'Hafta içi 08:30 ile 18:30 arası, cumartesi 08:30 ile 13:30 arası çalışabilir misiniz?', beklenen: 'evet' as const, neden: 'Çalışma saatleri bunlardır.' },
+    { s: 'Her gün Öksüzoğulları Plaza’daki ofise gelebilir misiniz?', beklenen: 'evet' as const, neden: 'Ofis Öksüzoğulları Plaza’dadır. Plaza İSTOÇ’un yanındadır.' },
+    { s: 'Toptancıya satış garantisi vermemeyi kabul ediyor musunuz?', beklenen: 'evet' as const, neden: 'Bu işte satış garantisi vermek yasaktır.' },
+  ],
+  sss: (ek: { s: string; c: string }[]) => [
+    { s: 'Çalışma modeli nedir?', c: `${modelCumlesi} ${sigortaCumlesi}` },
+    { s: 'Ne kadar kazanırım?', c: 'Kazanç ilk görüşmede konuşulur. Kazanç garantisi verilmez.' },
+    ...ek,
+    { s: 'iStoc ile İSTOÇ aynı şey mi?', c: 'Hayır. İSTOÇ bir ticaret merkezidir. iStoc ayrı bir hizmettir. Ofisimiz İSTOÇ’un yanındaki Öksüzoğulları Plaza’dadır.' },
+    { s: 'CV’mi nasıl gönderirim?', c: 'Formu doldurup WhatsApp’tan gönderin. CV’nizi WhatsApp’tan isteriz.' },
+  ],
+};
+
+export const istocCrm: Program = {
+  kod: 'istoc-crm',
+  marka: istocOrtak.marka,
+  vurgu: istocOrtak.vurgu,
+  programAdi: 'iStoc iş ortaklığı programı, telefonla CRM',
+  sayfaBasligi: 'iStoc iş ortaklığı programı: telefonla CRM',
+  aciklama: 'iStoc iş ortaklığı programı: toptancıları telefonla arar, tanıtım randevusu ayarlarsınız. Başvurmadan önce işi bu sayfadan öğrenin.',
+  etiket: 'Telefonla CRM rolü',
+  baslik: 'Toptancıları arayın, *iStoc’u* anlatın.',
+  giris: 'Toptancı thoptan.com ile istoc.com ağına katılır. Siz toptancıları ve üreticileri telefonla arar, tanıtım randevusu ayarlarsınız. Başvurmadan önce bu sayfayı okuyun.',
+  bilgiler: istocOrtak.bilgiler,
+  urun: istocOrtak.urun,
+  degerler: istocOrtak.degerler,
   roller: [
     { kod: 'crm', ad: 'Telefonla CRM', ozet: 'Satıcı adaylarını telefonla arar, tanıtım randevusu ayarlarsınız.', gun: crmGunu('Toptancıları ve üreticileri, yani satıcı adaylarını') },
+  ],
+  test: [
+    { s: 'Telefonla tanımadığınız kişileri arayıp konuşabilir misiniz?', beklenen: 'evet', neden: 'Bu işin çoğu telefonla tanımadığınız kişileri aramaktır.' },
+    { s: 'Günde çok sayıda arama yapabilir misiniz?', beklenen: 'evet', neden: 'Bu işte her gün çok sayıda arama yapılır.' },
+    { s: 'Bilgisayarda her aramayı kayda yazabilir misiniz?', beklenen: 'evet', neden: 'Her aramanın sonucu her gün kayıt programına yazılır.' },
+    ...istocOrtak.ortakTest,
+  ],
+  deneyim: ['Çağrı merkezi', 'Telefonla satış', 'Randevu ya da satış destek', 'Toptan ticaret', 'Deneyimim yok'],
+  sss: istocOrtak.sss([{ s: 'Toptan ticareti bilmiyorum. Başvurabilir miyim?', c: 'Evet. Başlarken eğitim verilir. Ama öğrenmeye istekli olmanız gerekir.' }]),
+};
+
+export const istocSaha: Program = {
+  kod: 'istoc-saha',
+  marka: istocOrtak.marka,
+  vurgu: istocOrtak.vurgu,
+  programAdi: 'iStoc iş ortaklığı programı, saha pazarlama',
+  sayfaBasligi: 'iStoc iş ortaklığı programı: saha pazarlama',
+  aciklama: 'iStoc iş ortaklığı programı: toptancıları ve üreticileri ziyaret eder, iStoc’u gösterirsiniz. Başvurmadan önce işi bu sayfadan öğrenin.',
+  etiket: 'Saha pazarlama rolü',
+  baslik: 'Toptancıları ziyaret edin, *iStoc’u* gösterin.',
+  giris: 'Toptancı thoptan.com ile istoc.com ağına katılır. Siz toptancıları ve üreticileri yerinde ziyaret eder, iStoc’u gösterirsiniz. Başvurmadan önce bu sayfayı okuyun.',
+  bilgiler: istocOrtak.bilgiler,
+  urun: istocOrtak.urun,
+  degerler: istocOrtak.degerler,
+  roller: [
     {
       kod: 'saha', ad: 'Saha pazarlama', ozet: 'Toptancıları ve üreticileri ziyaret eder, iStoc’u gösterirsiniz.',
       gun: [
@@ -138,23 +188,13 @@ export const istoc: Program = {
     },
   ],
   test: [
-    { s: 'Tanımadığınız biriyle telefonda ya da yüz yüze konuşabilir misiniz?', beklenen: 'evet', neden: 'Bu işin çoğu tanımadığınız kişilerle konuşmaktır.' },
+    { s: 'Tanımadığınız bir mağazaya girip sahibiyle konuşabilir misiniz?', beklenen: 'evet', neden: 'Bu işin çoğu tanımadığınız toptancılarla yüz yüze konuşmaktır.' },
+    { s: 'Gün boyu yürüyerek ziyaret yapabilir misiniz?', beklenen: 'evet', neden: 'Bu iş sahada, yürüyerek yapılır.' },
     { s: 'Telefonda bir uygulamayı açıp müşteriye gösterebilir misiniz?', beklenen: 'evet', neden: 'Hizmet müşteriye telefonda gösterilir.' },
-    { s: 'Her ziyareti ya da aramayı kayda yazabilir misiniz?', beklenen: 'evet', neden: 'Her işin sonucu her gün kayıt programına yazılır.' },
-    { s: '“Hayır” cevabı alınca uzun süre toparlanamaz mısınız?', beklenen: 'hayir', neden: 'Satışta çok sayıda “hayır” cevabı alınır. Bu işte hemen toparlanmak gerekir.' },
-    { s: 'Hafta içi 08:30 ile 18:30 arası, cumartesi 08:30 ile 13:30 arası çalışabilir misiniz?', beklenen: 'evet', neden: 'Çalışma saatleri bunlardır.' },
-    { s: 'Her gün Öksüzoğulları Plaza’daki ofise gelebilir misiniz?', beklenen: 'evet', neden: 'Ofis Öksüzoğulları Plaza’dadır. Plaza İSTOÇ’un yanındadır.' },
-    { s: 'Toptancıya satış garantisi vermemeyi kabul ediyor musunuz?', beklenen: 'evet', neden: 'Bu işte satış garantisi vermek yasaktır.' },
+    ...istocOrtak.ortakTest,
   ],
-  // Saha ve telefon rollerinin deneyim seçenekleri birlikte verilir.
-  deneyim: ['Çağrı merkezi', 'Telefonla satış', 'Saha satışı', 'Emlak danışmanlığı', 'Toptan ticaret', 'Mağaza satışı', 'Başka bir iş', 'Deneyimim yok'],
-  sss: [
-    { s: 'Çalışma modeli nedir?', c: `${modelCumlesi} ${sigortaCumlesi}` },
-    { s: 'Ne kadar kazanırım?', c: 'Kazanç ilk görüşmede konuşulur. Kazanç garantisi verilmez.' },
-    { s: 'İki rolün farkı ne?', c: 'Telefonla CRM rolünde ofisten ararsınız. Saha pazarlama rolünde toptancıları yerinde ziyaret edersiniz.' },
-    { s: 'iStoc ile İSTOÇ aynı şey mi?', c: 'Hayır. İSTOÇ bir ticaret merkezidir. iStoc ayrı bir hizmettir. Ofisimiz İSTOÇ’un yanındaki Öksüzoğulları Plaza’dadır.' },
-    { s: 'CV’mi nasıl gönderirim?', c: 'Formu doldurup WhatsApp’tan gönderin. CV’nizi WhatsApp’tan isteriz.' },
-  ],
+  deneyim: ['Saha satışı', 'Emlak danışmanlığı', 'Toptan ticaret', 'Mağaza satışı', 'Başka bir iş', 'Deneyimim yok'],
+  sss: istocOrtak.sss([{ s: 'Saha satışı deneyimim yok. Başvurabilir miyim?', c: 'Evet, başvurabilirsiniz. Ama gün boyu sahada çalışmaya hazır olmanız gerekir.' }]),
 };
 
 export const basvuruSonrasi = [

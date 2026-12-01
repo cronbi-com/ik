@@ -3,9 +3,10 @@
 Bu site iki iş ortaklığı programını anlatır. Okur işi başvurmadan önce öğrenir. İş ona uymuyorsa yola çıkmadan karar verir.
 
 - Canlı adres: https://cronbi-com.github.io/ik/
-- Segika iş ortaklığı programı: `/segika/`. Telefonla CRM rolü.
-- Kök adres hiçbir programı anmaz. İki sayfa birbirine bağlantı ya da bilgi içermez.
-- iStoc iş ortaklığı programı: `/istoc/`. Telefonla CRM ve saha pazarlama rolleri.
+- Segika, telefonla CRM: `/segika/`
+- iStoc, telefonla CRM: `/istoc-crm/`
+- iStoc, saha pazarlama: `/istoc-saha/`
+- Kök adres ve eski `/istoc/` adresi hiçbir programı anmaz. Üç sayfa birbirine bağlantı ya da bilgi içermez.
 
 Sayfalar Meta reklam kampanyasının bitiş adresleridir. Çalışma modeli ilk görüşmede birlikte seçilir.
 
@@ -21,7 +22,7 @@ Sayfalar Meta reklam kampanyasının bitiş adresleridir. Çalışma modeli ilk 
 
 ## Başvuru formu
 
-Form alanları Meta başvuru formuyla aynıdır. Alanlar şunlardır: ad soyad, rol (yalnız iStoc), ikna gücü (5 yıldız), deneyim ve ulaşım süresi.
+Form alanları Meta başvuru formuyla aynıdır. Alanlar şunlardır: ad soyad, ikna gücü (5 yıldız), deneyim ve ulaşım süresi.
 
 Form sunucuya veri göndermez. Mesaj tarayıcıda hazırlanır. Her alan mesajda ayrı satırda ve madde olarak yazılır. Düğmeye dokununca WhatsApp açılır. Mesajı başvuran kişi gönderir.
 

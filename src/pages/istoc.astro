@@ -1,5 +1,15 @@
 ---
-import IlanSayfasi from '../components/IlanSayfasi.astro';
-import { istoc } from '../data/ilanlar';
+// Eski adres. iStoc iki ayrı rol sayfasına bölündü. Bu adres hiçbir sayfayı anmaz.
+import Taban from '../layouts/Taban.astro';
 ---
-<IlanSayfasi ilan={istoc} />
+<Taban baslik="Başvuru sayfası" aciklama="Başvuru sayfası." dizine={false}>
+  <section class="bant kok">
+    <div class="kap">
+      <h1>Başvuru sayfası</h1>
+      <p class="giris">Başvuru için size verilen bağlantıyı açın.</p>
+    </div>
+  </section>
+</Taban>
+<style>
+  .kok { min-height: 80vh; display: grid; align-content: center; }
+</style>

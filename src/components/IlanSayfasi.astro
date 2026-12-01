@@ -21,7 +21,7 @@ const tekRol = ilan.roller.length === 1;
 // Form alanı sayısı: ad, puan, deneyim, ulaşım ve birden çok rol varsa rol.
 const formToplam = 4 + (tekRol ? 0 : 1);
 ---
-<Taban baslik={ilan.sayfaBasligi} aciklama={ilan.aciklama} vurgu={ilan.kod} marka={ilan.marka}>
+<Taban baslik={ilan.sayfaBasligi} aciklama={ilan.aciklama} vurgu={ilan.vurgu} marka={ilan.marka}>
   <IlerlemeYigini formToplam={formToplam} testToplam={ilan.test.length} />
   <Kahraman etiket={ilan.etiket} baslik={ilan.baslik} giris={ilan.giris} bilgiler={ilan.bilgiler} />
 
