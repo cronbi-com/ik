@@ -41,7 +41,7 @@ export const ulasim: Secenek = {
 
 const crmGunu = (kimi: string) => [
   { baslik: 'Telefonla ararsınız.', metin: `${kimi} telefonla ararsınız.` },
-  { baslik: 'Derdini dinlersiniz.', metin: 'Karşınızdaki kişiye işindeki derdi sorarsınız. Sonra ürünün bu derde nasıl çözüm olduğunu anlatırsınız.' },
+  { baslik: 'İhtiyacını dinlersiniz.', metin: 'Karşınızdaki kişiye işindeki ihtiyacı sorarsınız. Sonra ürünün bu ihtiyacı nasıl karşıladığını anlatırsınız.' },
   { baslik: 'Tanıtım randevusu ayarlarsınız.', metin: 'İlgilenen kişiye tanıtım randevusu ayarlarsınız.' },
   { baslik: 'Her şeyi kayda yazarsınız.', metin: 'Her aramanın sonucunu her gün müşteri kayıt programına (CRM) yazarsınız. Bu iş yalnız veri girişi değildir.' },
 ];
@@ -61,7 +61,7 @@ export const segika: Program = {
   ],
   urun: {
     baslik: 'Ne anlatıyoruz?',
-    giris: 'Segika, işverenlerin SGK işlerinin çoğunu kendiliğinden yapan bir programdır. Anlatmak için önce işverenin derdini anlamanız gerekir.',
+    giris: 'Segika, işverenlerin SGK işlerinin çoğunu kendiliğinden yapan bir programdır. Anlatmak için önce işverenin ihtiyacını anlamanız gerekir.',
     vitrin: [
       { deger: '20 bin+', metin: 'firma için her ay işlem. Bu sayı Segika’nın kendi beyanıdır.' },
       { deger: '1,7 milyon+', metin: 'çalışan için her ay işlem. Bu sayı da Segika’nın kendi beyanıdır.' },

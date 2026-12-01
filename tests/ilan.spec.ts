@@ -263,3 +263,12 @@ test('test bölümünde ayrı ilerleme çubuğu yoktur', async ({ page }) => {
   await expect(page.locator('#deneyin .kd__ilerleme')).toHaveCount(0);
   await expect(page.locator('#deneyin').getByText('soru cevaplandı')).toHaveCount(0);
 });
+
+test('sayfalarda dert kelimesi geçmez, ihtiyaç kelimesi kullanılır', async ({ page }) => {
+  for (const s of ['segika/', 'istoc/']) {
+    await page.goto(s);
+    const metin = (await page.locator('body').innerText()).toLocaleLowerCase('tr-TR');
+    expect(metin).not.toMatch(/dert|derd/);
+    expect(metin).toContain('ihtiyacını dinlersiniz.');
+  }
+});
