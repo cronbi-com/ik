@@ -319,7 +319,7 @@ test('iStoc sayfası rol seçmeden ilerlemez, seçince adres değişir ve seçim
   await expect(page.locator('[data-basvuru]')).toHaveCount(0);
   await expect(page.locator('[data-kendini-deneyin]')).toHaveCount(0);
   await kapi.getByRole('link', { name: /Saha pazarlama/ }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Saha pazarlamayı seçiyorum' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Saha işini seçiyorum' }).click();
   await expect(page).toHaveURL(/\/istoc\/\?rol=saha$/);
   await expect(page.locator('[data-rol-kapi]')).toHaveCount(0);
   await expect(page.locator('[data-basvuru]')).toHaveCount(1);
@@ -346,7 +346,7 @@ test('rol seçim ekranında üstteki Başvurun düğmesi görünmez', async ({ p
 test('rol seçilince kilitlenir: adres, geri tuşu ve parametresiz adres seçimi değiştirmez', async ({ page }) => {
   await page.goto('istoc/');
   await page.locator('[data-rol-kapi]').getByRole('link', { name: /Saha pazarlama/ }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Saha pazarlamayı seçiyorum' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Saha işini seçiyorum' }).click();
   await expect(page).toHaveURL(/\?rol=saha$/);
   await page.goto('istoc/?rol=crm');
   await expect(page).toHaveURL(/\?rol=saha$/);
@@ -389,9 +389,9 @@ test('rol penceresi iki rolün farkını anlatır, kişi pencerede seçer, vazge
   const pencere = page.getByRole('dialog');
   await expect(pencere).toBeVisible();
   await expect(pencere).toContainText('İki rolün farkı');
-  for (const metin of ['Ofiste', 'Sahada', 'Telefonla', 'Yüz yüze', 'sonra değiştiremezsiniz']) await expect(pencere).toContainText(metin);
-  await expect(pencere.getByRole('button', { name: 'Telefonla CRM’i seçiyorum' })).toBeVisible();
-  await expect(pencere.getByRole('button', { name: 'Saha pazarlamayı seçiyorum' })).toBeVisible();
+  for (const metin of ['Ofiste', 'sahada', 'Telefonla', 'Yüz yüze', 'sonra değiştiremezsiniz']) await expect(pencere).toContainText(metin);
+  await expect(pencere.getByRole('button', { name: 'Telefon işini seçiyorum' })).toBeVisible();
+  await expect(pencere.getByRole('button', { name: 'Saha işini seçiyorum' })).toBeVisible();
 
   await pencere.getByRole('button', { name: 'Vazgeç' }).click();
   await expect(pencere).toBeHidden();
@@ -405,7 +405,7 @@ test('rol penceresi iki rolün farkını anlatır, kişi pencerede seçer, vazge
   await expect(page).not.toHaveURL(/rol=/);
 
   await page.locator('[data-rol-sec="saha"]').click();
-  await pencere.getByRole('button', { name: 'Telefonla CRM’i seçiyorum' }).click();
+  await pencere.getByRole('button', { name: 'Telefon işini seçiyorum' }).click();
   await expect(page).toHaveURL(/\?rol=crm$/);
   await expect(page.locator('[data-basvuru]')).toHaveCount(1);
   await expect(page.locator('input[name="deneyim"][value="Çağrı merkezi"]')).toHaveCount(1);
@@ -416,4 +416,36 @@ test('rol penceresi başlığıyla birlikte en üstten açılır', async ({ page
   await page.goto('istoc/');
   await page.locator('[data-rol-sec="saha"]').click();
   await expect(page.getByRole('heading', { name: 'İki rolün farkı' })).toBeInViewport();
+});
+
+test('rol penceresi farkı yan yana tabloyla ve tek cümlelik özetle anlatır', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('istoc/');
+  await page.locator('[data-rol-sec="crm"]').click();
+  const pencere = page.getByRole('dialog');
+  await expect(pencere.locator('[data-rol-ozet]')).toContainText('Telefon işinde ofiste oturur, ararsınız.');
+  await expect(pencere.locator('[data-rol-ozet]')).toContainText('Saha işinde dışarıda gezer, yüz yüze konuşursunuz.');
+  const kiyas = pencere.getByRole('group', { name: 'İki rolün karşılaştırması' });
+  await expect(kiyas.locator('[data-rol-baslik]')).toContainText(['Telefon işi', 'Saha işi']);
+  const satir = (soru: string) => kiyas.locator('[data-rol-satir]', { hasText: soru });
+  await expect(satir('Nerede?')).toContainText('Ofiste');
+  await expect(satir('Nerede?')).toContainText('Dışarıda');
+  await expect(satir('Nasıl konuşursunuz?')).toContainText('Yüz yüze');
+  // Kelime ortadan bölünmez: her hücrede en uzun kelime hücreye sığar.
+  const bolunen = await kiyas.locator('.rk__hucre, .rk__kisa').evaluateAll((es) => es.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+  expect(bolunen).toBe(0);
+  const kirik = await kiyas.locator('.rk__hucre, .rk__kisa').evaluateAll((es) => es.filter((e) => {
+    const r = document.createRange();
+    const metin = e.lastChild!;
+    if (!metin || metin.nodeType !== 3) return false;
+    const kelimeler = (metin.textContent ?? '').split(' ');
+    let i = 0;
+    for (const k of kelimeler) {
+      r.setStart(metin, i); r.setEnd(metin, i + k.length);
+      if (r.getClientRects().length > 1) return true;
+      i += k.length + 1;
+    }
+    return false;
+  }).length);
+  expect(kirik).toBe(0);
 });
