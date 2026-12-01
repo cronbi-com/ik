@@ -42,7 +42,6 @@ export const ulasim: Secenek = {
 
 const crmGunu = (kimi: string) => [
   { baslik: 'Telefonla ararsınız.', metin: `${kimi} telefonla ararsınız.` },
-  { baslik: 'İhtiyacını dinlersiniz.', metin: 'Karşınızdaki kişiye işindeki ihtiyacı sorarsınız. Sonra ürünün bu ihtiyacı nasıl karşıladığını anlatırsınız.' },
   { baslik: 'Tanıtım randevusu ayarlarsınız.', metin: 'İlgilenen kişiye tanıtım randevusu ayarlarsınız.' },
   { baslik: 'Her şeyi kayda yazarsınız.', metin: 'Her aramanın sonucunu her gün müşteri kayıt programına (CRM) yazarsınız. Bu iş yalnız veri girişi değildir.' },
 ];
@@ -182,7 +181,6 @@ export const istocSaha: Program = {
       gun: [
         { baslik: 'Ziyaret edersiniz.', metin: 'Size verilen listedeki toptancıları ve üreticileri ziyaret edersiniz.' },
         { baslik: 'iStoc’u gösterirsiniz.', metin: 'Hizmeti toptancının kendi ürünleriyle telefonda gösterirsiniz.' },
-        { baslik: 'Sözleşmeyi imzalatırsınız.', metin: 'Toptancı onaylı teklifi ve sözleşmeyi imzalar. Böylece satış tamamlanır. Kurulum işini kurulum ekibine verirsiniz.' },
         { baslik: 'Her şeyi kayda yazarsınız.', metin: 'Her ziyaretin sonucunu her gün müşteri kayıt programına (CRM) yazarsınız.' },
       ],
     },

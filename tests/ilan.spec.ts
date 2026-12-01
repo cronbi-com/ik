@@ -270,12 +270,13 @@ test('test bölümünde ayrı ilerleme çubuğu yoktur', async ({ page }) => {
   await expect(page.locator('#deneyin').getByText('soru cevaplandı')).toHaveCount(0);
 });
 
-test('sayfalarda dert kelimesi geçmez, ihtiyaç kelimesi kullanılır', async ({ page }) => {
+test('sayfalarda dert, dinleme ve sözleşme adımları yoktur', async ({ page }) => {
   for (const s of programlar) {
     await page.goto(s);
     const metin = (await page.locator('body').innerText()).toLocaleLowerCase('tr-TR');
     expect(metin).not.toMatch(/dert|derd/);
-    if (s !== 'istoc-saha/') expect(metin).toContain('ihtiyacını dinlersiniz.');
+    expect(metin).not.toContain('dinlersiniz');
+    expect(metin).not.toContain('sözleşmeyi imzalatırsınız');
   }
 });
 
