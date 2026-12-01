@@ -4,7 +4,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
 /* Üst menü yapışık olduğunda odaklanan alan menünün altında kalmaz. */
-@media (min-width: 30rem) and (min-height: 30rem) { html { scroll-padding-top: 5rem; } }
+html { scroll-padding-top: calc(var(--yigin-yukseklik, 0px) + var(--b-4)); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0;

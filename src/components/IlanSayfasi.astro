@@ -13,12 +13,16 @@ import KendiniDeneyin from './KendiniDeneyin.astro';
 import Konum from './Konum.astro';
 import BasvuruFormu from './BasvuruFormu.astro';
 import Sss from './Sss.astro';
+import IlerlemeYigini from './IlerlemeYigini.astro';
 import { basvuruSonrasi, type Program } from '../data/ilanlar';
 interface Props { ilan: Program }
 const { ilan } = Astro.props;
 const tekRol = ilan.roller.length === 1;
+// Form alanı sayısı: ad, puan, deneyim, ulaşım ve birden çok rol varsa rol.
+const formToplam = 4 + (tekRol ? 0 : 1);
 ---
 <Taban baslik={ilan.sayfaBasligi} aciklama={ilan.aciklama} vurgu={ilan.kod} marka={ilan.marka}>
+  <IlerlemeYigini formToplam={formToplam} testToplam={ilan.test.length} />
   <Kahraman etiket={ilan.etiket} baslik={ilan.baslik} giris={ilan.giris} bilgiler={ilan.bilgiler} />
 
   <div class="kap">

@@ -49,9 +49,6 @@ const { sorular } = Astro.props;
   .kd__sonuc[data-durum='uygun'] { background: var(--renk-evet-zemin); color: var(--renk-evet-yazi); }
   .kd__sonuc[data-durum='uymuyor'] { background: var(--renk-hayir-zemin); color: var(--renk-hayir-yazi); }
   .kd__sonuc[data-durum='eksik'], .kd__sonuc[data-durum='bos'] { background: var(--renk-yuzey); color: var(--renk-murekkep); box-shadow: var(--golge-1); }
-  /* İlerleme çubuğu sorular boyunca ekranın üstünde kalır. */
-  .kd__ust { position: sticky; top: 0; z-index: 3; padding-block: var(--b-3) var(--b-1); background: var(--renk-zemin); }
-  @media (min-width: 30rem) and (min-height: 30rem) { .kd__ust { top: 4.5rem; } }
   .kd__geri { clear: both; margin: var(--b-3) 0 0; padding: var(--b-3) var(--b-4); border-radius: var(--r-control); background: var(--renk-hayir-zemin); color: var(--renk-hayir-yazi); font-size: var(--boy-kucuk); font-weight: 600; }
   .kd__geri[hidden] { display: none; }
   .kd__sonuc :global(p) { margin: 0 0 var(--b-3); }
@@ -78,6 +75,7 @@ const { sorular } = Astro.props;
       const cevapli = cevaplar.filter(Boolean).length;
       dolu.style.width = `${(cevapli / sorular.length) * 100}%`;
       sayac.textContent = `${cevapli} / ${sorular.length} soru cevaplandı`;
+      document.dispatchEvent(new CustomEvent('ilerleme', { detail: { kod: 'test', n: cevapli, toplam: sorular.length } }));
 
       // Her sorunun altındaki geri bildirim
       sorular.forEach((s, i) => {

@@ -225,3 +225,35 @@ test('arama saati sorusu formda yoktur', async ({ page }) => {
     await expect(page.getByText('Sizi hangi saatte arayalım?')).toHaveCount(0);
   }
 });
+
+test('ilerleme çubukları üstte birikerek yapışık kalır', async ({ page }) => {
+  await page.goto('istoc/');
+  await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
+  const yigin = page.locator('[data-yigin]');
+  const test_ = yigin.locator('[data-yigin-oge="test"]');
+  const form = yigin.locator('[data-yigin-oge="form"]');
+  await expect(test_).toBeHidden();
+  await expect(form).toBeHidden();
+
+  await page.evaluate(() => document.querySelector('#deneyin')!.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, 300));
+  await expect(test_).toBeVisible();
+  await expect(form).toBeHidden();
+  await page.locator('.kd__soru').first().locator('label:has(input[value="evet"])').click();
+  await expect(test_).toContainText('1 / 7');
+
+  await page.evaluate(() => document.querySelector('#basvuru')!.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, 300));
+  await expect(test_).toBeVisible();
+  await expect(form).toBeVisible();
+  await expect(form).toContainText('0 / 5');
+  await page.waitForTimeout(600); // Kayma hareketi biter.
+  const t = await test_.boundingBox();
+  const f = await form.boundingBox();
+  expect(t!.y).toBeLessThan(5);
+  expect(f!.y).toBeGreaterThanOrEqual(t!.y + t!.height - 1);
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(test_).toBeHidden();
+  await expect(form).toBeHidden();
+});

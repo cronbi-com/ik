@@ -157,6 +157,7 @@ const etiketler: Record<string, string> = {
       gonder.href = waAdresi(form.dataset.numara!, mesajKur(form.dataset.program!, alanlar()));
       // Seçilmeyen alanlar adıyla listelenir. Hepsi seçilince olumlu bildirim çıkar.
       const kalan = sira.filter((ad) => !gecerli(ad)).map((ad) => kisa[ad]);
+      document.dispatchEvent(new CustomEvent('ilerleme', { detail: { kod: 'form', n: sira.length - kalan.length, toplam: sira.length } }));
       const p = document.createElement('p');
       p.textContent = kalan.length ? `Şunları henüz seçmediniz: ${kalan.join(', ')}.` : 'Hepsi tamam. Mesajı gönderebilirsiniz.';
       eksik.replaceChildren(p);

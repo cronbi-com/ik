@@ -1,0 +1,73 @@
+---
+// Ekranın üstünde biriken ilerleme çubukları.
+// Okur test bölümüne gelince test çubuğu üste yapışır. Forma gelince form çubuğu onun altına eklenir.
+// Okur bölümün üstüne geri çıkınca o çubuk kaybolur. Çubuğa dokununca ilgili bölüme gidilir.
+interface Props { formToplam: number; testToplam: number }
+const { formToplam, testToplam } = Astro.props;
+const ogeler = [
+  { kod: 'test', ad: 'Test', bolum: '#deneyin', toplam: testToplam },
+  { kod: 'form', ad: 'Form', bolum: '#basvuru', toplam: formToplam },
+];
+---
+<nav class="yg" data-yigin aria-label="İlerleme">
+  {ogeler.map((o) => (
+    <a class="yg__oge" href={o.bolum} data-yigin-oge={o.kod} data-bolum={o.bolum} hidden>
+      <span class="yg__ad">{o.ad}</span>
+      <span class="yg__cubuk" aria-hidden="true"><span class="yg__dolu" data-yigin-dolu></span></span>
+      <span class="yg__sayi" data-yigin-sayi>0 / {o.toplam}</span>
+    </a>
+  ))}
+</nav>
+
+<style>
+  .yg { position: fixed; inset: 0 0 auto; z-index: 30; display: grid; pointer-events: none; }
+  .yg__oge { pointer-events: auto; display: grid; grid-template-columns: 3.5rem 1fr auto; align-items: center; gap: var(--b-3); min-height: var(--dokunma); padding: var(--b-2) var(--kenar); background: var(--renk-yuzey); color: var(--renk-murekkep); text-decoration: none; font-size: var(--boy-kucuk); font-weight: 700; box-shadow: 0 1px 0 0 var(--renk-cizgi); animation: yg-gel var(--sure-orta) var(--egri); }
+  .yg__oge:last-of-type:not([hidden]) { box-shadow: var(--golge-2); }
+  /* Yeni çubuk öncekinin altından kayarak çıkar. Önceki çubuk üstte kalır. */
+  .yg__oge { position: relative; }
+  .yg__oge:nth-child(1) { z-index: 2; }
+  .yg__oge:nth-child(2) { z-index: 1; }
+  .yg__oge[hidden] { display: none; }
+  @media (min-width: 40rem) { .yg__oge { padding-inline: max(var(--kenar), calc((100vw - var(--en-genis)) / 2)); } }
+  .yg__ad { color: var(--vurgu); }
+  .yg__cubuk { height: 0.5rem; border-radius: var(--r-tam); background: var(--renk-yuzey-2); overflow: hidden; }
+  .yg__dolu { display: block; height: 100%; width: 0; border-radius: var(--r-tam); background: var(--vurgu); transition: width var(--sure-orta) var(--egri); }
+  .yg__oge[data-tamam] .yg__dolu { background: var(--renk-evet-yazi); }
+  .yg__sayi { font-variant-numeric: tabular-nums; color: var(--renk-soluk); }
+  @keyframes yg-gel { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { .yg__oge { animation: none; } }
+</style>
+
+<script>
+  // Testten ve formdan gelen ilerleme olaylarını çubuklara yazar.
+  const yigin = document.querySelector<HTMLElement>('[data-yigin]');
+  if (yigin) {
+    const ogeler = [...yigin.querySelectorAll<HTMLAnchorElement>('[data-yigin-oge]')];
+    document.addEventListener('ilerleme', (e) => {
+      const { kod, n, toplam } = (e as CustomEvent<{ kod: string; n: number; toplam: number }>).detail;
+      const oge = ogeler.find((o) => o.dataset.yiginOge === kod);
+      if (!oge) return;
+      oge.querySelector<HTMLElement>('[data-yigin-dolu]')!.style.width = `${(n / toplam) * 100}%`;
+      oge.querySelector<HTMLElement>('[data-yigin-sayi]')!.textContent = `${n} / ${toplam}`;
+      oge.toggleAttribute('data-tamam', n === toplam);
+    });
+
+    // Bölümün üstü çubukların altına gelince çubuk görünür. Geri çıkınca kaybolur.
+    let bekliyor = false;
+    const guncelle = () => {
+      bekliyor = false;
+      let ust = 0;
+      for (const oge of ogeler) {
+        const bolum = document.querySelector<HTMLElement>(oge.dataset.bolum!);
+        const goster = !!bolum && bolum.getBoundingClientRect().top <= ust;
+        if (oge.hidden === goster) oge.hidden = !goster;
+        if (goster) ust += oge.offsetHeight;
+      }
+      document.documentElement.style.setProperty('--yigin-yukseklik', `${ust}px`);
+    };
+    const iste = () => { if (!bekliyor) { bekliyor = true; requestAnimationFrame(guncelle); } };
+    window.addEventListener('scroll', iste, { passive: true });
+    window.addEventListener('resize', iste);
+    guncelle();
+  }
+</script>
