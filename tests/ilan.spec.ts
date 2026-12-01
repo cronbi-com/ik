@@ -41,6 +41,8 @@ test('içerik genişliği 640 px’i geçmez', async ({ page }) => {
 });
 
 test('her sayfa bağımsızdır: öbür sayfalara bağlantı ya da bilgi yoktur', async ({ page }) => {
+  // Bu test iki rolü sırayla açar. Rol kilidi her açılışta sıfırlanır.
+  await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
   const yasak: Record<string, RegExp> = {
     'segika/': /iStoc|thoptan|istoc\.com|toptancı|saha pazarlama/i,
     'istoc/?rol=crm': /segika|teşvik|bordro|saha pazarlama|ziyaret edersiniz/i,
@@ -60,6 +62,8 @@ test('her sayfa bağımsızdır: öbür sayfalara bağlantı ya da bilgi yoktur'
 });
 
 test('sayfalar iş ortaklığı çerçevesini ve reklam cümlelerini taşır, yaş ve cinsiyet geçmez', async ({ page }) => {
+  // Bu test iki rolü sırayla açar. Rol kilidi her açılışta sıfırlanır.
+  await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
   for (const s of programlar) {
     await page.goto(s);
     await expect(page).toHaveTitle(/iş ortaklığı programı/);
@@ -138,6 +142,8 @@ test('hata metni yalnız görünürken alana bağlanır', async ({ page }) => {
 });
 
 test('hiçbir formda rol sorusu yoktur', async ({ page }) => {
+  // Bu test iki rolü sırayla açar. Rol kilidi her açılışta sıfırlanır.
+  await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
   for (const s of programlar) {
     await page.goto(s);
     await expect(page.locator('input[name="rol"]')).toHaveCount(0);
@@ -190,6 +196,8 @@ test('puan seçeneklerinde klavye odağı alt çizgiyle görünür, halka yoktur
 });
 
 test('kaldırılan bölümler sayfada yoktur', async ({ page }) => {
+  // Bu test iki rolü sırayla açar. Rol kilidi her açılışta sıfırlanır.
+  await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
   for (const s of programlar) {
     await page.goto(s);
     await expect(page.locator('.kh__kart dt', { hasText: 'Çalışma modeli' })).toHaveCount(0);
@@ -225,6 +233,8 @@ test('ulaşım süresi üç seçenektir', async ({ page }) => {
 });
 
 test('arama saati sorusu formda yoktur', async ({ page }) => {
+  // Bu test iki rolü sırayla açar. Rol kilidi her açılışta sıfırlanır.
+  await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
   for (const s of programlar) {
     await page.goto(s);
     await expect(page.locator('input[name="saat"]')).toHaveCount(0);
@@ -271,6 +281,8 @@ test('test bölümünde ayrı ilerleme çubuğu yoktur', async ({ page }) => {
 });
 
 test('sayfalarda dert, dinleme ve sözleşme adımları yoktur', async ({ page }) => {
+  // Bu test iki rolü sırayla açar. Rol kilidi her açılışta sıfırlanır.
+  await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
   for (const s of programlar) {
     await page.goto(s);
     const metin = (await page.locator('body').innerText()).toLocaleLowerCase('tr-TR');
@@ -281,6 +293,8 @@ test('sayfalarda dert, dinleme ve sözleşme adımları yoktur', async ({ page }
 });
 
 test('üst kartta Roller satırı yoktur', async ({ page }) => {
+  // Bu test iki rolü sırayla açar. Rol kilidi her açılışta sıfırlanır.
+  await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
   for (const s of programlar) {
     await page.goto(s);
     await expect(page.locator('.kh__kart dt', { hasText: 'Roller' })).toHaveCount(0);
@@ -288,6 +302,8 @@ test('üst kartta Roller satırı yoktur', async ({ page }) => {
 });
 
 test('iStoc CRM ve saha sayfaları kendi rolünü anlatır', async ({ page }) => {
+  // Bu test iki rolü sırayla açar. Rol kilidi her açılışta sıfırlanır.
+  await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
   await page.goto('istoc/?rol=crm');
   await expect(page).toHaveTitle('iStoc iş ortaklığı programı: telefonla CRM');
   await expect(page.locator('#gun')).toContainText('telefonla ararsınız');
@@ -324,4 +340,29 @@ test('rol seçim ekranında üstteki Başvurun düğmesi görünmez', async ({ p
   await expect(page.locator('.ust__basvur')).toBeHidden();
   await page.goto('istoc/?rol=crm');
   await expect(page.locator('.ust__basvur')).toBeVisible();
+});
+
+test('rol seçilince kilitlenir: adres, geri tuşu ve parametresiz adres seçimi değiştirmez', async ({ page }) => {
+  await page.goto('istoc/');
+  await page.locator('[data-rol-kapi]').getByRole('link', { name: /Saha pazarlama/ }).click();
+  await expect(page).toHaveURL(/\?rol=saha$/);
+  await page.goto('istoc/?rol=crm');
+  await expect(page).toHaveURL(/\?rol=saha$/);
+  await expect(page).toHaveTitle('iStoc iş ortaklığı programı: saha pazarlama');
+  await page.goto('istoc/');
+  await expect(page).toHaveURL(/\?rol=saha$/);
+  await expect(page.locator('[data-rol-kapi]')).toHaveCount(0);
+});
+
+test('reklamdan gelen rol de kilitlenir', async ({ page }) => {
+  await page.goto('istoc/?rol=crm');
+  await page.goto('istoc/?rol=saha');
+  await expect(page).toHaveURL(/\?rol=crm$/);
+});
+
+test('rol seçilmeden alt bilgi ve başka bilgi görünmez', async ({ page }) => {
+  await page.goto('istoc/');
+  await expect(page.locator('footer')).toBeHidden();
+  const metin = await page.locator('body').innerText();
+  expect(metin).not.toMatch(/Öksüzoğulları|08:30|komisyon|Başvurun\b/);
 });

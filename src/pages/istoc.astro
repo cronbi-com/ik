@@ -17,11 +17,11 @@ const roller = [
     <div class="kap">
       <p class="rk__etiket"><span class="rk__nokta" aria-hidden="true"></span>iStoc iş ortaklığı programı</p>
       <h1 id="rk-b">Hangi rol için <span class="rk__vurgu">başvuruyorsunuz?</span></h1>
-      <p class="rk__giris">Önce rolünüzü seçin. Sonra rolünüzün sayfası açılır. Rol seçmeden devam edemezsiniz.</p>
+      <p class="rk__giris">Önce rolünüzü seçin. Sonra rolünüzün sayfası açılır. Rol seçmeden devam edemezsiniz. Seçtiğiniz rolü sonra değiştiremezsiniz.</p>
       <ul class="rk__liste">
         {roller.map((r) => (
           <li>
-            <a class="rk__kart" href={`?rol=${r.kod}`}>
+            <a class="rk__kart" href={`?rol=${r.kod}`} data-rol-sec={r.kod}>
               <span class="rk__ikon"><Ikon ad={r.ikon} boyut={28} /></span>
               <span class="rk__ad">{r.ad}</span>
               <span class="rk__metin">{r.metin}</span>
@@ -41,10 +41,32 @@ const roller = [
     </template>
   ))}
   <script is:inline>
+    // Rol kilidi: seçilen rol tarayıcıda saklanır. Sonra başka rol açılamaz.
+    // Adres değişse, geri tuşuna basılsa ya da parametresiz adres açılsa da saklı role dönülür.
     (function () {
+      var anahtar = 'ik-istoc-rol';
+      var gecerli = function (r) { return r === 'crm' || r === 'saha'; };
+      var oku = function () { try { return localStorage.getItem(anahtar); } catch (e) { return null; } };
+      var yaz = function (r) { try { localStorage.setItem(anahtar, r); } catch (e) {} };
+      var kayitli = oku();
       var rol = new URLSearchParams(location.search).get('rol');
-      var sablon = (rol === 'crm' || rol === 'saha') ? document.getElementById('rol-' + rol) : null;
-      if (!sablon) return;
+
+      if (gecerli(kayitli) && rol !== kayitli) { location.replace('?rol=' + kayitli); return; }
+
+      if (!gecerli(rol)) {
+        // Seçim ekranı. Seçim geçmişe eklenmez. Geri tuşu seçim ekranına döndürmez.
+        document.querySelectorAll('[data-rol-sec]').forEach(function (a) {
+          a.addEventListener('click', function (e) {
+            e.preventDefault();
+            yaz(a.getAttribute('data-rol-sec'));
+            location.replace('?rol=' + a.getAttribute('data-rol-sec'));
+          });
+        });
+        return;
+      }
+
+      yaz(rol);
+      var sablon = document.getElementById('rol-' + rol);
       document.getElementById('rol-yer').appendChild(sablon.content.cloneNode(true));
       var kapi = document.querySelector('[data-rol-kapi]');
       if (kapi) kapi.remove();
@@ -76,5 +98,7 @@ const roller = [
   .rk__sec { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: var(--b-2); min-height: var(--dokunma); margin-top: var(--b-2); border-radius: var(--r-control); background: var(--vurgu-parlak); color: var(--vurgu-derin); font-weight: 700; }
   /* Rol seçilmeden form yoktur. Üstteki Başvurun düğmesi gizlenir. */
   :global(body:has([data-rol-kapi]) .ust__basvur) { display: none; }
+  /* Rol seçilmeden alt bilgideki saat ve konum da görünmez. */
+  :global(body:has([data-rol-kapi]) footer) { display: none; }
   .rk__not { margin-top: var(--b-5); color: var(--renk-beyaz-70); }
 </style>
