@@ -2,12 +2,9 @@ import { test, expect, type Page } from '@playwright/test';
 
 const sayfalar = ['', 'segika/', 'istoc/'];
 
-// window.open çağrısını yakalar. Gerçek WhatsApp açılmaz.
-const acilanAdres = async (page: Page) => {
-  await page.addInitScript(() => {
-    (window as unknown as { acilan: string[] }).acilan = [];
-    window.open = ((u: string) => { (window as unknown as { acilan: string[] }).acilan.push(u); return null; }) as typeof window.open;
-  });
+// WhatsApp adresine gidişi yakalar. Gerçek WhatsApp açılmaz.
+const waYakala = async (page: Page) => {
+  await page.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>wa</p>' }));
 };
 
 for (const genislik of [320, 360, 375, 390, 640]) {
@@ -42,10 +39,23 @@ test('içerik genişliği 640 px’i geçmez', async ({ page }) => {
   expect(genislik).toBeLessThanOrEqual(640);
 });
 
-test('menü iki ilana bağlanır ve etkin ilanı işaretler', async ({ page }) => {
+test('menü iki programa bağlanır ve etkin programı işaretler', async ({ page }) => {
   await page.goto('istoc/');
-  await expect(page.locator('nav[aria-label="İlanlar"] a')).toHaveCount(2);
-  await expect(page.locator('nav[aria-label="İlanlar"] a[aria-current="page"]')).toHaveText('İstoç ilanı');
+  await expect(page.locator('nav[aria-label="Programlar"] a')).toHaveCount(2);
+  await expect(page.locator('nav[aria-label="Programlar"] a[aria-current="page"]')).toHaveText('iStoc');
+});
+
+test('sayfalar iş ortaklığı çerçevesini ve reklam cümlelerini taşır, yaş ve cinsiyet geçmez', async ({ page }) => {
+  for (const s of ['segika/', 'istoc/']) {
+    await page.goto(s);
+    await expect(page.locator('body')).toContainText('iş ortaklığı programı');
+    await expect(page.locator('body')).toContainText('Çalışma modelini ilk görüşmede birlikte seçiyoruz.');
+    await expect(page.locator('body')).toContainText('Sigortalı çalışma seçeneği de görüşülür.');
+    await expect(page.locator('body')).toContainText('Bu iş yalnız veri girişi değildir.');
+    await expect(page.locator('body')).toContainText('Ofis İSTOÇ’ta, M3 İSTOÇ durağının yanında.');
+    const metin = (await page.locator('body').innerText()).toLocaleLowerCase('tr-TR');
+    expect(metin).not.toMatch(/\byaş\b|cinsiyet|kadın aday|erkek aday|iş ilanı/);
+  }
 });
 
 test('yol tarifi düğmesi verilen konumu açar', async ({ page }) => {
@@ -63,54 +73,85 @@ test('uygunluk testi: eksik, uymayan ve uygun sonuçlar', async ({ page }) => {
   const n = await sorular.count();
   for (let i = 0; i < n; i++) {
     const beklenen = await sorular.nth(i).getAttribute('data-beklenen');
-    await sorular.nth(i).locator(`input[value="${beklenen}"]`).check({ force: true });
+    await sorular.nth(i).locator(`label:has(input[value="${beklenen}"])`).click();
   }
   await form.getByRole('button', { name: 'Sonucu görün' }).click();
   await expect(sonuc).toHaveAttribute('data-durum', 'uygun');
-  await sorular.nth(0).locator('input[value="hayir"]').check({ force: true });
+  await sorular.nth(0).locator('label:has(input[value="hayir"])').click();
   await form.getByRole('button', { name: 'Sonucu görün' }).click();
   await expect(sonuc).toHaveAttribute('data-durum', 'uymuyor');
   await expect(sonuc).toContainText('telefonla tanımadığınız');
 });
 
-test('başvuru formu boşsa hata gösterir ve ilk alana odaklanır', async ({ page }) => {
-  await acilanAdres(page);
+test('başvuru formu boşsa hata gösterir, ilk alana odaklanır ve WhatsApp açılmaz', async ({ page }) => {
+  await waYakala(page);
   await page.goto('istoc/');
-  await page.getByRole('button', { name: 'WhatsApp ile gönderin' }).click();
-  await expect(page.locator('#bf-ad-hata')).toBeVisible();
-  await expect(page.locator('#bf-puan-hata')).toBeVisible();
-  await expect(page.locator('#bf-okudum-hata')).toBeVisible();
+  await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
+  for (const a of ['ad', 'rol', 'puan', 'deneyim', 'ulasim', 'saat']) await expect(page.locator(`#bf-${a}-hata`)).toBeVisible();
   await expect(page.locator('#bf-ad')).toBeFocused();
-  expect(await page.evaluate(() => (window as unknown as { acilan: string[] }).acilan.length)).toBe(0);
+  expect(page.url()).toContain('/istoc/');
 });
 
-test('başvuru formu mesajı gösterir ve WhatsApp’ı her alan ayrı satırda açar', async ({ page }) => {
-  await acilanAdres(page);
+test('hata metni yalnız görünürken alana bağlanır', async ({ page }) => {
+  await page.goto('istoc/');
+  await expect(page.locator('#bf-ad')).toHaveAccessibleDescription('');
+  await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
+  await expect(page.locator('#bf-ad')).toHaveAccessibleDescription('Adınızı ve soyadınızı yazın.');
+  await page.locator('#bf-ad').fill('Ali Veli');
+  await expect(page.locator('#bf-ad')).toHaveAccessibleDescription('');
+});
+
+test('Segika formunda rol sorusu yoktur', async ({ page }) => {
   await page.goto('segika/');
+  await expect(page.locator('input[name="rol"]')).toHaveCount(0);
+});
+
+const sec = (page: Page, ad: string, deger: string) => page.locator(`input[name="${ad}"][value="${deger}"]`).check({ force: true });
+
+test('iStoc formu mesajı gösterir ve WhatsApp’ı her alan ayrı satırda açar', async ({ page }) => {
+  await waYakala(page);
+  await page.goto('istoc/');
   await page.locator('#bf-ad').fill('Ayşe Yılmaz');
-  await page.locator('.bf__puan input[value="7"]').check({ force: true });
-  await page.locator('input[name="okudum"]').check();
+  await sec(page, 'rol', 'Saha pazarlama');
+  await sec(page, 'puan', '7');
+  await sec(page, 'deneyim', 'Emlak danışmanlığı');
+  await sec(page, 'ulasim', '31 ile 45 dakika');
+  await sec(page, 'saat', '12:00 ile 15:00 arası');
   const onizleme = page.locator('[data-bf-onizleme] li');
-  await expect(onizleme.nth(0)).toHaveText('- Ad soyad: Ayşe Yılmaz');
-  await expect(onizleme.nth(1)).toHaveText('- Satış için pazarlama ve ikna gücü (1-10): 7');
-  await page.getByRole('button', { name: 'WhatsApp ile gönderin' }).click();
-  const adres = await page.evaluate(() => (window as unknown as { acilan: string[] }).acilan[0]);
+  await expect(onizleme).toHaveText([
+    '- Ad soyad: Ayşe Yılmaz',
+    '- Rol: Saha pazarlama',
+    '- Satış için pazarlama ve ikna gücü (1-10): 7',
+    '- Deneyim: Emlak danışmanlığı',
+    '- İSTOÇ’a tek yön ulaşım süresi: 31 ile 45 dakika',
+    '- Arama saati: 12:00 ile 15:00 arası',
+  ]);
+  const bag = page.getByRole('link', { name: 'WhatsApp ile gönderin' });
+  const adres = (await bag.getAttribute('href'))!;
   expect(adres.startsWith('https://wa.me/905322951080?text=')).toBe(true);
-  const metin = decodeURIComponent(adres.split('text=')[1]);
-  const satirlar = metin.split('\n');
-  expect(satirlar).toContain('İlan: Segika telefonla satış ve pazarlama uzmanı');
-  expect(satirlar).toContain('- Ad soyad: Ayşe Yılmaz');
-  expect(satirlar).toContain('- Satış için pazarlama ve ikna gücü (1-10): 7');
-  expect(satirlar).toContain('- Sayfayı okudum ve işi anladım: Evet');
-  await expect(page.locator('[data-bf-yedek] a')).toHaveAttribute('href', adres);
+  const satirlar = decodeURIComponent(adres.split('text=')[1]).split('\n');
+  expect(satirlar).toContain('Program: iStoc iş ortaklığı programı');
+  expect(satirlar).toContain('- Rol: Saha pazarlama');
+  expect(satirlar).toContain('- Arama saati: 12:00 ile 15:00 arası');
+  expect(satirlar.at(-1)).toBe('CV’mi WhatsApp’tan gönderebilirim.');
+  await bag.click();
+  await expect(page).toHaveURL(/^https:\/\/wa\.me\/905322951080\?text=/);
+});
+
+test('telefon numarası WhatsApp’ı olmayan kişi için görünür', async ({ page }) => {
+  await page.goto('segika/');
+  await expect(page.locator('a[href="tel:+905322951080"]')).toHaveText('+90 532 295 10 80');
 });
 
 test('puan seçeneklerinde klavye odağı alt çizgiyle görünür, halka yoktur', async ({ page }, info) => {
   test.skip(!info.project.name.includes('masaustu'), 'Klavye gerekir.');
   await page.goto('segika/');
+  await page.locator('.bf__puan input').first().check({ force: true });
   await page.keyboard.press('Tab');
   await page.locator('.bf__puan input').first().focus();
   const stil = await page.locator('.bf__puan span').first().evaluate((e) => ({ golge: getComputedStyle(e).boxShadow, cizgi: getComputedStyle(e).outlineStyle }));
-  expect(stil.golge).toContain('3px');
+  // Çizgi öğeden açık bir boşlukla ayrılır. Böylece dolu seçenekte de görünür.
+  expect(stil.golge).toMatch(/rgb\(255, 255, 255\) 0px 2px 0px 0px/);
+  expect(stil.golge).toContain('5px');
   expect(stil.cizgi).toBe('none');
 });

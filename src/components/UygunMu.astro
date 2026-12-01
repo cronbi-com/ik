@@ -1,15 +1,15 @@
 ---
-// İki liste: bu iş kime uygun, kime uygun değil. Okur kendini eler.
+// İki liste: bu iş kime uygun, kime uygun değil. Okur kendini eler. Kişiyi aşağılayan söz yazılmaz.
 interface Props { uygun: string[]; degil: string[] }
 const { uygun, degil } = Astro.props;
 ---
 <div class="um">
   <section class="um__kutu um__kutu--evet" aria-labelledby="um-evet">
-    <h3 id="um-evet"><span class="um__isaret" aria-hidden="true">✓</span>Bu iş size uygun</h3>
+    <h3 id="um-evet"><span class="um__isaret" aria-hidden="true">✓</span>Bu iş size uyar, eğer:</h3>
     <ul>{uygun.map((m) => <li>{m}</li>)}</ul>
   </section>
   <section class="um__kutu um__kutu--hayir" aria-labelledby="um-hayir">
-    <h3 id="um-hayir"><span class="um__isaret" aria-hidden="true">✕</span>Bu iş size uygun değil</h3>
+    <h3 id="um-hayir"><span class="um__isaret" aria-hidden="true">✕</span>Bu iş size uymaz, eğer:</h3>
     <ul>{degil.map((m) => <li>{m}</li>)}</ul>
   </section>
 </div>

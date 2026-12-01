@@ -1,14 +1,16 @@
-# İş ilanı ön bilgi sayfaları
+# İş ortaklığı programı sayfaları
 
-Bu site iki satış ilanını anlatır. Okur işi başvurmadan önce öğrenir. İş ona uymuyorsa yola çıkmadan karar verir.
+Bu site iki iş ortaklığı programını anlatır. Okur işi başvurmadan önce öğrenir. İş ona uymuyorsa yola çıkmadan karar verir.
 
 - Canlı adres: https://cronbi-com.github.io/ik/
-- Segika ilanı: `/segika/`. Telefonla satış ve pazarlama uzmanı.
-- thoptan.com ilanı: `/istoc/`. İstoç’ta saha satış uzmanı.
+- Segika iş ortaklığı programı: `/segika/`. Telefonla CRM rolü.
+- iStoc iş ortaklığı programı: `/istoc/`. Telefonla CRM ve saha pazarlama rolleri.
+
+Sayfalar Meta reklam kampanyasının bitiş adresleridir. Çalışma modeli ilk görüşmede birlikte seçilir.
 
 ## Sayfada neler var?
 
-1. İşin türü, yeri ve saatleri.
+1. Çalışma modeli, yeri ve saatleri.
 2. Satılan ürün ve müşterinin onu neden aldığı.
 3. Günlük iş.
 4. Bu iş kime uygun, kime uygun değil.
@@ -18,6 +20,8 @@ Bu site iki satış ilanını anlatır. Okur işi başvurmadan önce öğrenir. 
 8. WhatsApp başvuru formu.
 
 ## Başvuru formu
+
+Form alanları Meta başvuru formuyla aynıdır. Alanlar şunlardır: ad soyad, rol (yalnız iStoc), ikna gücü puanı, deneyim, ulaşım süresi ve arama saati.
 
 Form sunucuya veri göndermez. Mesaj tarayıcıda hazırlanır. Her alan mesajda ayrı satırda ve madde olarak yazılır. Düğmeye dokununca WhatsApp açılır. Mesajı başvuran kişi gönderir.
 

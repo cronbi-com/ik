@@ -4,14 +4,14 @@ export type Alan = { etiket: string; deger: string };
 
 const temizle = (s: string) => s.replace(/\s+/g, ' ').trim();
 
-export function mesajKur(ilan: string, alanlar: Alan[]): string {
+export function mesajKur(program: string, alanlar: Alan[]): string {
   return [
-    'Merhaba. İş ilanına başvuruyorum.',
-    `İlan: ${ilan}`,
+    'Merhaba. İş ortaklığı programına başvuruyorum.',
+    `Program: ${program}`,
     '',
     ...alanlar.map((a) => `- ${temizle(a.etiket)}: ${temizle(a.deger)}`),
     '',
-    'CV’mi bu yazışmadan gönderebilirim.',
+    'CV’mi WhatsApp’tan gönderebilirim.',
   ].join('\n');
 }
 

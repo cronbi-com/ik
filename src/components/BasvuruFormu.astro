@@ -1,66 +1,95 @@
 ---
-// Başvuru formu. Veriler sunucuya gitmez. Mesaj tarayıcıda hazırlanır ve WhatsApp'ta açılır.
+// Başvuru formu. Alanlar Meta başvuru formuyla aynıdır.
+// Veriler sunucuya gitmez. Mesaj tarayıcıda hazırlanır ve WhatsApp'ta açılır.
 // Her alan mesajda ayrı satırda ve madde olarak yazılır.
 import { iletisim } from '../data/ortak';
-interface Props { ilan: string }
-const { ilan } = Astro.props;
-const puanlar = Array.from({ length: 10 }, (_, i) => i + 1);
+import { ulasim, aramaSaati, type Program, type Secenek } from '../data/ilanlar';
+interface Props { program: Program }
+const { program } = Astro.props;
+const puanlar = Array.from({ length: 10 }, (_, i) => String(i + 1));
+const rol: Secenek | null = program.roller.length > 1 ? { ad: 'rol', etiket: 'Hangi rol için başvuruyorsunuz?', secenekler: program.roller.map((r) => r.ad) } : null;
+const deneyim: Secenek = { ad: 'deneyim', etiket: 'Deneyiminiz hangi alanda?', secenekler: program.deneyim };
+const listeler = [...(rol ? [rol] : []), deneyim, ulasim, aramaSaati];
+// Mesajdaki sıra: ad, rol, puan, deneyim, ulaşım, arama saati.
+const sira = ['ad', ...(rol ? ['rol'] : []), 'puan', 'deneyim', 'ulasim', 'saat'];
+const etiketler: Record<string, string> = {
+  ad: 'Ad soyad',
+  rol: 'Rol',
+  puan: 'Satış için pazarlama ve ikna gücü (1-10)',
+  deneyim: 'Deneyim',
+  ulasim: 'İSTOÇ’a tek yön ulaşım süresi',
+  saat: 'Arama saati',
+};
 ---
-<form class="bf" data-basvuru data-ilan={ilan} data-numara={iletisim.whatsapp} novalidate>
+<form class="bf" data-basvuru data-program={program.programAdi} data-numara={iletisim.whatsapp} data-sira={sira.join(',')} data-etiketler={JSON.stringify(etiketler)} novalidate>
   <div class="bf__alan">
     <label for="bf-ad">Adınız ve soyadınız</label>
-    <input id="bf-ad" name="ad" type="text" autocomplete="name" required minlength="3" aria-describedby="bf-ad-hata" />
+    <input id="bf-ad" name="ad" type="text" autocomplete="name" required minlength="3" />
     <p class="bf__hata" id="bf-ad-hata" hidden>Adınızı ve soyadınızı yazın.</p>
   </div>
 
-  <fieldset class="bf__alan" aria-describedby="bf-puan-aciklama bf-puan-hata">
+  {rol && (
+    <fieldset class="bf__alan">
+      <legend>{rol.etiket}</legend>
+      <div class="bf__liste">
+        {rol.secenekler.map((s) => <label class="bf__secim"><input type="radio" name="rol" value={s} required /><span>{s}</span></label>)}
+      </div>
+      <p class="bf__hata" id="bf-rol-hata" hidden>Bir rol seçin.</p>
+    </fieldset>
+  )}
+
+  <fieldset class="bf__alan" aria-describedby="bf-puan-aciklama">
     <legend>Satış için pazarlama ve ikna gücünüze kaç puan verirsiniz?</legend>
     <p class="bf__aciklama" id="bf-puan-aciklama">1 en düşük, 10 en yüksek puandır. Kendinize dürüst puan verin.</p>
     <div class="bf__puanlar">
-      {puanlar.map((p) => (
-        <label class="bf__puan"><input type="radio" name="puan" value={p} required /><span>{p}</span></label>
-      ))}
+      {puanlar.map((p) => <label class="bf__puan"><input type="radio" name="puan" value={p} required /><span>{p}</span></label>)}
     </div>
     <p class="bf__hata" id="bf-puan-hata" hidden>Kendinize 1 ile 10 arasında bir puan verin.</p>
   </fieldset>
 
-  <div class="bf__alan">
-    <label class="bf__onay">
-      <input name="okudum" type="checkbox" required aria-describedby="bf-okudum-hata" />
-      <span>Bu sayfayı okudum. İşin ne olduğunu anladım.</span>
-    </label>
-    <p class="bf__hata" id="bf-okudum-hata" hidden>Başvurmadan önce sayfayı okuyun ve bu kutuyu işaretleyin.</p>
-  </div>
+  {listeler.filter((l) => l.ad !== 'rol').map((l) => (
+    <fieldset class="bf__alan">
+      <legend>{l.etiket}</legend>
+      <div class="bf__liste">
+        {l.secenekler.map((s) => <label class="bf__secim"><input type="radio" name={l.ad} value={s} required /><span>{s}</span></label>)}
+      </div>
+      <p class="bf__hata" id={`bf-${l.ad}-hata`} hidden>Bir seçenek seçin.</p>
+    </fieldset>
+  ))}
 
   <section class="bf__onizleme" aria-labelledby="bf-onizleme-b">
     <h3 id="bf-onizleme-b">WhatsApp’a gidecek mesaj</h3>
     <ul data-bf-onizleme></ul>
   </section>
 
-  <button class="dugme dugme--wa dugme--genis" type="submit">WhatsApp ile gönderin</button>
+  <a class="dugme dugme--wa dugme--genis" href={`https://wa.me/${iletisim.whatsapp}`} data-bf-gonder>WhatsApp ile gönderin</a>
   <p class="bf__not">Düğmeye dokununca WhatsApp açılır. Mesaj hazır gelir. Mesajı WhatsApp’ta siz gönderirsiniz. CV’nizi WhatsApp’tan isteriz.</p>
-  <p class="bf__yedek" data-bf-yedek hidden>WhatsApp açılmadıysa <a data-bf-bag href="#">buraya dokunun</a>.</p>
+  <p class="bf__not">WhatsApp’ınız yoksa bu numarayı arayın: <a href={`tel:+${iletisim.whatsapp}`}>{iletisim.whatsappGorunen}</a>.</p>
 </form>
 
 <style>
   .bf { display: grid; gap: var(--b-5); padding: var(--b-5); border-radius: var(--r-shell); background: var(--renk-yuzey); box-shadow: var(--golge-2); }
   .bf__alan { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: var(--b-2); }
-  .bf label, .bf legend { font-weight: 600; }
+  .bf label[for], .bf legend { font-weight: 600; }
   .bf legend { padding: 0; margin-bottom: var(--b-1); }
   .bf input[type='text'] { width: 100%; min-height: var(--dokunma); padding: var(--b-3) var(--b-4); border: 1px solid var(--renk-cizgi); border-radius: var(--r-control); background: var(--renk-zemin); color: var(--renk-murekkep); font: inherit; font-size: var(--boy-govde); transition: border-color var(--sure-kisa) var(--egri); }
   .bf input[type='text']:hover { border-color: var(--vurgu); }
   .bf input[aria-invalid='true'] { border-color: var(--renk-hata); }
   .bf__aciklama { margin: 0; color: var(--renk-soluk); font-size: var(--boy-kucuk); }
+
   .bf__puanlar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--b-2); }
-  .bf__puan { position: relative; cursor: pointer; }
-  .bf__puan input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-  .bf__puan span { display: flex; align-items: center; justify-content: center; min-height: var(--dokunma); border-radius: var(--r-control); background: var(--renk-zemin); box-shadow: inset 0 0 0 1px var(--renk-cizgi); font-weight: 700; transition: background-color var(--sure-kisa) var(--egri), color var(--sure-kisa) var(--egri); }
-  .bf__puan:hover span { box-shadow: inset 0 0 0 1px var(--vurgu); }
-  .bf__puan input:checked + span { background: var(--vurgu); color: var(--vurgu-yazi); box-shadow: none; }
-  :global(html[data-klavye]) .bf__puan input:focus-visible + span { box-shadow: 0 var(--odak-kalinlik) 0 0 var(--renk-odak); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-  .bf__onay { display: flex; gap: var(--b-3); align-items: flex-start; cursor: pointer; }
-  .bf__onay input { flex: none; width: 1.5rem; height: 1.5rem; margin-top: 0.15rem; accent-color: var(--vurgu); }
-  :global(html[data-klavye]) .bf__onay:has(input:focus-visible) { box-shadow: 0 var(--odak-kalinlik) 0 0 var(--renk-odak); }
+  .bf__liste { display: grid; gap: var(--b-2); }
+  .bf__puan, .bf__secim { position: relative; cursor: pointer; }
+  .bf__puan input, .bf__secim input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .bf__puan span, .bf__secim span { display: flex; align-items: center; min-height: var(--dokunma); border-radius: var(--r-control); background: var(--renk-zemin); box-shadow: inset 0 0 0 1px var(--renk-cizgi); font-weight: 600; transition: background-color var(--sure-kisa) var(--egri), color var(--sure-kisa) var(--egri); }
+  .bf__puan span { justify-content: center; }
+  .bf__secim span { padding: var(--b-2) var(--b-4); }
+  .bf__puan:hover span, .bf__secim:hover span { box-shadow: inset 0 0 0 1px var(--vurgu); }
+  .bf__puan input:checked + span, .bf__secim input:checked + span { background: var(--vurgu); color: var(--vurgu-yazi); box-shadow: none; }
+  .bf__puan input[aria-invalid='true'] + span, .bf__secim input[aria-invalid='true'] + span { box-shadow: inset 0 0 0 1px var(--renk-hata); }
+  :global(html[data-klavye]) .bf__puan input:focus-visible + span,
+  :global(html[data-klavye]) .bf__secim input:focus-visible + span { box-shadow: 0 2px 0 0 var(--renk-yuzey), 0 calc(2px + var(--odak-kalinlik)) 0 0 var(--renk-odak); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+
   .bf__hata { margin: 0; color: var(--renk-hata); font-weight: 600; font-size: var(--boy-kucuk); }
   .bf__hata[hidden] { display: none; }
   .bf__onizleme { padding: var(--b-4); border-radius: var(--r-surface); background: var(--renk-zemin); }
@@ -69,80 +98,68 @@ const puanlar = Array.from({ length: 10 }, (_, i) => i + 1);
   .bf__onizleme li { font-size: var(--boy-kucuk); }
   .bf__onizleme li[data-bos] { color: var(--renk-soluk); }
   .bf__not { margin: 0; color: var(--renk-soluk); font-size: var(--boy-kucuk); }
-  .bf__yedek { margin: 0; }
-  .bf__yedek[hidden] { display: none; }
 </style>
 
 <script>
   import { mesajKur, waAdresi, type Alan } from '../scripts/whatsapp';
 
+  // Gönder düğmesi gerçek bir bağlantıdır. Telefonda WhatsApp uygulamasını en güvenilir bu yol açar.
+  // Bağlantı adresi her değişiklikte güncellenir. Form eksikse dokunuş durdurulur ve hata gösterilir.
   document.querySelectorAll<HTMLFormElement>('[data-basvuru]').forEach((form) => {
     const onizleme = form.querySelector<HTMLUListElement>('[data-bf-onizleme]')!;
-    const yedek = form.querySelector<HTMLElement>('[data-bf-yedek]')!;
-    const yedekBag = form.querySelector<HTMLAnchorElement>('[data-bf-bag]')!;
-    let test = '';
-    document.addEventListener('kendini-deneyin', (e) => {
-      const d = (e as CustomEvent<{ uygun: number; toplam: number }>).detail;
-      test = `${d.toplam} sorudan ${d.uygun} tanesi işe uygun`;
-      ciz();
-    });
+    const gonder = form.querySelector<HTMLAnchorElement>('[data-bf-gonder]')!;
+    const sira = form.dataset.sira!.split(',');
+    const etiketler = JSON.parse(form.dataset.etiketler!) as Record<string, string>;
 
-    const alanlar = (): Alan[] => {
-      const v = new FormData(form);
-      const liste: Alan[] = [
-        { etiket: 'Ad soyad', deger: String(v.get('ad') ?? '') },
-        { etiket: 'Satış için pazarlama ve ikna gücü (1-10)', deger: String(v.get('puan') ?? '') },
-        { etiket: 'Sayfayı okudum ve işi anladım', deger: v.get('okudum') ? 'Evet' : '' },
-      ];
-      if (test) liste.push({ etiket: 'Uygunluk testi', deger: test });
-      return liste;
-    };
+    const deger = (ad: string) => String(new FormData(form).get(ad) ?? '').trim();
+    const alanlar = (): Alan[] => sira.map((ad) => ({ etiket: etiketler[ad], deger: deger(ad) }));
+    const gecerli = (ad: string) => (ad === 'ad' ? deger(ad).length >= 3 : deger(ad) !== '');
 
     const ciz = () => {
       onizleme.replaceChildren(...alanlar().map((a) => {
         const li = document.createElement('li');
-        li.textContent = `- ${a.etiket}: ${a.deger.trim() || '…'}`;
-        if (!a.deger.trim()) li.dataset.bos = '';
+        li.textContent = `- ${a.etiket}: ${a.deger || '…'}`;
+        if (!a.deger) li.dataset.bos = '';
         return li;
       }));
+      gonder.href = waAdresi(form.dataset.numara!, mesajKur(form.dataset.program!, alanlar()));
     };
 
-    const hataGoster = (alan: string, goster: boolean) => {
-      const h = form.querySelector<HTMLElement>(`#bf-${alan}-hata`)!;
-      h.hidden = !goster;
-      form.querySelectorAll<HTMLInputElement>(`[name="${alan}"]`).forEach((i) => i.setAttribute('aria-invalid', String(goster)));
+    // Hata metni yalnız görünürken alana bağlanır. Böylece ekran okuyucu boş alanı hatalı okumaz.
+    const hataGoster = (ad: string, goster: boolean) => {
+      const hata = form.querySelector<HTMLElement>(`#bf-${ad}-hata`)!;
+      hata.hidden = !goster;
+      const girdiler = form.querySelectorAll<HTMLInputElement>(`[name="${ad}"]`);
+      const hedef = ad === 'ad' ? girdiler[0] : girdiler[0].closest('fieldset')!;
+      const onceki = (hedef.getAttribute('aria-describedby') ?? '').split(' ').filter((x) => x && x !== hata.id);
+      const yeni = goster ? [...onceki, hata.id] : onceki;
+      if (yeni.length) hedef.setAttribute('aria-describedby', yeni.join(' '));
+      else hedef.removeAttribute('aria-describedby');
+      girdiler.forEach((i) => i.setAttribute('aria-invalid', String(goster)));
     };
 
-    const denetle = () => {
-      const v = new FormData(form);
-      const ad = String(v.get('ad') ?? '').trim();
-      const hatalar = { ad: ad.length < 3, puan: !v.get('puan'), okudum: !v.get('okudum') };
-      (Object.keys(hatalar) as (keyof typeof hatalar)[]).forEach((k) => hataGoster(k, hatalar[k]));
-      const ilk = (Object.keys(hatalar) as (keyof typeof hatalar)[]).find((k) => hatalar[k]);
-      if (ilk) form.querySelector<HTMLInputElement>(`[name="${ilk}"]`)!.focus();
-      return !ilk;
-    };
-
-    form.addEventListener('input', () => {
+    form.addEventListener('input', (e) => {
       ciz();
-      // Hata gösterildiyse kullanıcı düzelttikçe kaybolur.
-      form.querySelectorAll<HTMLElement>('.bf__hata:not([hidden])').forEach(() => denetleSessiz());
+      const ad = (e.target as HTMLInputElement).name;
+      if (ad && gecerli(ad)) hataGoster(ad, false);
     });
-    const denetleSessiz = () => {
-      const v = new FormData(form);
-      if (String(v.get('ad') ?? '').trim().length >= 3) hataGoster('ad', false);
-      if (v.get('puan')) hataGoster('puan', false);
-      if (v.get('okudum')) hataGoster('okudum', false);
+
+    const dogrula = () => {
+      const hatali = sira.filter((ad) => !gecerli(ad));
+      sira.forEach((ad) => hataGoster(ad, hatali.includes(ad)));
+      if (hatali.length) form.querySelector<HTMLInputElement>(`[name="${hatali[0]}"]`)!.focus();
+      return hatali.length === 0;
     };
 
+    gonder.addEventListener('click', (e) => {
+      ciz();
+      if (!dogrula()) e.preventDefault();
+    });
+    // Enter tuşu formu gönderirse de aynı denetim çalışır.
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       ciz();
-      if (!denetle()) return;
-      const adres = waAdresi(form.dataset.numara!, mesajKur(form.dataset.ilan!, alanlar()));
-      yedekBag.href = adres;
-      yedek.hidden = false;
-      window.open(adres, '_blank', 'noopener');
+      if (dogrula()) window.location.href = gonder.href;
     });
 
     ciz();

@@ -34,7 +34,7 @@ const { sorular } = Astro.props;
   .kd__cip span { display: flex; align-items: center; justify-content: center; min-height: var(--dokunma); border-radius: var(--r-control); background: var(--renk-zemin); box-shadow: inset 0 0 0 1px var(--renk-cizgi); font-weight: 600; transition: background-color var(--sure-kisa) var(--egri), color var(--sure-kisa) var(--egri); }
   .kd__cip:hover span { box-shadow: inset 0 0 0 1px var(--vurgu); }
   .kd__cip input:checked + span { background: var(--vurgu); color: var(--vurgu-yazi); box-shadow: none; }
-  :global(html[data-klavye]) .kd__cip input:focus-visible + span { box-shadow: 0 var(--odak-kalinlik) 0 0 var(--renk-odak); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  :global(html[data-klavye]) .kd__cip input:focus-visible + span { box-shadow: 0 2px 0 0 var(--renk-yuzey), 0 calc(2px + var(--odak-kalinlik)) 0 0 var(--renk-odak); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
   .kd__sonuc { margin-top: var(--b-5); padding: var(--b-5); border-radius: var(--r-panel); scroll-margin-top: 5rem; }
   .kd__sonuc[hidden] { display: none; }
   .kd__sonuc[data-durum='uygun'] { background: var(--renk-evet-zemin); color: var(--renk-evet-yazi); }
@@ -49,6 +49,8 @@ const { sorular } = Astro.props;
   document.querySelectorAll<HTMLFormElement>('[data-kendini-deneyin]').forEach((form) => {
     const sonuc = form.querySelector<HTMLElement>('[data-kd-sonuc]')!;
     const sorular = [...form.querySelectorAll<HTMLLIElement>('.kd__soru')];
+    // Cevap değişince eski sonuç geçersiz olur ve gizlenir.
+    form.addEventListener('change', () => { sonuc.hidden = true; });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const cevaplar = sorular.map((s) => s.querySelector<HTMLInputElement>('input:checked')?.value);

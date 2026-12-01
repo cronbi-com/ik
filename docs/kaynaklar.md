@@ -4,12 +4,12 @@ Bu belge 1 Aralık 2026 Salı günü yazıldı.
 
 ## Kaynaklar
 
-İlan metinleri 19ekim-politikalar deposundan alındı. Depo 1 Aralık 2026 Salı günü okundu.
+Program metinleri 19ekim-politikalar deposundan ve ana oturumdaki Meta kampanyasından alındı. Kampanya kararları ilk isteğin önüne geçer. Depo 1 Aralık 2026 Salı günü okundu.
 
 - İş tanımları: `src/data/roles.ts` ve `src/data/politikalar/istoc/kadrolu.ts`, `src/data/politikalar/segika/kadrolu.ts`.
 - Aranan nitelikler: `src/data/istihdamV2.json`. Bu dosya plan düzeyindedir.
 - Çalışma saatleri: `brosur/onboarding/kaynak.mjs`. Karar tarihi 30 Kasım 2026 Pazartesi.
-- İki işin de SGK’lı ve maaşlı olması: aynı dosya, 30 Kasım 2026 kararı.
+- Çalışma modeli: kampanya kararı. Aday iş ortaklığı ya da sigortalı çalışmayı ilk görüşmede seçer. Öncelik iş ortaklığıdır.
 - thoptan.com faydaları: `src/data/degerOnerisi.ts`. Yalnız "ilk günden" sunulan faydalar kullanıldı.
 - Marka kararı: `.revizyon-girdi/thoptan/brif.md`. İSTOÇ marka adı olarak kullanılmaz.
 - Söz verilmeyecek konular: `src/data/politikalar/istoc/kadrolu.ts`, `src/data/onboarding.ts`, `src/data/politikalar/segika/kadrolu.ts`, `src/data/kosullar.ts`.
@@ -20,5 +20,5 @@ Bu belge 1 Aralık 2026 Salı günü yazıldı.
 
 1. **KVKK aydınlatma metni yok.** 19ekim deposu yayından önce aydınlatma metni ister. Metin için veri sorumlusunun unvanı gerekir. Sayfada şimdilik kısa bir bilgi notu var.
 2. **Ofisin kat ve numarası doğrulanmadı.** Harita kullanıcının verdiği konumu açar.
-3. **thoptan.com ile istoc.com ilişkisi.** 19ekim deposunda bazı yerlerde satıcı istoc.com’a kaydediliyor. Sayfa kullanıcının sözüne göre thoptan.com yazar.
+3. **thoptan.com ile istoc.com ilişkisi.** 19ekim broşürüne göre toptancı thoptan.com ile istoc.com ağına katılır. Program adı kampanyadaki gibi iStoc’tur.
 4. **Günlük hedefler yazılmadı.** Rol kartlarındaki sayılar plan düzeyindedir. Sayfada "çok sayıda arama" gibi genel ifade var.

@@ -1,11 +1,15 @@
-// İki iş ilanının içeriği.
-// Kaynak: 19ekim-politikalar deposu (1 Aralık 2026 Salı günü okundu) ve segika.com.
+// İki iş ortaklığı programının içeriği.
+// Kaynak: 19ekim-politikalar deposu, segika.com ve ana oturumdaki Meta kampanyası ("bolunmus").
+// Kampanya kararları bu sayfanın ilk isteğinin önüne geçer. Kullanıcının sözü: "burası geçerlidir."
+// Ücret ve kazanç yazılmaz. Yaş ve cinsiyet hiçbir yerde yazılmaz.
 // Ayrıntılı kaynak listesi docs/kaynaklar.md dosyasındadır.
-// Ücret yazılmaz. Bu, kullanıcının 1 Aralık 2026 Salı günkü kararıdır.
 
-export type Ilan = {
+export type Secenek = { ad: string; etiket: string; secenekler: string[] };
+export type Rol = { kod: string; ad: string; ozet: string; gun: { baslik: string; metin: string }[] };
+
+export type Program = {
   kod: 'segika' | 'istoc';
-  ilanAdi: string; // WhatsApp mesajında yazar
+  programAdi: string; // WhatsApp mesajında yazar
   sayfaBasligi: string;
   aciklama: string;
   etiket: string;
@@ -14,33 +18,57 @@ export type Ilan = {
   bilgiler: { ad: string; deger: string }[];
   urun: { baslik: string; giris: string; vitrin: { deger: string; metin: string }[] };
   degerler: { baslik: string; metin: string }[];
-  gun: { baslik: string; metin: string }[];
+  roller: Rol[];
   uygun: string[];
   degil: string[];
   kurallar: string[];
   test: { s: string; beklenen: 'evet' | 'hayir'; neden: string }[];
+  deneyim: string[];
   sss: { s: string; c: string }[];
 };
 
-const saatler = 'Hafta içi 08:30 ile 18:30 arası. Cumartesi 08:30 ile 13:30 arası.';
-const yer = 'İstoç, Mahmutbey, Bağcılar. M3 metrosunun İSTOÇ durağına yakın.';
+// Reklamlarda geçen iki cümle. Sayfada aynen kullanılır.
+export const modelCumlesi = 'Çalışma modelini ilk görüşmede birlikte seçiyoruz.';
+export const sigortaCumlesi = 'Sigortalı çalışma seçeneği de görüşülür.';
 
-export const segika: Ilan = {
+const saatler = 'Hafta içi 08:30 ile 18:30 arası. Cumartesi 08:30 ile 13:30 arası.';
+const yer = 'Ofis İSTOÇ’ta, M3 İSTOÇ durağının yanında.';
+
+// Ortak form alanları. Meta formuyla aynıdır.
+export const ulasim: Secenek = {
+  ad: 'ulasim',
+  etiket: 'İSTOÇ’a tek yön ulaşım süreniz',
+  secenekler: ['30 dakikaya kadar', '31 ile 45 dakika', '46 ile 60 dakika', '60 dakikadan fazla', 'Henüz bilmiyorum'],
+};
+export const aramaSaati: Secenek = {
+  ad: 'saat',
+  etiket: 'Sizi hangi saatte arayalım?',
+  secenekler: ['09:00 ile 12:00 arası', '12:00 ile 15:00 arası', '15:00 ile 18:00 arası'],
+};
+
+const crmGunu = (kimi: string) => [
+  { baslik: 'Telefonla ararsınız.', metin: `${kimi} telefonla ararsınız.` },
+  { baslik: 'Derdini dinlersiniz.', metin: 'Karşınızdaki kişiye işindeki derdi sorarsınız. Sonra ürünün bu derde nasıl çözüm olduğunu anlatırsınız.' },
+  { baslik: 'Tanıtım randevusu ayarlarsınız.', metin: 'İlgilenen kişiye tanıtım randevusu ayarlarsınız.' },
+  { baslik: 'Her şeyi kayda yazarsınız.', metin: 'Her aramanın sonucunu her gün müşteri kayıt programına (CRM) yazarsınız. Bu iş yalnız veri girişi değildir.' },
+];
+
+export const segika: Program = {
   kod: 'segika',
-  ilanAdi: 'Segika telefonla satış ve pazarlama uzmanı',
-  sayfaBasligi: 'Segika satış ve pazarlama uzmanı ilanı',
-  aciklama: 'Segika için telefonla satış ve pazarlama uzmanı arıyoruz. Başvurmadan önce işi bu sayfadan öğrenin.',
-  etiket: 'İş ilanı: Segika',
-  baslik: 'Telefonla *satış ve pazarlama* uzmanı arıyoruz.',
-  giris: 'Segika bir SGK yazılımıdır. Siz işverenleri ve mali müşavirleri arayıp Segika’yı anlatırsınız. Başvurmadan önce bu sayfayı okuyun.',
+  programAdi: 'Segika iş ortaklığı programı',
+  sayfaBasligi: 'Segika iş ortaklığı programı',
+  aciklama: 'Segika iş ortaklığı programı: işverenleri telefonla arayıp tanıtım randevusu ayarlarsınız. Başvurmadan önce işi bu sayfadan öğrenin.',
+  etiket: 'Segika iş ortaklığı programı',
+  baslik: 'İşverenleri arayın, *Segika’yı* anlatın.',
+  giris: 'Segika bir SGK yazılımıdır. Siz işverenleri telefonla arar, tanıtım randevusu ayarlarsınız. Başvurmadan önce bu sayfayı okuyun.',
   bilgiler: [
-    { ad: 'İşin türü', deger: 'SGK’lı ve maaşlı iş. Ücret görüşmede konuşulur.' },
+    { ad: 'Çalışma modeli', deger: `${modelCumlesi} ${sigortaCumlesi}` },
     { ad: 'Çalışma yeri', deger: yer },
     { ad: 'Çalışma saatleri', deger: saatler },
   ],
   urun: {
-    baslik: 'Ne satıyoruz?',
-    giris: 'Segika, işverenlerin SGK işlerini kendiliğinden yapan bir programdır. Siz bu programı anlatırsınız. Anlatmak için önce işverenin derdini anlamanız gerekir.',
+    baslik: 'Ne anlatıyoruz?',
+    giris: 'Segika, işverenlerin SGK işlerinin çoğunu kendiliğinden yapan bir programdır. Anlatmak için önce işverenin derdini anlamanız gerekir.',
     vitrin: [
       { deger: '20 bin+', metin: 'firma için her ay işlem. Bu sayı Segika’nın kendi beyanıdır.' },
       { deger: '1,7 milyon+', metin: 'çalışan için her ay işlem. Bu sayı da Segika’nın kendi beyanıdır.' },
@@ -51,27 +79,23 @@ export const segika: Ilan = {
     { baslik: 'İŞKUR çizelgesini tek tuşla gönderir.', metin: 'Çizelge tek tuşla hazırlanır ve gönderilir. İşveren İŞKUR sitesine girip şifre yazmaz.' },
     { baslik: 'Kimlik bildirimini her gece yapar.', metin: 'İşe giren ve çıkan çalışan Emniyete ya da Jandarmaya kendiliğinden bildirilir. Otel ve fabrikalarda bu iş çok zaman alır.' },
     { baslik: 'Teşviki dakikalar içinde hesaplar.', metin: 'Segika her çalışan için teşvik hesabını yapar. Kaçan teşvik, fazladan ödenen primdir.' },
-    { baslik: 'İş kazasını kaçırmaz.', metin: 'Yeni iş kazası kaydı çıkınca yetkiliye e-posta gider. İş kazası SGK’ya en geç 3 iş günü içinde bildirilir.' },
+    { baslik: 'Yeni iş kazası kaydını haber verir.', metin: 'Yeni iş kazası kaydı çıkınca yetkiliye e-posta gider. İş kazası SGK’ya en geç 3 iş günü içinde bildirilir.' },
   ],
-  gun: [
-    { baslik: 'Müşteri adayını bulursunuz.', metin: 'İşverenleri, mali müşavirleri ve İK yöneticilerini telefonla, WhatsApp’la ve e-postayla ararsınız.' },
-    { baslik: 'Derdini dinlersiniz.', metin: 'Karşınızdaki kişiye sağlık raporu, teşvik ya da bildirim derdini sorarsınız. Sonra Segika’nın bu derde nasıl çözüm olduğunu anlatırsınız.' },
-    { baslik: 'Görüşme ayarlarsınız.', metin: 'İlgilenen kişiye ekip arkadaşlarınızla tanıtım görüşmesi ayarlarsınız.' },
-    { baslik: 'Her şeyi kayda yazarsınız.', metin: 'Her aramanın sonucunu her gün müşteri kayıt programına (CRM) yazarsınız.' },
+  roller: [
+    { kod: 'crm', ad: 'Telefonla CRM', ozet: 'İşverenleri telefonla arar, tanıtım randevusu ayarlarsınız.', gun: crmGunu('İşverenleri, mali müşavirleri ve İK yöneticilerini') },
   ],
   uygun: [
-    'Telefonda yabancı biriyle rahat konuşursunuz.',
-    'Günde onlarca arama yapmak sizi yormaz.',
-    'Bilgisayarda kayıt tutabilirsiniz.',
-    'SGK, bordro ve teşvik konularını öğrenmeye isteklisiniz.',
-    'Telefonla satış ya da çağrı merkezi deneyiminiz varsa iyi olur. Yeni mezunsanız işe başlarken eğitim verilir.',
+    'Telefonda yabancı biriyle rahat konuşuyorsanız.',
+    'Günde çok sayıda arama yapmak sizi yormuyorsa.',
+    'Bilgisayarda kayıt tutabiliyorsanız.',
+    'SGK, bordro ve teşvik konularını öğrenmeye istekliyseniz.',
   ],
   degil: [
-    'Yalnız veri girişi yapan bir iş arıyorsunuz.',
-    '“Hayır” cevabı alınca uzun süre moraliniz bozulur.',
-    'Evden ya da uzaktan çalışmak istiyorsunuz. Bu iş ofiste yapılır.',
-    'Çalışma saatleri size uymuyor.',
-    'Hızlı ve kolay para arıyorsunuz.',
+    'Telefonda konuşmayı sevmiyorsanız.',
+    'Her gün İSTOÇ’a gelemiyorsanız.',
+    'Yalnız masa başı veri girişi istiyorsanız.',
+    '“Hayır” cevabı alınca uzun süre toparlanamıyorsanız.',
+    'Çalışma saatleri size uymuyorsa.',
   ],
   kurallar: [
     'İşverene kesin teşvik tutarı söz verilmez. Teşvik işyerinin durumuna göre değişir.',
@@ -82,98 +106,108 @@ export const segika: Ilan = {
   ],
   test: [
     { s: 'Telefonla tanımadığınız kişileri arayıp konuşabilir misiniz?', beklenen: 'evet', neden: 'Bu işin çoğu telefonla tanımadığınız kişileri aramaktır.' },
-    { s: 'Günde onlarca arama yapabilir misiniz?', beklenen: 'evet', neden: 'Bu işte her gün çok sayıda arama yapılır.' },
+    { s: 'Günde çok sayıda arama yapabilir misiniz?', beklenen: 'evet', neden: 'Bu işte her gün çok sayıda arama yapılır.' },
     { s: 'Bilgisayarda her aramayı kayda yazabilir misiniz?', beklenen: 'evet', neden: 'Her aramanın sonucu her gün kayıt programına yazılır.' },
-    { s: '“Hayır” cevabı alınca moraliniz uzun süre bozulur mu?', beklenen: 'hayir', neden: 'Satışta çok sayıda “hayır” cevabı alınır. Bu işte hemen toparlanmak gerekir.' },
+    { s: '“Hayır” cevabı alınca uzun süre toparlanamaz mısınız?', beklenen: 'hayir', neden: 'Satışta çok sayıda “hayır” cevabı alınır. Bu işte hemen toparlanmak gerekir.' },
     { s: 'Hafta içi 08:30 ile 18:30 arası, cumartesi 08:30 ile 13:30 arası çalışabilir misiniz?', beklenen: 'evet', neden: 'Çalışma saatleri bunlardır.' },
-    { s: 'Her gün İstoç’taki ofise gelebilir misiniz?', beklenen: 'evet', neden: 'Bu iş ofiste yapılır. Ofis İstoç’ta, Mahmutbey’dedir.' },
+    { s: 'Her gün İSTOÇ’taki ofise gelebilir misiniz?', beklenen: 'evet', neden: 'Bu iş İSTOÇ’taki ofiste yapılır.' },
     { s: 'Müşteriye kesin teşvik tutarı söz vermemeyi kabul ediyor musunuz?', beklenen: 'evet', neden: 'Bu işte kesin teşvik tutarı söz vermek yasaktır.' },
   ],
+  deneyim: ['Çağrı merkezi', 'Telefonla satış', 'Randevu ya da satış destek', 'Bordro ya da insan kaynakları', 'Başka bir iş', 'Deneyimim yok'],
   sss: [
-    { s: 'Ücret ne kadar?', c: 'Ücret görüşmede konuşulur. Bu iş SGK’lı ve maaşlıdır.' },
-    { s: 'SGK konusunu bilmiyorum. Başvurabilir miyim?', c: 'Evet. İşe başlarken eğitim verilir. Ama öğrenmeye istekli olmanız gerekir.' },
-    { s: 'Bu bir iş ortaklığı mı?', c: 'Hayır. Bu ilan maaşlı ve SGK’lı bir iş içindir.' },
+    { s: 'Çalışma modeli nedir?', c: `${modelCumlesi} ${sigortaCumlesi}` },
+    { s: 'Ne kadar kazanırım?', c: 'Kazanç ilk görüşmede konuşulur. Kazanç garantisi verilmez.' },
+    { s: 'SGK konusunu bilmiyorum. Başvurabilir miyim?', c: 'Evet. Başlarken eğitim verilir. Ama öğrenmeye istekli olmanız gerekir.' },
     { s: 'CV’mi nasıl gönderirim?', c: 'Formu doldurup WhatsApp’tan gönderin. CV’nizi WhatsApp’tan isteriz.' },
   ],
 };
 
-export const istoc: Ilan = {
+export const istoc: Program = {
   kod: 'istoc',
-  ilanAdi: 'thoptan.com saha satış uzmanı (İstoç)',
-  sayfaBasligi: 'thoptan.com saha satış uzmanı ilanı',
-  aciklama: 'İstoç’taki mağazalara thoptan.com’u anlatacak saha satış uzmanı arıyoruz. Başvurmadan önce işi bu sayfadan öğrenin.',
-  etiket: 'İş ilanı: thoptan.com',
-  baslik: 'İstoç’ta *saha satış* uzmanı arıyoruz.',
-  giris: 'thoptan.com toptancıların internet mağazasıdır. Siz İstoç’taki mağazaları gezip thoptan.com’u anlatırsınız. Başvurmadan önce bu sayfayı okuyun.',
+  programAdi: 'iStoc iş ortaklığı programı',
+  sayfaBasligi: 'iStoc iş ortaklığı programı',
+  aciklama: 'iStoc iş ortaklığı programı: telefonla CRM ya da saha pazarlama. Başvurmadan önce işi bu sayfadan öğrenin.',
+  etiket: 'iStoc iş ortaklığı programı',
+  baslik: 'Toptancılara *iStoc’u* anlatın.',
+  giris: 'Toptancı thoptan.com ile istoc.com ağına katılır. Siz bu hizmeti toptancılara ve üreticilere anlatırsınız. Başvurmadan önce bu sayfayı okuyun.',
   bilgiler: [
-    { ad: 'İşin türü', deger: 'SGK’lı ve maaşlı iş. Ücret görüşmede konuşulur.' },
-    { ad: 'Çalışma yeri', deger: `Sahada, İstoç’taki mağazalarda. Ofis: ${yer}` },
+    { ad: 'Çalışma modeli', deger: `${modelCumlesi} ${sigortaCumlesi}` },
+    { ad: 'Roller', deger: 'Telefonla CRM ya da saha pazarlama. Rolünüzü formda seçersiniz.' },
+    { ad: 'Çalışma yeri', deger: yer },
     { ad: 'Çalışma saatleri', deger: saatler },
   ],
   urun: {
-    baslik: 'Ne satıyoruz?',
-    giris: 'thoptan.com, toptancının ürünlerini internette satmasını sağlar. Mağaza aylık abonelik öder. Satıştan komisyon alınmaz. Siz bu hizmeti İstoç’taki mağaza sahiplerine anlatırsınız.',
+    baslik: 'Ne anlatıyoruz?',
+    giris: 'Toptancı aylık abonelik öder. Satıştan komisyon alınmaz. Toptancı ürünlerini internette satar.',
     vitrin: [
-      { deger: 'Komisyon yok', metin: 'Mağaza aylık abonelik öder. Satışından pay verilmez.' },
+      { deger: 'Komisyon yok', metin: 'Toptancı aylık abonelik öder. Satışından pay verilmez.' },
       { deger: '4 dil', metin: 'Katalog Arapça, Rusça, Fransızca ve İngilizce hazırlanır.' },
     ],
   },
   degerler: [
-    { baslik: 'Satıştan komisyon alınmaz.', metin: 'Mağaza aylık abonelik öder. Kendi müşterisini de getirebilir. Müşterisi mağazada kalır.' },
-    { baslik: 'WhatsApp siparişleri tek ekranda toplanır.', metin: 'Alıcı katalog bağlantısını açar. Siparişini kendisi yazar. Mağaza sahibi siparişleri tek ekranda görür.' },
+    { baslik: 'Satıştan komisyon alınmaz.', metin: 'Toptancı aylık abonelik öder. Kendi müşterisini de getirebilir. Müşterisi kendisinde kalır.' },
+    { baslik: 'WhatsApp siparişleri tek ekranda toplanır.', metin: 'Alıcı katalog bağlantısını açar. Siparişini kendisi yazar. Toptancı siparişleri tek ekranda görür.' },
     { baslik: 'Fiyatlar tek dokunuşla güncellenir.', metin: 'Bütün fiyatlar yüzdeyle bir kerede artırılır ya da azaltılır.' },
-    { baslik: 'Teklif 2 dakikada hazırlanır.', metin: 'Mağaza alıcıya PDF teklifi 2 dakikada gönderir.' },
-    { baslik: 'Stok telefonda görünür.', metin: 'Mağaza sahibi stoğunu telefonundan görür.' },
+    { baslik: 'Teklif 2 dakikada hazırlanır.', metin: 'Toptancı alıcıya PDF teklifi 2 dakikada gönderir.' },
+    { baslik: 'Stok telefonda görünür.', metin: 'Toptancı stoğunu telefonundan görür.' },
     { baslik: 'Cari hesap WhatsApp’tan gider.', metin: 'Hesap özeti ve ödeme hatırlatması alıcıya WhatsApp’tan gönderilir.' },
     { baslik: 'Mağaza bir günde açılır.', metin: 'Kurulum ekibi ürün fotoğraflarını mağazada çeker. Mağaza bir günde açılır.' },
   ],
-  gun: [
-    { baslik: 'Mağazaları gezersiniz.', metin: 'Size verilen listedeki ya da bloktaki mağazaları ziyaret edersiniz. Bazı ziyaretler randevuludur, bazıları randevusuzdur.' },
-    { baslik: 'Mağaza sahibinin ürünüyle gösterirsiniz.', metin: 'thoptan.com’u mağazanın kendi ürünleriyle telefonda gösterirsiniz.' },
-    { baslik: 'Satışı kapatırsınız.', metin: 'Onaylı teklif ve sözleşmeyle satışı kapatırsınız.' },
-    { baslik: 'Kurulumu devredersiniz.', metin: 'Mağazanın katalog kurulumunu kurulum ekibine devredersiniz.' },
-    { baslik: 'Her şeyi kayda yazarsınız.', metin: 'Her ziyaretin sonucunu her gün müşteri kayıt programına (CRM) yazarsınız.' },
+  roller: [
+    { kod: 'crm', ad: 'Telefonla CRM', ozet: 'Satıcı adaylarını telefonla arar, tanıtım randevusu ayarlarsınız.', gun: crmGunu('Toptancıları ve üreticileri, yani satıcı adaylarını') },
+    {
+      kod: 'saha', ad: 'Saha pazarlama', ozet: 'Toptancıları ve üreticileri ziyaret eder, iStoc’u gösterirsiniz.',
+      gun: [
+        { baslik: 'Ziyaret edersiniz.', metin: 'Size verilen listedeki toptancıları ve üreticileri ziyaret edersiniz.' },
+        { baslik: 'iStoc’u gösterirsiniz.', metin: 'Hizmeti toptancının kendi ürünleriyle telefonda gösterirsiniz.' },
+        { baslik: 'Sözleşmeyi imzalatırsınız.', metin: 'Toptancı onaylı teklifi ve sözleşmeyi imzalar. Böylece satış tamamlanır. Kurulum işini kurulum ekibine verirsiniz.' },
+        { baslik: 'Her şeyi kayda yazarsınız.', metin: 'Her ziyaretin sonucunu her gün müşteri kayıt programına (CRM) yazarsınız.' },
+      ],
+    },
   ],
   uygun: [
-    'Esnafla yüz yüze rahat konuşursunuz.',
-    'Gün boyu mağaza mağaza yürüyerek çalışabilirsiniz.',
-    'Telefonda uygulama kullanıp müşteriye gösterebilirsiniz.',
-    'Saha satış deneyiminiz var. İstoç ya da benzer bir çarşıyı tanıyorsanız daha iyi olur.',
-    'Günlük rotaya ve kayıt tutmaya disiplinle uyarsınız.',
+    'Esnafla rahat konuşuyorsanız.',
+    'Telefonda uygulama kullanıp müşteriye gösterebiliyorsanız.',
+    'Saha rolünde gün boyu yürüyerek çalışabiliyorsanız.',
+    'CRM rolünde günde çok sayıda arama yapmak sizi yormuyorsa.',
+    'Her işin sonucunu düzenli olarak kayda yazıyorsanız.',
   ],
   degil: [
-    'Masa başı bir iş arıyorsunuz.',
-    '“Hayır” cevabı alınca uzun süre moraliniz bozulur.',
-    'Telefonda uygulama kullanmakta zorlanıyorsunuz.',
-    'Çalışma saatleri size uymuyor.',
-    'Hızlı ve kolay para arıyorsunuz.',
+    'Telefonda konuşmayı sevmiyorsanız.',
+    'Her gün İSTOÇ’a gelemiyorsanız.',
+    'Yalnız masa başı veri girişi istiyorsanız.',
+    '“Hayır” cevabı alınca uzun süre toparlanamıyorsanız.',
+    'Çalışma saatleri size uymuyorsa.',
   ],
   kurallar: [
-    'Mağazaya alıcı, sipariş ya da satış garantisi verilmez.',
+    'Toptancıya alıcı, sipariş ya da satış garantisi verilmez.',
     'Fiyat listedeki fiyattır. Herkese aynıdır. İndirim ya da bedava ay sözü verilmez.',
-    'İhracat hizmeti söz verilmez.',
-    '“thoptan.com çarşının resmî sitesidir” denmez. Böyle bir bağ yoktur.',
+    'İhracat hizmeti sözü verilmez.',
+    '“Bu site çarşının resmî sitesidir” denmez. Böyle bir bağ yoktur.',
   ],
   test: [
-    { s: 'Tanımadığınız mağazaya girip sahibiyle konuşabilir misiniz?', beklenen: 'evet', neden: 'Bu işin çoğu tanımadığınız mağazalara girip konuşmaktır.' },
-    { s: 'Gün boyu yürüyerek mağaza mağaza gezebilir misiniz?', beklenen: 'evet', neden: 'Bu iş sahada, yürüyerek yapılır.' },
-    { s: 'Telefonda bir uygulamayı açıp müşteriye gösterebilir misiniz?', beklenen: 'evet', neden: 'thoptan.com müşteriye telefonda gösterilir.' },
-    { s: '“Hayır” cevabı alınca moraliniz uzun süre bozulur mu?', beklenen: 'hayir', neden: 'Sahada çok sayıda “hayır” cevabı alınır. Bu işte hemen toparlanmak gerekir.' },
+    { s: 'Tanımadığınız biriyle telefonda ya da yüz yüze konuşabilir misiniz?', beklenen: 'evet', neden: 'Bu işin çoğu tanımadığınız kişilerle konuşmaktır.' },
+    { s: 'Telefonda bir uygulamayı açıp müşteriye gösterebilir misiniz?', beklenen: 'evet', neden: 'Hizmet müşteriye telefonda gösterilir.' },
+    { s: 'Her ziyareti ya da aramayı kayda yazabilir misiniz?', beklenen: 'evet', neden: 'Her işin sonucu her gün kayıt programına yazılır.' },
+    { s: '“Hayır” cevabı alınca uzun süre toparlanamaz mısınız?', beklenen: 'hayir', neden: 'Satışta çok sayıda “hayır” cevabı alınır. Bu işte hemen toparlanmak gerekir.' },
     { s: 'Hafta içi 08:30 ile 18:30 arası, cumartesi 08:30 ile 13:30 arası çalışabilir misiniz?', beklenen: 'evet', neden: 'Çalışma saatleri bunlardır.' },
-    { s: 'Her gün İstoç’a gelebilir misiniz?', beklenen: 'evet', neden: 'Bu iş İstoç’ta yapılır. Ofis Mahmutbey’dedir.' },
-    { s: 'Mağazaya satış garantisi vermemeyi kabul ediyor musunuz?', beklenen: 'evet', neden: 'Bu işte satış garantisi vermek yasaktır.' },
+    { s: 'Her gün İSTOÇ’a gelebilir misiniz?', beklenen: 'evet', neden: 'Bu iş İSTOÇ’ta yapılır.' },
+    { s: 'Toptancıya satış garantisi vermemeyi kabul ediyor musunuz?', beklenen: 'evet', neden: 'Bu işte satış garantisi vermek yasaktır.' },
   ],
+  // Saha ve telefon rollerinin deneyim seçenekleri birlikte verilir.
+  deneyim: ['Çağrı merkezi', 'Telefonla satış', 'Saha satışı', 'Emlak danışmanlığı', 'Toptan ticaret', 'Mağaza satışı', 'Başka bir iş', 'Deneyimim yok'],
   sss: [
-    { s: 'Ücret ne kadar?', c: 'Ücret görüşmede konuşulur. Bu iş SGK’lı ve maaşlıdır.' },
-    { s: 'Bu bir iş ortaklığı mı?', c: 'Hayır. Bu ilan maaşlı ve SGK’lı bir iş içindir.' },
-    { s: 'thoptan.com ile İstoç aynı şey mi?', c: 'Hayır. İstoç bir ticaret merkezidir. thoptan.com ayrı bir markadır. İş İstoç’taki mağazalarda yapılır.' },
+    { s: 'Çalışma modeli nedir?', c: `${modelCumlesi} ${sigortaCumlesi}` },
+    { s: 'Ne kadar kazanırım?', c: 'Kazanç ilk görüşmede konuşulur. Kazanç garantisi verilmez.' },
+    { s: 'İki rolün farkı ne?', c: 'Telefonla CRM rolünde ofisten ararsınız. Saha pazarlama rolünde toptancıları yerinde ziyaret edersiniz.' },
+    { s: 'iStoc ile İSTOÇ aynı şey mi?', c: 'Hayır. İSTOÇ bir ticaret merkezidir. iStoc ayrı bir hizmettir. Ofisimiz İSTOÇ’tadır.' },
     { s: 'CV’mi nasıl gönderirim?', c: 'Formu doldurup WhatsApp’tan gönderin. CV’nizi WhatsApp’tan isteriz.' },
   ],
 };
 
 export const basvuruSonrasi = [
-  { baslik: 'Formu doldurursunuz.', metin: 'WhatsApp ile gönderin düğmesine dokunursunuz. WhatsApp açılır. Mesajı siz gönderirsiniz.' },
+  { baslik: 'Formu doldurursunuz.', metin: '“WhatsApp ile gönderin” düğmesine dokunursunuz. WhatsApp açılır. Mesajı siz gönderirsiniz.' },
   { baslik: 'CV’nizi isteriz.', metin: 'Mesajınızı okuruz. CV’nizi WhatsApp’tan isteriz.' },
-  { baslik: 'Uygun bulursak çağırırız.', metin: 'CV’niz bu işe uyarsa sizi görüşmeye çağırırız.' },
-  { baslik: 'Görüşme ofiste olur.', metin: 'Görüşme İstoç’taki ofiste yapılır. Yol tarifi aşağıdadır.' },
+  { baslik: 'Uygun bulursak sizi ararız.', metin: 'Uygun bulursak sizi formda seçtiğiniz saat aralığında ararız. Sonra sizi görüşmeye çağırırız.' },
+  { baslik: 'Çalışma modelini birlikte seçeriz.', metin: `İlk görüşme İSTOÇ’taki ofiste olur. ${modelCumlesi} ${sigortaCumlesi}` },
 ];

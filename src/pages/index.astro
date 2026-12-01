@@ -2,23 +2,23 @@
 import Taban from '../layouts/Taban.astro';
 import { y } from '../lib';
 const ilanlar = [
-  { yol: '/segika/', etiket: 'Segika', baslik: 'Telefonla satış ve pazarlama uzmanı', metin: 'İşverenleri ve mali müşavirleri telefonla arayıp Segika’yı anlatırsınız.', sinif: 'vurgu-segika' },
-  { yol: '/istoc/', etiket: 'thoptan.com', baslik: 'İstoç’ta saha satış uzmanı', metin: 'İstoç’taki mağazaları gezip thoptan.com’u anlatırsınız.', sinif: 'vurgu-istoc' },
+  { yol: '/segika/', etiket: 'Segika', baslik: 'Segika iş ortaklığı programı', metin: 'İşverenleri telefonla arar, tanıtım randevusu ayarlarsınız.', sinif: 'vurgu-segika' },
+  { yol: '/istoc/', etiket: 'iStoc', baslik: 'iStoc iş ortaklığı programı', metin: 'Toptancıları telefonla arar ya da yerinde ziyaret edersiniz.', sinif: 'vurgu-istoc' },
 ];
 ---
-<Taban baslik="İş ilanları" aciklama="İki satış ilanı: Segika telefonla satış ve thoptan.com saha satış. Başvurmadan önce işi öğrenin.">
+<Taban baslik="İş ortaklığı programları" aciklama="Segika ve iStoc iş ortaklığı programları. Başvurmadan önce işi öğrenin.">
   <section class="bant giris-bant">
     <div class="kap">
-      <p class="ust-etiket">İş ilanları</p>
-      <h1>Hangi ilana bakıyorsunuz?</h1>
-      <p class="giris">İki ayrı iş var. İkisi de satış işidir. İkisi de SGK’lı ve maaşlıdır. İlanınızı seçin.</p>
+      <p class="ust-etiket">İş ortaklığı</p>
+      <h1>Hangi programa bakıyorsunuz?</h1>
+      <p class="giris">İki ayrı program var. İkisi de satış ve pazarlama işidir. Çalışma modelini ilk görüşmede birlikte seçiyoruz. Sigortalı çalışma seçeneği de görüşülür.</p>
       <ul class="secim">
         {ilanlar.map((i) => (
           <li class={i.sinif}>
             <p class="secim__etiket">{i.etiket}</p>
             <h2><a href={y(i.yol)}>{i.baslik}</a></h2>
             <p>{i.metin}</p>
-            <span class="secim__ok" aria-hidden="true">İlanı okuyun</span>
+            <span class="secim__ok" aria-hidden="true">Programı okuyun</span>
           </li>
         ))}
       </ul>
