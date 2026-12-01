@@ -20,7 +20,7 @@ const roller = [
       <ul class="rk__liste">
         {roller.map((r) => (
           <li>
-            <a class="rk__kart" href={`?rol=${r.kod}`} data-rol-sec={r.kod}>
+            <a class="rk__kart" href={`?rol=${r.kod}`} data-rol-sec={r.kod} data-rol-ad={r.ad}>
               <span class="rk__ikon"><Ikon ad={r.ikon} boyut={28} /></span>
               <span class="rk__ad">{r.ad}</span>
               <span class="rk__metin">{r.metin}</span>
@@ -28,6 +28,16 @@ const roller = [
           </li>
         ))}
       </ul>
+      <dialog class="rk__pencere" data-rol-onay aria-labelledby="rk-onay-b" aria-describedby="rk-onay-m">
+        <form method="dialog" class="rk__pencere-ic">
+          <h2 id="rk-onay-b">Emin misiniz?</h2>
+          <p id="rk-onay-m"><strong data-rol-onay-ad></strong> rolünü seçtiniz. Bu seçimi sonra değiştiremezsiniz.</p>
+          <div class="rk__pencere-dugmeler">
+            <button class="dugme dugme--ana dugme--genis" value="evet">Evet, bu rolü seçiyorum</button>
+            <button class="dugme dugme--ikincil dugme--genis" value="vazgec">Vazgeç</button>
+          </div>
+        </form>
+      </dialog>
       <noscript><p class="rk__not">Rol sayfasını görmek için tarayıcınızda JavaScript açık olmalı.</p></noscript>
     </div>
   </section>
@@ -53,13 +63,38 @@ const roller = [
 
       if (!gecerli(rol)) {
         // Seçim ekranı. Seçim geçmişe eklenmez. Geri tuşu seçim ekranına döndürmez.
+        // Kart onay penceresini açar. Rol yalnız "Evet" ile kilitlenir.
+        var pencere = document.querySelector('[data-rol-onay]');
+        var secilen = null;
         document.querySelectorAll('[data-rol-sec]').forEach(function (a) {
           a.addEventListener('click', function (e) {
+            if (!pencere || typeof pencere.showModal !== 'function') {
+              e.preventDefault();
+              if (window.confirm(a.getAttribute('data-rol-ad') + ' rolünü seçtiniz. Bu seçimi sonra değiştiremezsiniz. Emin misiniz?')) {
+                yaz(a.getAttribute('data-rol-sec'));
+                location.replace('?rol=' + a.getAttribute('data-rol-sec'));
+              }
+              return;
+            }
             e.preventDefault();
-            yaz(a.getAttribute('data-rol-sec'));
-            location.replace('?rol=' + a.getAttribute('data-rol-sec'));
+            secilen = a;
+            pencere.querySelector('[data-rol-onay-ad]').textContent = a.getAttribute('data-rol-ad');
+            pencere.returnValue = '';
+            pencere.showModal();
           });
         });
+        if (pencere) {
+          // Pencere dışına dokunmak vazgeçmek demektir.
+          pencere.addEventListener('click', function (e) { if (e.target === pencere) pencere.close('vazgec'); });
+          pencere.addEventListener('close', function () {
+            if (pencere.returnValue === 'evet' && secilen) {
+              yaz(secilen.getAttribute('data-rol-sec'));
+              location.replace('?rol=' + secilen.getAttribute('data-rol-sec'));
+            } else if (secilen) {
+              secilen.focus();
+            }
+          });
+        }
         return;
       }
 
@@ -94,6 +129,17 @@ const roller = [
   .rk__ikon { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: var(--b-1); border-radius: var(--r-surface); background: var(--vurgu); color: var(--vurgu-yazi); }
   .rk__ad { font-size: var(--boy-orta); font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
   .rk__metin { font-size: var(--boy-kucuk); color: var(--renk-soluk); }
+  .rk__pencere { width: min(calc(100vw - 2 * var(--kenar)), 26rem); max-width: none; margin: auto; padding: 0; border: 0; border-radius: var(--r-shell); background: var(--renk-yuzey); color: var(--renk-murekkep); box-shadow: var(--golge-3); --renk-odak: var(--vurgu); }
+  .rk__pencere::backdrop { background: var(--renk-perde); }
+  .rk__pencere-ic { display: grid; gap: var(--b-3); padding: var(--b-6) var(--b-5) var(--b-5); }
+  .rk__pencere h2 { margin: 0; font-size: var(--boy-buyuk); }
+  .rk__pencere p { margin: 0 0 var(--b-3); color: var(--renk-soluk); }
+  .rk__pencere strong { color: var(--renk-murekkep); }
+  .rk__pencere-dugmeler { display: grid; gap: var(--b-2); }
+  @media (prefers-reduced-motion: no-preference) {
+    .rk__pencere[open] { animation: rk-pencere var(--sure-orta) var(--egri); }
+  }
+  @keyframes rk-pencere { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: translateY(0); } }
   .rk__not { margin-top: var(--b-5); color: var(--renk-beyaz-70); }
   /* Rol seçilmeden form yoktur. Üstteki Başvurun düğmesi gizlenir. */
   :global(body:has([data-rol-kapi]) .ust__basvur) { display: none; }

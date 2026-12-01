@@ -45,6 +45,7 @@
   --renk-beyaz-70: rgb(255 255 255 / 0.72);
   --renk-beyaz-12: rgb(255 255 255 / 0.12);
   --renk-beyaz-8: rgb(255 255 255 / 0.08);
+  --renk-perde: rgb(7 12 24 / 0.72); /* onay penceresinin arkasındaki karartma */
 
   /* Odak */
   --renk-odak: #12613a;
