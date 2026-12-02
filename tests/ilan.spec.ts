@@ -231,8 +231,29 @@ test('CV yüklenemezse hata çıkar ve WhatsApp açılmaz', async ({ page }) => 
   await sec(page, 'ulasim', '30 dakikaya kadar');
   await page.locator('#bf-cv').setInputFiles(pdf);
   await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
-  await expect(page.locator('[data-bf-durum]')).toContainText('CV yüklenemedi.');
+  await expect(page.locator('[data-bf-durum]')).toContainText('Şu anda çok başvuru var.');
   expect(page.url()).toContain('/segika/');
+});
+
+test('bağlantı koparsa genel hata çıkar ve WhatsApp açılmaz', async ({ page }) => {
+  await waYakala(page);
+  await page.route(CV_UCU, (r) => r.abort('failed'));
+  await page.goto('segika/');
+  await page.locator('#bf-ad').fill('Ayşe Yılmaz');
+  await sec(page, 'puan', '4');
+  await sec(page, 'deneyim', 'Çağrı merkezi');
+  await sec(page, 'ulasim', '30 dakikaya kadar');
+  await page.locator('#bf-cv').setInputFiles(pdf);
+  await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
+  await expect(page.locator('[data-bf-durum]')).toContainText('CV yüklenemedi.');
+  await expect(page.locator('[data-bf-ac]')).toBeHidden();
+  expect(page.url()).toContain('/segika/');
+});
+
+test('gizlilik notu CV’nin Drive’a yüklendiğini söyler', async ({ page }) => {
+  await page.goto('segika/');
+  await expect(page.locator('.kvkk')).toContainText('Google Drive alanına yüklenir');
+  await expect(page.locator('.kvkk')).not.toContainText('Formdaki bilgiler bu sitede saklanmaz');
 });
 
 test('telefon numarası WhatsApp’ı olmayan kişi için görünür', async ({ page }) => {

@@ -1,7 +1,7 @@
 ---
 // Başvuru formu. Alanlar Meta başvuru formuyla aynıdır.
-// CV dosyası zorunludur. CV, Google Apps Script ucuyla Drive'a yüklenir.
-// Öbür veriler sunucuya gitmez. Mesaj tarayıcıda hazırlanır ve WhatsApp'ta açılır.
+// CV dosyası zorunludur. CV, ad ve program Google Apps Script ucuyla Drive'a yüklenir.
+// Öbür form verileri sunucuya gitmez. Mesaj tarayıcıda hazırlanır ve WhatsApp'ta açılır.
 // CV yüklenince WhatsApp açılır. Mesaj, CV ile eşleşen CV kodunu taşır.
 // Her alan mesajda ayrı satırda ve madde olarak yazılır.
 import Ikon from './Ikon.astro';
@@ -90,7 +90,8 @@ const etiketler: Record<string, string> = {
   </section>
 
   <a class="dugme dugme--wa dugme--genis" href={`https://wa.me/${iletisim.whatsapp}`} data-bf-gonder><Ikon ad="whatsapp" boyut={22} />WhatsApp ile gönderin</a>
-  <p class="bf__durum" data-bf-durum aria-live="polite" hidden></p>
+  <p class="bf__durum" data-bf-durum role="status" aria-live="polite"></p>
+  <a class="dugme dugme--wa dugme--genis" data-bf-ac href="#" hidden><Ikon ad="whatsapp" boyut={22} />WhatsApp’ı açın</a>
   <p class="bf__not">Düğmeye dokununca önce CV’niz yüklenir. Sonra WhatsApp açılır. Mesaj hazır gelir. Mesajı WhatsApp’ta siz gönderirsiniz.</p>
   <p class="bf__not">WhatsApp’ınız yoksa bu numarayı arayın: <a href={`tel:+${iletisim.whatsapp}`}>{iletisim.whatsappGorunen}</a>.</p>
 </form>
@@ -151,7 +152,7 @@ const etiketler: Record<string, string> = {
   .bf__dosya input[aria-invalid='true'] + .bf__dosya-dugme { box-shadow: inset 0 0 0 2px var(--renk-hata); }
   :global(html[data-klavye]) .bf__dosya input:focus-visible + .bf__dosya-dugme { box-shadow: 0 2px 0 0 var(--renk-yuzey), 0 calc(2px + var(--odak-kalinlik)) 0 0 var(--renk-odak); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
   .bf__dosya-ad { margin: 0; font-weight: 600; overflow-wrap: break-word; }
-  .bf__dosya-ad[hidden], .bf__durum[hidden] { display: none; }
+  .bf__dosya-ad[hidden], .bf__durum:empty, [data-bf-ac][hidden] { display: none; }
   .bf__durum { margin: 0; padding: var(--b-4); border-radius: var(--r-surface); background: var(--renk-wa-zemin); font-weight: 600; }
   .bf__durum[data-hata] { background: var(--renk-hayir-zemin); color: var(--renk-hayir-yazi); }
 </style>
@@ -159,6 +160,16 @@ const etiketler: Record<string, string> = {
 <script>
   import { mesajKur, waAdresi, type Alan } from '../scripts/whatsapp';
   import { cvDenetle, cvKoduUret, type CvHatasi } from '../scripts/cv';
+
+  // Sunucunun hata kodları ve adaya gösterilen açıklamalar.
+  const SUNUCU_METNI: Record<string, string> = {
+    yogun: 'Şu anda çok başvuru var. Bir dakika sonra yeniden deneyin.',
+    gunluk: 'Bugün için CV alma sınırı doldu. Yarın yeniden deneyin ya da bizi arayın.',
+    tur: 'Dosya bozuk ya da türü uygun değil. PDF, DOC, DOCX, ODT ya da RTF seçin.',
+    boyut: 'Dosya 5 MB’tan büyük. Daha küçük bir dosya seçin.',
+  };
+  const GENEL_HATA = 'CV yüklenemedi. İnternet bağlantınızı kontrol edin ve yeniden deneyin.';
+  const ZAMAN_ASIMI = 60_000;
 
   const CV_METNI: Record<CvHatasi, string> = {
     bos: 'CV dosyanızı ekleyin.',
@@ -174,8 +185,8 @@ const etiketler: Record<string, string> = {
     okuyucu.readAsDataURL(dosya);
   });
 
-  // Gönder düğmesi gerçek bir bağlantıdır. Telefonda WhatsApp uygulamasını en güvenilir bu yol açar.
-  // Bağlantı adresi her değişiklikte güncellenir. Form eksikse dokunuş durdurulur ve hata gösterilir.
+  // Gönder düğmesi önce CV'yi yükler. Sonra WhatsApp açılır.
+  // Yüklemeden sonra görünür bir WhatsApp bağlantısı da çıkar. Uygulama içi tarayıcılar için gereklidir.
   document.querySelectorAll<HTMLFormElement>('[data-basvuru]').forEach((form) => {
     const onizleme = form.querySelector<HTMLUListElement>('[data-bf-onizleme]')!;
     const gonder = form.querySelector<HTMLAnchorElement>('[data-bf-gonder]')!;
@@ -185,6 +196,10 @@ const etiketler: Record<string, string> = {
     const cvAd = form.querySelector<HTMLElement>('[data-bf-cv-ad]')!;
     const cvHata = form.querySelector<HTMLElement>('#bf-cv-hata')!;
     const durum = form.querySelector<HTMLElement>('[data-bf-durum]')!;
+    const acBag = form.querySelector<HTMLAnchorElement>('[data-bf-ac]')!;
+    // Aynı dosya ikinci kez yüklenmez. Önceki CV kodu yeniden kullanılır.
+    let yuklenen: { imza: string; kod: string } | null = null;
+    const imza = (d: File) => `${d.name}|${d.size}|${d.lastModified}`;
     const cvDosya = () => cvGirdi.files?.[0] ?? null;
     let gonderiliyor = false;
     const etiketler = JSON.parse(form.dataset.etiketler!) as Record<string, string>;
@@ -251,9 +266,30 @@ const etiketler: Record<string, string> = {
     };
 
     const durumYaz = (metin: string, hata = false) => {
-      durum.hidden = !metin;
       durum.textContent = metin;
       durum.toggleAttribute('data-hata', hata);
+    };
+
+    // CV'yi yükler ve CV kodunu döndürür. Sunucu hata verirse hata kodu fırlatılır.
+    const yukle = async (dosya: File): Promise<string> => {
+      if (yuklenen?.imza === imza(dosya)) return yuklenen.kod;
+      const kod = cvKoduUret();
+      const iptal = new AbortController();
+      const saat = setTimeout(() => iptal.abort(), ZAMAN_ASIMI);
+      try {
+        const yanit = await fetch(form.dataset.cvUcu!, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ kod, program: form.dataset.program, ad: deger('ad'), dosyaAdi: dosya.name, dosya: await base64Oku(dosya) }),
+          signal: iptal.signal,
+        });
+        const sonuc = (await yanit.json()) as { ok?: boolean; hata?: string };
+        if (!sonuc.ok) throw new Error(sonuc.hata ?? 'sunucu');
+        yuklenen = { imza: imza(dosya), kod };
+        return kod;
+      } finally {
+        clearTimeout(saat);
+      }
     };
 
     // Önce CV yüklenir. Yükleme başarılıysa WhatsApp, CV koduyla açılır.
@@ -263,21 +299,21 @@ const etiketler: Record<string, string> = {
       if (!dogrula()) return;
       gonderiliyor = true;
       gonder.setAttribute('aria-disabled', 'true');
+      acBag.hidden = true;
       durumYaz('CV yükleniyor. Lütfen bekleyin.');
       try {
-        const dosya = cvDosya()!;
-        const kod = cvKoduUret();
-        const yanit = await fetch(form.dataset.cvUcu!, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ kod, program: form.dataset.program, rol: '', ad: deger('ad'), dosyaAdi: dosya.name, tur: dosya.type, dosya: await base64Oku(dosya) }),
-        });
-        const sonuc = (await yanit.json()) as { ok?: boolean };
-        if (!sonuc.ok) throw new Error('yukleme');
-        durumYaz('CV yüklendi. WhatsApp açılıyor.');
-        window.location.href = waAdresi(form.dataset.numara!, mesajKur(form.dataset.program!, alanlar(), kod));
-      } catch {
-        durumYaz('CV yüklenemedi. İnternet bağlantınızı kontrol edin ve yeniden deneyin.', true);
+        const kod = await yukle(cvDosya()!);
+        const adres = waAdresi(form.dataset.numara!, mesajKur(form.dataset.program!, alanlar(), kod));
+        // Bazı uygulama içi tarayıcılar beklemeden sonra açılan bağlantıyı engeller.
+        // Bu yüzden görünür bir "WhatsApp’ı açın" bağlantısı da gösterilir.
+        acBag.href = adres;
+        acBag.hidden = false;
+        durumYaz('CV yüklendi. WhatsApp açılıyor. Açılmazsa aşağıdaki düğmeye dokunun.');
+        acBag.focus();
+        window.location.assign(adres);
+      } catch (hata) {
+        const kod = hata instanceof Error ? hata.message : '';
+        durumYaz(SUNUCU_METNI[kod] ?? GENEL_HATA, true);
       } finally {
         gonderiliyor = false;
         gonder.removeAttribute('aria-disabled');
