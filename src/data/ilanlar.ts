@@ -11,7 +11,8 @@ export type Program = {
   kod: 'segika' | 'istoc-crm' | 'istoc-saha';
   vurgu: 'segika' | 'istoc';
   marka: string;
-  programAdi: string; // WhatsApp mesajında yazar
+  programAdi: string;
+  basvuruAdi: string; // WhatsApp mesajının ilk satırında yazar
   sayfaBasligi: string;
   aciklama: string;
   etiket: string;
@@ -51,6 +52,7 @@ export const segika: Program = {
   marka: 'Segika',
   vurgu: 'segika',
   programAdi: 'Segika iş ortaklığı programı',
+  basvuruAdi: 'Segika CRM iş başvurusu',
   sayfaBasligi: 'Segika iş ortaklığı programı',
   aciklama: 'Segika iş ortaklığı programı: işverenleri telefonla arayıp tanıtım randevusu ayarlarsınız. Başvurmadan önce işi bu sayfadan öğrenin.',
   etiket: 'Telefonla CRM rolü',
@@ -141,6 +143,7 @@ export const istocCrm: Program = {
   marka: istocOrtak.marka,
   vurgu: istocOrtak.vurgu,
   programAdi: 'iStoc iş ortaklığı programı, pazarlama destek masası',
+  basvuruAdi: 'iStoc CRM iş başvurusu',
   sayfaBasligi: 'iStoc iş ortaklığı programı: pazarlama destek masası',
   aciklama: 'iStoc iş ortaklığı programı: toptancıları telefonla arar, tanıtım randevusu ayarlarsınız. Başvurmadan önce işi bu sayfadan öğrenin.',
   etiket: 'Pazarlama destek masası',
@@ -167,6 +170,7 @@ export const istocSaha: Program = {
   marka: istocOrtak.marka,
   vurgu: istocOrtak.vurgu,
   programAdi: 'iStoc iş ortaklığı programı, saha satışı',
+  basvuruAdi: 'iStoc saha satış iş başvurusu',
   sayfaBasligi: 'iStoc iş ortaklığı programı: saha satışı',
   aciklama: 'iStoc iş ortaklığı programı: toptancıları ve üreticileri ziyaret eder, iStoc’u gösterirsiniz. Başvurmadan önce işi bu sayfadan öğrenin.',
   etiket: 'Saha satışı',

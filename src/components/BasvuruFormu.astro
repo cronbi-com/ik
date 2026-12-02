@@ -29,7 +29,7 @@ const etiketler: Record<string, string> = {
   ulasim: 'İSTOÇ’a tek yön ulaşım süresi',
 };
 ---
-<form class="bf" data-basvuru data-program={program.programAdi} data-numara={iletisim.whatsapp} data-cv-ucu={cvUcu} data-sira={sira.join(',')} data-denetim={denetim.join(',')} data-etiketler={JSON.stringify(etiketler)} data-kisa={JSON.stringify(kisaAdlar)} novalidate>
+<form class="bf" data-basvuru data-program={program.programAdi} data-basvuru-adi={program.basvuruAdi} data-numara={iletisim.whatsapp} data-cv-ucu={cvUcu} data-sira={sira.join(',')} data-denetim={denetim.join(',')} data-etiketler={JSON.stringify(etiketler)} data-kisa={JSON.stringify(kisaAdlar)} novalidate>
   <div class="bf__alan">
     <label for="bf-ad">Adınız ve soyadınız</label>
     <input id="bf-ad" name="ad" type="text" autocomplete="name" required minlength="3" />
@@ -218,7 +218,7 @@ const etiketler: Record<string, string> = {
         if (!a.deger) li.dataset.bos = '';
         return li;
       }));
-      gonder.href = waAdresi(form.dataset.numara!, mesajKur(form.dataset.program!, alanlar()));
+      gonder.href = waAdresi(form.dataset.numara!, mesajKur(form.dataset.basvuruAdi!, alanlar()));
       // Seçilmeyen alanlar adıyla listelenir. Hepsi seçilince olumlu bildirim çıkar.
       const kalan = denetim.filter((ad) => !gecerli(ad)).map((ad) => kisa[ad]);
       document.dispatchEvent(new CustomEvent('ilerleme', { detail: { kod: 'form', n: denetim.length - kalan.length, toplam: denetim.length } }));
@@ -303,7 +303,7 @@ const etiketler: Record<string, string> = {
       durumYaz('CV yükleniyor. Lütfen bekleyin.');
       try {
         const kod = await yukle(cvDosya()!);
-        const adres = waAdresi(form.dataset.numara!, mesajKur(form.dataset.program!, alanlar(), kod));
+        const adres = waAdresi(form.dataset.numara!, mesajKur(form.dataset.basvuruAdi!, alanlar(), kod));
         // Bazı uygulama içi tarayıcılar beklemeden sonra açılan bağlantıyı engeller.
         // Bu yüzden görünür bir "WhatsApp’ı açın" bağlantısı da gösterilir.
         acBag.href = adres;

@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import { mesajKur, waAdresi } from '../src/scripts/whatsapp.ts';
 
 test('her alan ayrı satırda ve madde olarak yazılır', () => {
-  const m = mesajKur('Segika iş ortaklığı programı', [
+  const m = mesajKur('Segika CRM iş başvurusu', [
     { etiket: 'Ad soyad', deger: 'Ayşe Yılmaz' },
     { etiket: 'İkna gücü (1-10)', deger: '7' },
   ]);
   const satirlar = m.split('\n');
   assert.ok(satirlar.includes('- Ad soyad: Ayşe Yılmaz'));
   assert.ok(satirlar.includes('- İkna gücü (1-10): 7'));
-  assert.ok(satirlar.includes('Program: Segika iş ortaklığı programı'));
+  assert.equal(satirlar[0], 'Merhaba. Segika CRM iş başvurusu yapıyorum.');
+  assert.ok(!m.includes('ortaklığı'));
   assert.equal(satirlar.at(-1), 'CV’mi WhatsApp’tan gönderebilirim.');
 });
 

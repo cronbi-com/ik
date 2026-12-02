@@ -182,7 +182,8 @@ test('iStoc saha formu mesajı gösterir ve WhatsApp’ı her alan ayrı satırd
   await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
   await expect(page).toHaveURL(/^https:\/\/wa\.me\/905322951080\?text=/);
   const satirlar = decodeURIComponent(page.url().split('text=')[1]).split('\n');
-  expect(satirlar).toContain('Program: iStoc iş ortaklığı programı, saha satışı');
+  expect(satirlar[0]).toBe('Merhaba. iStoc saha satış iş başvurusu yapıyorum.');
+  expect(satirlar.some((x) => x.includes('ortaklığı'))).toBe(false);
   expect(satirlar.some((x) => x.includes('Arama saati'))).toBe(false);
   expect(satirlar.at(-1)).toMatch(/^CV’mi yükledim\. CV kodu: [A-Z0-9]{6}$/);
   // Yüklenen CV ile WhatsApp mesajı aynı kodu taşır.

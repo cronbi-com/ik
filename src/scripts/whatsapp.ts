@@ -4,10 +4,10 @@ export type Alan = { etiket: string; deger: string };
 
 const temizle = (s: string) => s.replace(/\s+/g, ' ').trim();
 
-export function mesajKur(program: string, alanlar: Alan[], cvKodu?: string): string {
+// basvuru örneği: "iStoc saha satış iş başvurusu". Bu ad WhatsApp listesinde ilk satırda görünür.
+export function mesajKur(basvuru: string, alanlar: Alan[], cvKodu?: string): string {
   return [
-    'Merhaba. İş ortaklığı programına başvuruyorum.',
-    `Program: ${program}`,
+    `Merhaba. ${basvuru} yapıyorum.`,
     '',
     ...alanlar.map((a) => `- ${temizle(a.etiket)}: ${temizle(a.deger)}`),
     '',
