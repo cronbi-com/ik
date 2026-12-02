@@ -1,6 +1,7 @@
 /* Tasarım tokenları. Bileşenler sabit değer yazmaz, bu tokenları kullanır.
    Kimlik: ciddi ve kurumsal bir zemin. Her ilan kendi vurgu rengini taşır.
-   Segika sayfası yeşil, İstoç sayfası lacivert ve kehribar vurgu kullanır. */
+   Segika sayfası parlamento mavisi ve camgöbeği, iStoc sayfası lacivert ve kehribar kullanır.
+   Yeşil yalnız WhatsApp düğmesinde ve WhatsApp önizlemesinde kullanılır. */
 :root {
   /* Zemin ve yüzey */
   --renk-zemin: #f4f2ee;
@@ -19,38 +20,57 @@
   --renk-gece-soluk: #b4bccb;
 
   /* Durum renkleri */
-  --renk-evet-zemin: #e3f3e8;
-  --renk-evet-yazi: #14532d;
+  --renk-evet-zemin: #e1edfb;
+  --renk-evet-yazi: #0b3a6e;
   --renk-hayir-zemin: #fbe7e3;
   --renk-hayir-yazi: #8a1f11;
   --renk-hata: #a61b0f;
   --renk-hata-koyu: #6e1209; /* kabarık kırmızı düğmenin alt şeridi */
 
-  /* WhatsApp düğmesi. Marka yeşilinin koyu tonu, beyaz yazıyla 5:1 üstü. */
-  --renk-wa: #0b7a5c;
-  --renk-wa-koyu: #08624a;
+  /* WhatsApp düğmesi. Gerçek WhatsApp yeşili. Koyu yazıyla 9:1 üstü kontrast verir. */
+  --renk-wa: #25d366;
+  --renk-wa-koyu: #1da851;
+  --renk-wa-yazi: #0b141a;
+  --boy-wa: 4rem; /* 64 px düğme yüksekliği */
   --renk-wa-zemin: #ece5dd; /* WhatsApp sohbet zemini */
   --renk-wa-balon: #dcf8c6; /* gönderilen mesaj balonu */
+
+  /* Konum haritası. Google Haritalar'ın kara, yol, park, su ve iğne renkleri. */
+  --harita-kara: #f1f3f4;
+  --harita-yapi: #e8eaed;
+  --harita-yol: #ffffff;
+  --harita-yol-kenar: #dadce0;
+  --harita-otoyol: #fde293;
+  --harita-otoyol-kenar: #f2c25b;
+  --harita-park: #c4e8c2;
+  --harita-su: #aadaff;
+  --harita-yazi: #5f6368;
+  --harita-yazi-kenar: #ffffff;
+  --harita-metro: #e8453c;
+  --harita-yuru: #1a73e8; /* yürüme yolu noktaları */
+  --harita-pin: #ea4335;
+  --harita-pin-kenar: #b31412;
+  --harita-pin-ic: #a50e0e;
 
   /* Puan yıldızı. Dolu yıldız kehribar renklidir. */
   --renk-yildiz: #f5b301;
   --renk-yildiz-cizgi: #b97f00;
 
   /* Varsayılan vurgu. Sayfa gövdesi bunu kendi rengiyle değiştirir. */
-  --vurgu: #12613a;
-  --vurgu-koyu: #0d4a2c;
-  --vurgu-acik: #dff2e6;
+  --vurgu: #1f4e9c;
+  --vurgu-koyu: #163a75;
+  --vurgu-acik: #e3edf9;
   --vurgu-yazi: #ffffff;
-  --vurgu-derin: #072a18;
-  --vurgu-parlak: #7ee2a8;
+  --vurgu-derin: #0c1f40;
+  --vurgu-parlak: #67d4ec;
   --renk-beyaz-70: rgb(255 255 255 / 0.72);
   --renk-beyaz-12: rgb(255 255 255 / 0.12);
   --renk-beyaz-8: rgb(255 255 255 / 0.08);
   --renk-perde: rgb(7 12 24 / 0.72); /* onay penceresinin arkasındaki karartma */
 
   /* Odak */
-  --renk-odak: #12613a;
-  --renk-odak-gece: #8fe0ad;
+  --renk-odak: #1f4e9c;
+  --renk-odak-gece: #8cc8f5;
   --odak-kalinlik: 3px;
 
   /* Yazı tipi */
@@ -106,12 +126,12 @@
 /* Sayfa vurguları. Her program kendi rengini taşır.
    --vurgu-parlak koyu zemin üstündeki vurgudur. --vurgu-koyu ile en az 7:1 kontrast verir. */
 .vurgu-segika {
-  --vurgu: #12613a;
-  --vurgu-koyu: #0a3a22;
-  --vurgu-derin: #072a18;
-  --vurgu-acik: #e2f4e9;
-  --vurgu-parlak: #7ee2a8;
-  --renk-odak: #12613a;
+  --vurgu: #1f4e9c;
+  --vurgu-koyu: #163a75;
+  --vurgu-derin: #0c1f40;
+  --vurgu-acik: #e3edf9;
+  --vurgu-parlak: #67d4ec;
+  --renk-odak: #1f4e9c;
 }
 .vurgu-istoc {
   --vurgu: #1e3a8a;

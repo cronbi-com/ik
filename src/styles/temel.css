@@ -68,7 +68,7 @@ html[data-klavye] a:focus-visible:not([class]) { text-decoration-color: var(--re
 .dugme--ana:hover { background: var(--vurgu-koyu); color: var(--vurgu-yazi); }
 .dugme--ikincil { background: var(--renk-yuzey); color: var(--renk-murekkep); box-shadow: inset 0 0 0 1px var(--renk-cizgi); }
 .dugme--ikincil:hover { background: var(--renk-yuzey-2); color: var(--renk-murekkep); }
-.dugme--wa { background: var(--renk-wa); color: var(--vurgu-yazi); }
-.dugme--wa:hover { background: var(--renk-wa-koyu); color: var(--vurgu-yazi); }
+.dugme--wa { min-height: var(--boy-wa); background: var(--renk-wa); color: var(--renk-wa-yazi); }
+.dugme--wa:hover { background: var(--renk-wa-koyu); color: var(--renk-wa-yazi); }
 .dugme--genis { width: 100%; }
 .dugme:active { transform: translateY(1px); }

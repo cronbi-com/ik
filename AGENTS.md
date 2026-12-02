@@ -30,6 +30,9 @@ Sayfalar Segika ve iStoc iş başvurularını anlatır. Amaç, uygun olmayan ada
   - WhatsApp mesajı CV kodunu taşır. Kod, mesajı Drive'daki dosyayla eşleştirir.
 - Çalışma saatleri hafta içi 08:30 ile 18:30, cumartesi 08:30 ile 13:30 arasıdır.
 - WhatsApp numarası ve harita adresi kullanıcının verdiği değerlerdir.
+- Sitede yeşil renk yalnız WhatsApp düğmesinde ve WhatsApp mesaj önizlemesinde kullanılır. Öbür vurgular mavidir.
+- WhatsApp düğmesi gerçek WhatsApp yeşilidir (#25D366). Yazısı koyudur. Düğme 64 px yüksekliktedir.
+- Konum haritası Google Haritalar görünümündedir. Kırmızı iğne, sarı otoyol ve beyaz yollar kullanılır. Harita yalnız süstür.
 - İSTOÇ bir ticaret merkezidir ve yalnız yer adıdır. Program adı kampanyadaki gibi iStoc’tur.
 - Satış garantisi, kesin teşvik tutarı ve kazanç sözü yazılmaz.
 - Yazı tipi Outfit’tir. Okunabilir metin en az 16 px’tir. İçerik genişliği en çok 640 px’tir.

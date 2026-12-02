@@ -572,3 +572,38 @@ test('Ne kadar kazanırım sorusu reklamdaki maaşı yazar', async ({ page }) =>
     await expect(soru).not.toContainText('ilk görüşmede konuşulur. Kazanç garantisi');
   }
 });
+
+test('WhatsApp düğmesi gerçek WhatsApp yeşilidir ve 64 px yüksekliktedir', async ({ page }) => {
+  for (const s of programlar) {
+    await page.goto(s);
+    const d = page.getByRole('link', { name: 'WhatsApp ile gönderin' });
+    await expect(d).toHaveCSS('background-color', 'rgb(37, 211, 102)');
+    expect((await d.boundingBox())!.height).toBe(64);
+  }
+});
+
+test('WhatsApp dışında yeşil renk yoktur, vurgu mavidir', async ({ page }) => {
+  for (const s of sayfalar) {
+    await page.goto(s);
+    const yesiller = await page.evaluate(() => {
+      const yesil = (c: string) => { const m = c.match(/\d+(\.\d+)?/g); if (!m) return false; const [r, g, b, a = '1'] = m.map(Number) as unknown as string[]; return Number(a) > 0 && Number(g) > Number(r) + 30 && Number(g) > Number(b) + 30; };
+      const bulunan: string[] = [];
+      for (const e of document.querySelectorAll<HTMLElement>('body, body *')) {
+        if (e.closest('.dugme--wa, svg, [aria-hidden="true"]')) continue;
+        const st = getComputedStyle(e);
+        for (const [ad, c] of [['arka', st.backgroundColor], ['yazi', st.color]]) if (yesil(c)) bulunan.push(`${e.tagName}.${e.className} ${ad} ${c}`);
+      }
+      return bulunan;
+    });
+    expect(yesiller, s).toEqual([]);
+  }
+});
+
+test('konum haritası Google Haritalar görünümündedir: kırmızı iğne ve yol adları', async ({ page }) => {
+  await page.goto('segika/');
+  const harita = page.locator('.kn__harita');
+  await expect(harita.locator('.kn__pin')).toHaveCount(1);
+  expect(await harita.locator('.kn__pin-govde').evaluate((e) => getComputedStyle(e).fill)).toBe('rgb(234, 67, 53)');
+  const adlar = await harita.locator('text').allTextContents();
+  expect(adlar).toEqual(expect.arrayContaining(['Öksüzoğulları Plaza', 'M3 İSTOÇ']));
+});
