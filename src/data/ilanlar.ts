@@ -1,4 +1,4 @@
-// İki iş ortaklığı programının içeriği.
+// Segika ve iStoc iş başvurusu sayfalarının içeriği.
 // Kaynak: 19ekim-politikalar deposu, segika.com ve ana oturumdaki Meta kampanyası ("bolunmus").
 // Kampanya kararları bu sayfanın ilk isteğinin önüne geçer. Kullanıcının sözü: "burası geçerlidir."
 // Ücret ve kazanç yazılmaz. Yaş ve cinsiyet hiçbir yerde yazılmaz.
@@ -11,7 +11,7 @@ export type Program = {
   kod: 'segika' | 'istoc-crm' | 'istoc-saha';
   vurgu: 'segika' | 'istoc';
   marka: string;
-  programAdi: string;
+  programAdi: string; // CV yükleme ucu bu adı denetler. Apps Script değişmeden bu ad değişmez.
   basvuruAdi: string; // WhatsApp mesajının ilk satırında yazar
   sayfaBasligi: string;
   aciklama: string;
@@ -53,8 +53,8 @@ export const segika: Program = {
   vurgu: 'segika',
   programAdi: 'Segika iş ortaklığı programı',
   basvuruAdi: 'Segika CRM iş başvurusu',
-  sayfaBasligi: 'Segika iş ortaklığı programı',
-  aciklama: 'Segika iş ortaklığı programı: işverenleri telefonla arayıp tanıtım randevusu ayarlarsınız. Başvurmadan önce işi bu sayfadan öğrenin.',
+  sayfaBasligi: 'Segika CRM iş başvurusu',
+  aciklama: 'Segika CRM iş başvurusu: işverenleri telefonla arayıp tanıtım randevusu ayarlarsınız. Başvurmadan önce işi bu sayfadan öğrenin.',
   etiket: 'Telefonla CRM rolü',
   baslik: 'İşverenleri arayın, *Segika’yı* anlatın.',
   giris: 'Segika bir SGK yazılımıdır. Siz işverenleri telefonla arar, tanıtım randevusu ayarlarsınız. Başvurmadan önce bu sayfayı okuyun.',
@@ -144,8 +144,8 @@ export const istocCrm: Program = {
   vurgu: istocOrtak.vurgu,
   programAdi: 'iStoc iş ortaklığı programı, pazarlama destek masası',
   basvuruAdi: 'iStoc CRM iş başvurusu',
-  sayfaBasligi: 'iStoc iş ortaklığı programı: pazarlama destek masası',
-  aciklama: 'iStoc iş ortaklığı programı: toptancıları telefonla arar, tanıtım randevusu ayarlarsınız. Başvurmadan önce işi bu sayfadan öğrenin.',
+  sayfaBasligi: 'iStoc CRM iş başvurusu: pazarlama destek masası',
+  aciklama: 'iStoc CRM iş başvurusu: toptancıları telefonla arar, tanıtım randevusu ayarlarsınız. Başvurmadan önce işi bu sayfadan öğrenin.',
   etiket: 'Pazarlama destek masası',
   baslik: 'Toptancıları arayın, *iStoc’u* anlatın.',
   giris: 'Toptancı thoptan.com ile istoc.com ağına katılır. Siz toptancıları ve üreticileri telefonla arar, tanıtım randevusu ayarlarsınız. Başvurmadan önce bu sayfayı okuyun.',
@@ -171,8 +171,8 @@ export const istocSaha: Program = {
   vurgu: istocOrtak.vurgu,
   programAdi: 'iStoc iş ortaklığı programı, saha satışı',
   basvuruAdi: 'iStoc saha satış iş başvurusu',
-  sayfaBasligi: 'iStoc iş ortaklığı programı: saha satışı',
-  aciklama: 'iStoc iş ortaklığı programı: toptancıları ve üreticileri ziyaret eder, iStoc’u gösterirsiniz. Başvurmadan önce işi bu sayfadan öğrenin.',
+  sayfaBasligi: 'iStoc saha satış iş başvurusu',
+  aciklama: 'iStoc saha satış iş başvurusu: toptancıları ve üreticileri ziyaret eder, iStoc’u gösterirsiniz. Başvurmadan önce işi bu sayfadan öğrenin.',
   etiket: 'Saha satışı',
   baslik: 'Toptancıları ziyaret edin, *iStoc’u* gösterin.',
   giris: 'Toptancı thoptan.com ile istoc.com ağına katılır. Siz toptancıları ve üreticileri yerinde ziyaret eder, iStoc’u gösterirsiniz. Başvurmadan önce bu sayfayı okuyun.',

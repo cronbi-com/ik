@@ -70,12 +70,14 @@ test('her sayfa bağımsızdır: öbür sayfalara bağlantı ya da bilgi yoktur'
   expect(await page.locator('body').innerText()).not.toMatch(/segika|teşvik|bordro/i);
 });
 
-test('sayfalar iş ortaklığı çerçevesini ve reklam cümlelerini taşır, yaş ve cinsiyet geçmez', async ({ page }) => {
+test('sayfalar iş başvurusu çerçevesini ve reklam cümlelerini taşır, yaş ve cinsiyet geçmez', async ({ page }) => {
   // Bu test iki rolü sırayla açar. Rol kilidi her açılışta sıfırlanır.
   await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
   for (const s of programlar) {
     await page.goto(s);
-    await expect(page).toHaveTitle(/iş ortaklığı programı/);
+    await expect(page).toHaveTitle(/iş başvurusu/);
+    expect(await page.title()).not.toMatch(/ortaklığı/);
+    expect(await page.locator('body').innerText()).not.toMatch(/ortaklığı/i);
     await expect(page.locator('body')).toContainText('Çalışma modelini ilk görüşmede birlikte seçiyoruz.');
     await expect(page.locator('body')).toContainText('Sigortalı çalışma seçeneği de görüşülür.');
     if (s !== 'istoc/?rol=saha') await expect(page.locator('body')).toContainText('Bu iş yalnız veri girişi değildir.');
@@ -161,7 +163,12 @@ test('hiçbir formda rol sorusu yoktur', async ({ page }) => {
   }
 });
 
-const sec = (page: Page, ad: string, deger: string) => page.locator(`input[name="${ad}"][value="${deger}"]`).check({ force: true });
+// Kişi gibi seçeneğin görünen etiketine tıklar. Gizli düğmeye zorla tıklamak bazen yandaki yıldıza düşer.
+const sec = async (page: Page, ad: string, deger: string) => {
+  const girdi = page.locator(`input[name="${ad}"][value="${deger}"]`);
+  await page.locator('label', { has: girdi }).click();
+  await expect(girdi).toBeChecked();
+};
 
 test('iStoc saha formu mesajı gösterir ve WhatsApp’ı her alan ayrı satırda açar', async ({ page }) => {
   await waYakala(page);
@@ -385,10 +392,10 @@ test('iStoc CRM ve saha sayfaları kendi rolünü anlatır', async ({ page }) =>
   // Bu test iki rolü sırayla açar. Rol kilidi her açılışta sıfırlanır.
   await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
   await page.goto('istoc/?rol=crm');
-  await expect(page).toHaveTitle('iStoc iş ortaklığı programı: pazarlama destek masası');
+  await expect(page).toHaveTitle('iStoc CRM iş başvurusu: pazarlama destek masası');
   await expect(page.locator('#gun')).toContainText('telefonla ararsınız');
   await page.goto('istoc/?rol=saha');
-  await expect(page).toHaveTitle('iStoc iş ortaklığı programı: saha satışı');
+  await expect(page).toHaveTitle('iStoc saha satış iş başvurusu');
   await expect(page.locator('#gun')).toContainText('ziyaret edersiniz');
 });
 
@@ -403,7 +410,7 @@ test('iStoc sayfası rol seçmeden ilerlemez, seçince adres değişir ve seçim
   await expect(page).toHaveURL(/\/istoc\/\?rol=saha$/);
   await expect(page.locator('[data-rol-kapi]')).toHaveCount(0);
   await expect(page.locator('[data-basvuru]')).toHaveCount(1);
-  await expect(page).toHaveTitle('iStoc iş ortaklığı programı: saha satışı');
+  await expect(page).toHaveTitle('iStoc saha satış iş başvurusu');
 });
 
 test('geçersiz rol parametresi seçim ekranını gösterir', async ({ page }) => {
@@ -430,7 +437,7 @@ test('rol seçilince kilitlenir: adres, geri tuşu ve parametresiz adres seçimi
   await expect(page).toHaveURL(/\?rol=saha$/);
   await page.goto('istoc/?rol=crm');
   await expect(page).toHaveURL(/\?rol=saha$/);
-  await expect(page).toHaveTitle('iStoc iş ortaklığı programı: saha satışı');
+  await expect(page).toHaveTitle('iStoc saha satış iş başvurusu');
   await page.goto('istoc/');
   await expect(page).toHaveURL(/\?rol=saha$/);
   await expect(page.locator('[data-rol-kapi]')).toHaveCount(0);

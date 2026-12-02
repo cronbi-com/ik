@@ -1,5 +1,5 @@
 ---
-// iStoc iş ortaklığı programı: tek sayfa, iki rol.
+// iStoc iş başvurusu: tek sayfa, iki rol.
 // Reklam bağlantıları ?rol=crm ve ?rol=saha parametresiyle gelir. Bu kişi seçim ekranını görmez.
 // Parametresiz gelen kişi önce rolünü seçer. Seçmeden içerik açılmaz. Seçince adres değişir, seçim ekranı kaybolur.
 // İki rolün içeriği şablon (template) olarak gelir. Sayfa yalnız seçilen rolü çizer.
@@ -15,7 +15,7 @@ const roller = [
   { kod: 'saha', ilan: istocSaha, ad: 'Saha satışı', kisaAd: 'Saha satışı', ikon: 'magaza', metin: 'Sahada, yüz yüze', secim: 'Saha satışını seçiyorum', piktogram: 'yuruyen', yol: yuruyen, satirlar: ['Dışarıda yürürsünüz.', 'Yüz yüze konuşursunuz.'] },
 ];
 ---
-<Taban baslik="iStoc iş ortaklığı programı" aciklama="iStoc iş ortaklığı programı. Önce rolünüzü seçin: pazarlama destek masası ya da saha satışı." vurgu="istoc" marka="iStoc">
+<Taban baslik="iStoc iş başvurusu" aciklama="iStoc iş başvurusu. Önce rolünüzü seçin: pazarlama destek masası ya da saha satışı." vurgu="istoc" marka="iStoc">
   <section class="rk" data-rol-kapi aria-labelledby="rk-b">
     <div class="kap rk__ic">
       <h1 id="rk-b">Rolünüzü <span class="rk__vurgu">seçin.</span></h1>

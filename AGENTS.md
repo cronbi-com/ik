@@ -4,12 +4,15 @@ Bu dosya bu depoda çalışan herkes içindir. Ajanlar da bu dosyaya uyar.
 
 ## Amaç
 
-Sayfalar iş ortaklığı programlarını anlatır. Amaç, uygun olmayan adayın yola çıkmadan kendisini elemesidir. Sayfalar Meta kampanyasının (bolunmus) bitiş adresleridir. Metin, okurken desteğe ihtiyaç duyan kişinin anlayacağı kadar yalın yazılır.
+Sayfalar Segika ve iStoc iş başvurularını anlatır. Amaç, uygun olmayan adayın yola çıkmadan kendisini elemesidir. Sayfalar Meta kampanyasının (bolunmus) bitiş adresleridir. Metin, okurken desteğe ihtiyaç duyan kişinin anlayacağı kadar yalın yazılır.
 
 ## Kararlar
 
 - Kampanya kararları ilk isteğin önüne geçer. Kullanıcının sözü: "burası geçerlidir."
-- Sayfalar "iş ilanı" diye adlandırılmaz. Başlıklar "Segika iş ortaklığı programı" ve "iStoc iş ortaklığı programı"dır.
+- Sayfalarda "iş ortaklığı" yazılmaz. Bu, kullanıcının 2 Aralık 2026 Çarşamba günkü kararıdır.
+- Başlıklar "Segika CRM iş başvurusu", "iStoc CRM iş başvurusu" ve "iStoc saha satış iş başvurusu"dur.
+- WhatsApp mesajının ilk satırı bu adı yazar. Örneğin "Merhaba. iStoc saha satış iş başvurusu yapıyorum."
+- CV yükleme ucuna giden program adı (programAdi) eski adıyla kalır. Apps Script bu adı denetler.
 - Şu iki cümle sayfada aynen yer alır: "Çalışma modelini ilk görüşmede birlikte seçiyoruz." ve "Sigortalı çalışma seçeneği de görüşülür."
 - Yaş ve cinsiyet sayfada hiçbir yerde yazılmaz.
 - Ücret, prim ve kazanç yazılmaz. Kazanç garantisi verilmez.
