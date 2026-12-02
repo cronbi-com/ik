@@ -15,7 +15,8 @@ Sayfalar Segika ve iStoc iş başvurularını anlatır. Amaç, uygun olmayan ada
 - CV yükleme ucuna giden program adı (programAdi) eski adıyla kalır. Apps Script bu adı denetler.
 - Şu iki cümle sayfada aynen yer alır: "Çalışma modelini ilk görüşmede birlikte seçiyoruz." ve "Sigortalı çalışma seçeneği de görüşülür."
 - Yaş ve cinsiyet sayfada hiçbir yerde yazılmaz.
-- Ücret, prim ve kazanç yazılmaz. Kazanç garantisi verilmez.
+- Maaş reklamdaki gibi yazılır. CRM rolleri: asgari ücret, yol ücreti ve harçlık. Saha satışı: 50.000 TL maaş, yol ücreti ve harçlık. Bu, kullanıcının 2 Aralık 2026 Çarşamba günkü kararıdır.
+- Performansa göre prim alındığı yazılır. Primin tutarı yazılmaz. Prim garantisi verilmez.
 - Form alanları Meta formuyla aynıdır. Adres ve kimlik numarası istenmez.
 - CV dosyası zorunludur. Bu, kullanıcının 2 Aralık 2026 Çarşamba günkü kararıdır.
   - Aday CV'yi ik sayfasındaki formda yükler. Meta formu dosya almaz.

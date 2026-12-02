@@ -553,3 +553,22 @@ test('iStoc saha deneyim listesinde başka bir iş seçeneği yoktur', async ({ 
   await page.goto('istoc/?rol=saha');
   await expect(page.locator('input[name="deneyim"][value="Başka bir iş"]')).toHaveCount(0);
 });
+
+// Reklamdaki maaş sayfada da yazar. Kaynak: bolunmus kampanyası, 2 Aralık 2026 kararı.
+const maaslar: Record<string, string> = {
+  'segika/': 'Maaşınız asgari ücrettir. Yol ücreti ve harçlık da ödenir.',
+  'istoc/?rol=crm': 'Maaşınız asgari ücrettir. Yol ücreti ve harçlık da ödenir.',
+  'istoc/?rol=saha': 'Maaşınız 50.000 TL’dir. Yol ücreti ve harçlık da ödenir.',
+};
+
+test('Ne kadar kazanırım sorusu reklamdaki maaşı yazar', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
+  for (const s of programlar) {
+    await page.goto(s);
+    const soru = page.locator('details', { hasText: 'Ne kadar kazanırım?' });
+    await soru.locator('summary').click();
+    await expect(soru).toContainText(maaslar[s]);
+    await expect(soru).toContainText('Performansınıza göre prim de alırsınız.');
+    await expect(soru).not.toContainText('ilk görüşmede konuşulur. Kazanç garantisi');
+  }
+});
