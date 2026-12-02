@@ -23,27 +23,18 @@ export type Program = {
   degerler: { baslik: string; metin: string; ikon: string }[];
   roller: Rol[];
   test: { s: string; beklenen: 'evet' | 'hayir'; neden: string }[];
-  deneyim: string[];
   sss: { s: string; c: string }[];
 };
 
-// Reklamlarda geçen iki cümle. Sayfada aynen kullanılır.
-export const modelCumlesi = 'Çalışma modelini ilk görüşmede birlikte seçiyoruz.';
 // Reklamdaki maaş bilgisi. Kaynak: bolunmus kampanyası, 2 Aralık 2026 kararı.
 const primCumlesi = 'Performansınıza göre prim de alırsınız. Primin tutarı ilk görüşmede konuşulur.';
 const crmKazanc = `Maaşınız asgari ücrettir. Yol ücreti ve harçlık da ödenir. ${primCumlesi}`;
 const sahaKazanc = `Maaşınız 50.000 TL’dir. Yol ücreti ve harçlık da ödenir. ${primCumlesi}`;
-export const sigortaCumlesi = 'Sigortalı çalışma seçeneği de görüşülür.';
 
 const saatler = 'Hafta içi 08:30 ile 18:30 arası. Cumartesi 08:30 ile 13:30 arası.';
 const yer = 'Ofis Öksüzoğulları Plaza’da, İSTOÇ’un yanında.';
 
-// Ortak form alanları. Meta formuyla aynıdır.
-export const ulasim: Secenek = {
-  ad: 'ulasim',
-  etiket: 'İSTOÇ’a tek yön ulaşım süreniz',
-  secenekler: ['30 dakikaya kadar', '31 ile 60 dakika', '60 dakikadan fazla'],
-};
+// Deneyim ve ulaşım soruları yalnız Meta formunda sorulur. Site aynı bilgiyi yeniden sormaz.
 
 const crmGunu = (kimi: string) => [
   { baslik: 'Telefonla ararsınız.', metin: `${kimi} telefonla ararsınız.` },
@@ -93,12 +84,10 @@ export const segika: Program = {
     { s: 'Her gün Öksüzoğulları Plaza’daki ofise gelebilir misiniz?', beklenen: 'evet', neden: 'Bu iş Öksüzoğulları Plaza’daki ofiste yapılır. Plaza İSTOÇ’un yanındadır.' },
     { s: 'Müşteriye kesin teşvik tutarı söz vermemeyi kabul ediyor musunuz?', beklenen: 'evet', neden: 'Bu işte kesin teşvik tutarı söz vermek yasaktır.' },
   ],
-  deneyim: ['Çağrı merkezi', 'Telefonla satış', 'Randevu ya da satış destek', 'Deneyimim yok'],
   sss: [
-    { s: 'Çalışma modeli nedir?', c: `${modelCumlesi} ${sigortaCumlesi}` },
     { s: 'Ne kadar kazanırım?', c: crmKazanc },
     { s: 'SGK konusunu bilmiyorum. Başvurabilir miyim?', c: 'Evet. Başlarken eğitim verilir. Ama öğrenmeye istekli olmanız gerekir.' },
-    { s: 'CV’mi nasıl gönderirim?', c: 'Formu doldurup WhatsApp’tan gönderin. CV’nizi WhatsApp’tan isteriz.' },
+    { s: 'CV’mi nasıl gönderirim?', c: 'CV dosyanızı bu sayfadaki formdan yükleyin. CV yüklenmezse başvurunuz tamamlanmaz.' },
   ],
 };
 
@@ -134,11 +123,9 @@ const istocOrtak = {
     { s: 'Toptancıya satış garantisi vermemeyi kabul ediyor musunuz?', beklenen: 'evet' as const, neden: 'Bu işte satış garantisi vermek yasaktır.' },
   ],
   sss: (kazanc: string, ek: { s: string; c: string }[]) => [
-    { s: 'Çalışma modeli nedir?', c: `${modelCumlesi} ${sigortaCumlesi}` },
     { s: 'Ne kadar kazanırım?', c: kazanc },
     ...ek,
-    { s: 'iStoc ile İSTOÇ aynı şey mi?', c: 'Hayır. İSTOÇ bir ticaret merkezidir. iStoc ayrı bir hizmettir. Ofisimiz İSTOÇ’un yanındaki Öksüzoğulları Plaza’dadır.' },
-    { s: 'CV’mi nasıl gönderirim?', c: 'Formu doldurup WhatsApp’tan gönderin. CV’nizi WhatsApp’tan isteriz.' },
+    { s: 'CV’mi nasıl gönderirim?', c: 'CV dosyanızı bu sayfadaki formdan yükleyin. CV yüklenmezse başvurunuz tamamlanmaz.' },
   ],
 };
 
@@ -165,7 +152,6 @@ export const istocCrm: Program = {
     { s: 'Bilgisayarda her aramayı kayda yazabilir misiniz?', beklenen: 'evet', neden: 'Her aramanın sonucu her gün kayıt programına yazılır.' },
     ...istocOrtak.ortakTest,
   ],
-  deneyim: ['Çağrı merkezi', 'Telefonla satış', 'Randevu ya da satış destek', 'Toptan ticaret', 'Deneyimim yok'],
   sss: istocOrtak.sss(crmKazanc, [{ s: 'Toptan ticareti bilmiyorum. Başvurabilir miyim?', c: 'Evet. Başlarken eğitim verilir. Ama öğrenmeye istekli olmanız gerekir.' }]),
 };
 
@@ -199,13 +185,12 @@ export const istocSaha: Program = {
     { s: 'Telefonda bir uygulamayı açıp müşteriye gösterebilir misiniz?', beklenen: 'evet', neden: 'Hizmet müşteriye telefonda gösterilir.' },
     ...istocOrtak.ortakTest,
   ],
-  deneyim: ['Saha satışı', 'Emlak danışmanlığı', 'Toptan ticaret', 'Mağaza satışı', 'Deneyimim yok'],
-  sss: istocOrtak.sss(sahaKazanc, [{ s: 'Saha satışı deneyimim yok. Başvurabilir miyim?', c: 'Evet, başvurabilirsiniz. Ama gün boyu sahada çalışmaya hazır olmanız gerekir.' }]),
+  sss: istocOrtak.sss(sahaKazanc, [{ s: 'Saha satışı deneyimim yok. Başvurabilir miyim?', c: 'Hayır. Bu iş için saha satışı ya da benzer bir deneyim gerekir.' }]),
 };
 
 export const basvuruSonrasi = [
   { baslik: 'Formu doldurursunuz.', metin: '“WhatsApp ile gönderin” düğmesine dokunursunuz. WhatsApp açılır. Mesajı siz gönderirsiniz.' },
-  { baslik: 'CV’nizi isteriz.', metin: 'Mesajınızı okuruz. CV’nizi WhatsApp’tan isteriz.' },
+  { baslik: 'Başvurunuzu okuruz.', metin: 'Mesajınızı ve formdan yüklediğiniz CV’yi okuruz.' },
   { baslik: 'Uygun bulursak sizi ararız.', metin: 'Uygun bulursak sizi ararız. Sonra sizi görüşmeye çağırırız.' },
-  { baslik: 'Çalışma modelini birlikte seçeriz.', metin: `İlk görüşme Öksüzoğulları Plaza’daki ofiste olur. ${modelCumlesi} ${sigortaCumlesi}` },
+  { baslik: 'Görüşme ofiste olur.', metin: 'İlk görüşme Öksüzoğulları Plaza’daki ofiste olur.' },
 ];

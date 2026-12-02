@@ -7,26 +7,24 @@
 import Ikon from './Ikon.astro';
 import { iletisim, cvUcu } from '../data/ortak';
 import { CV_ACCEPT } from '../scripts/cv';
-import { ulasim, type Program, type Secenek } from '../data/ilanlar';
+import { type Program, type Secenek } from '../data/ilanlar';
 interface Props { program: Program }
 const { program } = Astro.props;
 const puanlar = Array.from({ length: 5 }, (_, i) => String(i + 1));
 // Yıldızın dolu çizimi. İkon çizgisiyle aynı biçimdedir.
 const yildiz = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6.1-.9z';
 const rol: Secenek | null = program.roller.length > 1 ? { ad: 'rol', etiket: 'Hangi rol için başvuruyorsunuz?', secenekler: program.roller.map((r) => r.ad) } : null;
-const deneyim: Secenek = { ad: 'deneyim', etiket: 'Deneyiminiz hangi alanda?', secenekler: program.deneyim };
-const listeler = [...(rol ? [rol] : []), deneyim, ulasim];
-// Mesajdaki sıra: ad, rol, puan, deneyim, ulaşım. CV mesaja alan olarak yazılmaz, son satırda kodu yazar.
-const sira = ['ad', ...(rol ? ['rol'] : []), 'puan', 'deneyim', 'ulasim'];
+// Deneyim ve ulaşım Meta formunda sorulur. Site bu bilgileri yeniden sormaz.
+const listeler = [...(rol ? [rol] : [])];
+// Mesajdaki sıra: ad, rol, puan. CV mesaja alan olarak yazılmaz, son satırda kodu yazar.
+const sira = ['ad', ...(rol ? ['rol'] : []), 'puan'];
 const denetim = [...sira, 'cv'];
 // Eksik listesinde görünen kısa adlar.
-const kisaAdlar: Record<string, string> = { ad: 'Ad soyad', rol: 'Rol', puan: 'Puan', deneyim: 'Deneyim', ulasim: 'Ulaşım süresi', cv: 'CV' };
+const kisaAdlar: Record<string, string> = { ad: 'Ad soyad', rol: 'Rol', puan: 'Puan', cv: 'CV' };
 const etiketler: Record<string, string> = {
   ad: 'Ad soyad',
   rol: 'Rol',
   puan: 'Satış için pazarlama ve ikna gücü (1-5)',
-  deneyim: 'Deneyim',
-  ulasim: 'İSTOÇ’a tek yön ulaşım süresi',
 };
 ---
 <form class="bf" data-basvuru data-program={program.programAdi} data-basvuru-adi={program.basvuruAdi} data-numara={iletisim.whatsapp} data-cv-ucu={cvUcu} data-sira={sira.join(',')} data-denetim={denetim.join(',')} data-etiketler={JSON.stringify(etiketler)} data-kisa={JSON.stringify(kisaAdlar)} novalidate>

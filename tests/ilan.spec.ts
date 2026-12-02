@@ -78,11 +78,12 @@ test('sayfalar iş başvurusu çerçevesini ve reklam cümlelerini taşır, yaş
     await expect(page).toHaveTitle(/iş başvurusu/);
     expect(await page.title()).not.toMatch(/ortaklığı/);
     expect(await page.locator('body').innerText()).not.toMatch(/ortaklığı/i);
-    await expect(page.locator('body')).toContainText('Çalışma modelini ilk görüşmede birlikte seçiyoruz.');
-    await expect(page.locator('body')).toContainText('Sigortalı çalışma seçeneği de görüşülür.');
+    // Maaşlı iş "seçenek" diye anlatılmaz. Kullanıcı kararı, 2 Aralık 2026.
+    await expect(page.locator('body')).not.toContainText('Çalışma modeli');
+    await expect(page.locator('body')).not.toContainText('Sigortalı çalışma seçeneği');
+    await expect(page.locator('body')).not.toContainText('iStoc ile İSTOÇ aynı şey mi?');
     if (s !== 'istoc/?rol=saha') await expect(page.locator('body')).toContainText('Bu iş yalnız veri girişi değildir.');
     await expect(page.locator('body')).toContainText('Ofis Öksüzoğulları Plaza’da, İSTOÇ’un yanında.');
-    expect(await page.locator('body').innerText()).not.toMatch(/M3|durağı/);
     const metin = (await page.locator('body').innerText()).toLocaleLowerCase('tr-TR');
     expect(metin).not.toMatch(/\byaş\b|cinsiyet|kadın aday|erkek aday|iş ilanı/);
   }
@@ -124,13 +125,10 @@ test('başvuru formu seçilmeyen alanları canlı listeler', async ({ page }) =>
   await page.goto('istoc/?rol=saha');
   const eksik = page.locator('[data-bf-eksik]');
   await expect(eksik).toContainText('Şunları henüz seçmediniz:');
-  await expect(eksik).toContainText('Deneyim');
-  await page.locator('label:has(input[name="deneyim"][value="Saha satışı"])').click();
-  await expect(eksik).not.toContainText('Deneyim');
+  await expect(eksik).toContainText('Puan');
+  await page.locator('label:has(input[name="puan"][value="3"])').click();
+  await expect(eksik).not.toContainText('Puan');
   await page.locator('#bf-ad').fill('Ayşe Yılmaz');
-  for (const [ad, deger] of [['puan', '3'], ['deneyim', 'Toptan ticaret'], ['ulasim', '30 dakikaya kadar']]) {
-    await page.locator(`label:has(input[name="${ad}"][value="${deger}"])`).click();
-  }
   await expect(eksik).toContainText('CV');
   await page.locator('#bf-cv').setInputFiles(pdf);
   await expect(eksik).toContainText('Hepsi tamam.');
@@ -140,7 +138,7 @@ test('başvuru formu boşsa hata gösterir, ilk alana odaklanır ve WhatsApp aç
   await waYakala(page);
   await page.goto('istoc/?rol=saha');
   await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
-  for (const a of ['ad', 'puan', 'deneyim', 'ulasim', 'cv']) await expect(page.locator(`#bf-${a}-hata`)).toBeVisible();
+  for (const a of ['ad', 'puan', 'cv']) await expect(page.locator(`#bf-${a}-hata`)).toBeVisible();
   await expect(page.locator('#bf-ad')).toBeFocused();
   expect(page.url()).toContain('/istoc/?rol=saha');
 });
@@ -176,15 +174,11 @@ test('iStoc saha formu mesajı gösterir ve WhatsApp’ı her alan ayrı satırd
   await page.goto('istoc/?rol=saha');
   await page.locator('#bf-ad').fill('Ayşe Yılmaz');
   await sec(page, 'puan', '3');
-  await sec(page, 'deneyim', 'Emlak danışmanlığı');
-  await sec(page, 'ulasim', '31 ile 60 dakika');
   await page.locator('#bf-cv').setInputFiles(pdf);
   const onizleme = page.locator('[data-bf-onizleme] li');
   await expect(onizleme).toHaveText([
     '- Ad soyad: Ayşe Yılmaz',
     '- Satış için pazarlama ve ikna gücü (1-5): 3',
-    '- Deneyim: Emlak danışmanlığı',
-    '- İSTOÇ’a tek yön ulaşım süresi: 31 ile 60 dakika',
   ]);
   await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
   await expect(page).toHaveURL(/^https:\/\/wa\.me\/905322951080\?text=/);
@@ -206,8 +200,6 @@ test('CV zorunludur: dosya seçilmezse hata çıkar, yükleme ve WhatsApp olmaz'
   await page.goto('segika/');
   await page.locator('#bf-ad').fill('Ayşe Yılmaz');
   await sec(page, 'puan', '4');
-  await sec(page, 'deneyim', 'Çağrı merkezi');
-  await sec(page, 'ulasim', '30 dakikaya kadar');
   await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
   await expect(page.locator('#bf-cv-hata')).toHaveText('CV dosyanızı ekleyin.');
   await expect(page.locator('#bf-cv')).toBeFocused();
@@ -235,8 +227,6 @@ test('CV yüklenemezse hata çıkar ve WhatsApp açılmaz', async ({ page }) => 
   await page.goto('segika/');
   await page.locator('#bf-ad').fill('Ayşe Yılmaz');
   await sec(page, 'puan', '4');
-  await sec(page, 'deneyim', 'Çağrı merkezi');
-  await sec(page, 'ulasim', '30 dakikaya kadar');
   await page.locator('#bf-cv').setInputFiles(pdf);
   await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
   await expect(page.locator('[data-bf-durum]')).toContainText('Şu anda çok başvuru var.');
@@ -249,8 +239,6 @@ test('bağlantı koparsa genel hata çıkar ve WhatsApp açılmaz', async ({ pag
   await page.goto('segika/');
   await page.locator('#bf-ad').fill('Ayşe Yılmaz');
   await sec(page, 'puan', '4');
-  await sec(page, 'deneyim', 'Çağrı merkezi');
-  await sec(page, 'ulasim', '30 dakikaya kadar');
   await page.locator('#bf-cv').setInputFiles(pdf);
   await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
   await expect(page.locator('[data-bf-durum]')).toContainText('CV yüklenemedi.');
@@ -306,17 +294,33 @@ test('ikna gücü 5 yıldızla seçilir, seçilen ve öncekiler dolar', async ({
   await expect(page.locator('[data-bf-yildiz-yazi]')).toHaveText('5 yıldızdan 3 yıldız');
 });
 
-test('Segika deneyim listesinde bordro ve başka bir iş seçenekleri yoktur', async ({ page }) => {
-  await page.goto('segika/');
-  await expect(page.locator('input[name="deneyim"]')).toHaveCount(4);
-  await expect(page.locator('input[name="deneyim"][value="Bordro ya da insan kaynakları"]')).toHaveCount(0);
-  await expect(page.locator('input[name="deneyim"][value="Başka bir iş"]')).toHaveCount(0);
+// Meta formunun sorduğu bilgi sitede yeniden sorulmaz. Kullanıcı kararı, 2 Aralık 2026.
+test('deneyim ve ulaşım soruları sitede yoktur, Meta formunda sorulur', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
+  for (const s of programlar) {
+    await page.goto(s);
+    await expect(page.locator('input[name="deneyim"]')).toHaveCount(0);
+    await expect(page.locator('input[name="ulasim"]')).toHaveCount(0);
+    await expect(page.locator('[data-basvuru]')).not.toContainText('ulaşım');
+  }
 });
 
-test('ulaşım süresi üç seçenektir', async ({ page }) => {
+test('SSS ve başvuru adımları CV’nin formdan yüklendiğini söyler', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
+  for (const s of programlar) {
+    await page.goto(s);
+    const soru = page.locator('details', { hasText: 'CV’mi nasıl gönderirim?' });
+    await soru.locator('summary').click();
+    await expect(soru).toContainText('CV dosyanızı bu sayfadaki formdan yükleyin.');
+    await expect(page.locator('body')).not.toContainText('CV’nizi WhatsApp’tan isteriz.');
+  }
+});
+
+test('saha sayfası deneyimsiz başvuruyu kabul etmez', async ({ page }) => {
   await page.goto('istoc/?rol=saha');
-  const degerler = await page.locator('input[name="ulasim"]').evaluateAll((es) => es.map((e) => (e as HTMLInputElement).value));
-  expect(degerler).toEqual(['30 dakikaya kadar', '31 ile 60 dakika', '60 dakikadan fazla']);
+  const soru = page.locator('details', { hasText: 'Saha satışı deneyimim yok. Başvurabilir miyim?' });
+  await soru.locator('summary').click();
+  await expect(soru).toContainText('Hayır. Bu iş için saha satışı ya da benzer bir deneyim gerekir.');
 });
 
 test('arama saati sorusu formda yoktur', async ({ page }) => {
@@ -349,7 +353,7 @@ test('ilerleme çubukları üstte birikerek yapışık kalır', async ({ page })
   await page.evaluate(() => window.scrollBy(0, 300));
   await expect(test_).toBeVisible();
   await expect(form).toBeVisible();
-  await expect(form).toContainText('0 / 5');
+  await expect(form).toContainText('0 / 3'); // Ad, puan ve CV.
   await page.waitForTimeout(600); // Kayma hareketi biter.
   const t = await test_.boundingBox();
   const f = await form.boundingBox();
@@ -495,7 +499,7 @@ test('rol penceresi iki rolün farkını anlatır, kişi pencerede seçer, vazge
   await pencere.getByRole('button', { name: /Pazarlama destek masasını seçiyorum/ }).click();
   await expect(page).toHaveURL(/\?rol=crm$/);
   await expect(page.locator('[data-basvuru]')).toHaveCount(1);
-  await expect(page.locator('input[name="deneyim"][value="Çağrı merkezi"]')).toHaveCount(1);
+  await expect(page).toHaveTitle('iStoc CRM iş başvurusu: pazarlama destek masası');
 });
 
 test('rol penceresi başlığıyla birlikte en üstten açılır', async ({ page }) => {
@@ -549,10 +553,6 @@ test('Vazgeç düğmesi beyaz zeminli, kırmızı yazılı, çerçeveli ve kabar
   expect(kutu.height).toBeGreaterThanOrEqual(44);
 });
 
-test('iStoc saha deneyim listesinde başka bir iş seçeneği yoktur', async ({ page }) => {
-  await page.goto('istoc/?rol=saha');
-  await expect(page.locator('input[name="deneyim"][value="Başka bir iş"]')).toHaveCount(0);
-});
 
 // Reklamdaki maaş sayfada da yazar. Kaynak: bolunmus kampanyası, 2 Aralık 2026 kararı.
 const maaslar: Record<string, string> = {

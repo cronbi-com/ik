@@ -13,7 +13,10 @@ Sayfalar Segika ve iStoc iş başvurularını anlatır. Amaç, uygun olmayan ada
 - Başlıklar "Segika CRM iş başvurusu", "iStoc CRM iş başvurusu" ve "iStoc saha satış iş başvurusu"dur.
 - WhatsApp mesajının ilk satırı bu adı yazar. Örneğin "Merhaba. iStoc saha satış iş başvurusu yapıyorum."
 - CV yükleme ucuna giden program adı (programAdi) eski adıyla kalır. Apps Script bu adı denetler.
-- Şu iki cümle sayfada aynen yer alır: "Çalışma modelini ilk görüşmede birlikte seçiyoruz." ve "Sigortalı çalışma seçeneği de görüşülür."
+- Sayfa maaşlı ve sigortalı çalışmayı "seçenek" diye anlatmaz. "Çalışma modeli" sorusu ve cümleleri yer almaz. Bu, kullanıcının 2 Aralık 2026 Çarşamba günkü kararıdır.
+- Aynı soru Meta formunda ve sitede birlikte sorulmaz. Deneyim ve ulaşım soruları yalnız Meta formundadır. "Ad soyad" sitede de kalır. Bu da kullanıcının 2 Aralık 2026 kararıdır.
+- "İSTOÇ ile iStoc aynı şey mi?" sorusu sitede yer almaz.
+- Saha satışında deneyimsiz başvuru kabul edilmez. CRM rollerinde deneyimsiz aday Meta formundaki beceri sorularıyla elenir.
 - Yaş ve cinsiyet sayfada hiçbir yerde yazılmaz.
 - Maaş reklamdaki gibi yazılır. CRM rolleri: asgari ücret, yol ücreti ve harçlık. Saha satışı: 50.000 TL maaş, yol ücreti ve harçlık. Bu, kullanıcının 2 Aralık 2026 Çarşamba günkü kararıdır.
 - Performansa göre prim alındığı yazılır. Primin tutarı yazılmaz. Prim garantisi verilmez.
