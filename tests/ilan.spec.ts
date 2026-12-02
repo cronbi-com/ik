@@ -8,6 +8,15 @@ const waYakala = async (page: Page) => {
   await page.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>wa</p>' }));
 };
 
+// CV yükleme ucunu taklit eder. Gerçek Drive'a dosya gitmez.
+const CV_UCU = 'https://script.google.com/macros/s/**';
+const cvUcu = async (page: Page, yanit: object = { ok: true }) => {
+  const govdeler: string[] = [];
+  await page.route(CV_UCU, async (r) => { govdeler.push(r.request().postData() ?? ''); await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(yanit) }); });
+  return govdeler;
+};
+const pdf = { name: 'ozgecmis.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF\n') };
+
 for (const genislik of [320, 360, 375, 390, 640]) {
   test.describe(`${genislik} px`, () => {
     test.use({ viewport: { width: genislik, height: 760 } });
@@ -120,6 +129,8 @@ test('başvuru formu seçilmeyen alanları canlı listeler', async ({ page }) =>
   for (const [ad, deger] of [['puan', '3'], ['deneyim', 'Toptan ticaret'], ['ulasim', '30 dakikaya kadar']]) {
     await page.locator(`label:has(input[name="${ad}"][value="${deger}"])`).click();
   }
+  await expect(eksik).toContainText('CV');
+  await page.locator('#bf-cv').setInputFiles(pdf);
   await expect(eksik).toContainText('Hepsi tamam.');
 });
 
@@ -127,7 +138,7 @@ test('başvuru formu boşsa hata gösterir, ilk alana odaklanır ve WhatsApp aç
   await waYakala(page);
   await page.goto('istoc/?rol=saha');
   await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
-  for (const a of ['ad', 'puan', 'deneyim', 'ulasim']) await expect(page.locator(`#bf-${a}-hata`)).toBeVisible();
+  for (const a of ['ad', 'puan', 'deneyim', 'ulasim', 'cv']) await expect(page.locator(`#bf-${a}-hata`)).toBeVisible();
   await expect(page.locator('#bf-ad')).toBeFocused();
   expect(page.url()).toContain('/istoc/?rol=saha');
 });
@@ -154,27 +165,74 @@ const sec = (page: Page, ad: string, deger: string) => page.locator(`input[name=
 
 test('iStoc saha formu mesajı gösterir ve WhatsApp’ı her alan ayrı satırda açar', async ({ page }) => {
   await waYakala(page);
+  const govdeler = await cvUcu(page);
   await page.goto('istoc/?rol=saha');
   await page.locator('#bf-ad').fill('Ayşe Yılmaz');
   await sec(page, 'puan', '3');
   await sec(page, 'deneyim', 'Emlak danışmanlığı');
-  await sec(page, 'ulasim', '60 dakikaya kadar');
+  await sec(page, 'ulasim', '31 ile 60 dakika');
+  await page.locator('#bf-cv').setInputFiles(pdf);
   const onizleme = page.locator('[data-bf-onizleme] li');
   await expect(onizleme).toHaveText([
     '- Ad soyad: Ayşe Yılmaz',
     '- Satış için pazarlama ve ikna gücü (1-5): 3',
     '- Deneyim: Emlak danışmanlığı',
-    '- İSTOÇ’a tek yön ulaşım süresi: 60 dakikaya kadar',
+    '- İSTOÇ’a tek yön ulaşım süresi: 31 ile 60 dakika',
   ]);
-  const bag = page.getByRole('link', { name: 'WhatsApp ile gönderin' });
-  const adres = (await bag.getAttribute('href'))!;
-  expect(adres.startsWith('https://wa.me/905322951080?text=')).toBe(true);
-  const satirlar = decodeURIComponent(adres.split('text=')[1]).split('\n');
+  await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
+  await expect(page).toHaveURL(/^https:\/\/wa\.me\/905322951080\?text=/);
+  const satirlar = decodeURIComponent(page.url().split('text=')[1]).split('\n');
   expect(satirlar).toContain('Program: iStoc iş ortaklığı programı, saha satışı');
   expect(satirlar.some((x) => x.includes('Arama saati'))).toBe(false);
-  expect(satirlar.at(-1)).toBe('CV’mi WhatsApp’tan gönderebilirim.');
-  await bag.click();
-  await expect(page).toHaveURL(/^https:\/\/wa\.me\/905322951080\?text=/);
+  expect(satirlar.at(-1)).toMatch(/^CV’mi yükledim\. CV kodu: [A-Z0-9]{6}$/);
+  // Yüklenen CV ile WhatsApp mesajı aynı kodu taşır.
+  const govde = JSON.parse(govdeler[0]);
+  expect(satirlar.at(-1)).toContain(govde.kod);
+  expect(govde).toMatchObject({ ad: 'Ayşe Yılmaz', dosyaAdi: 'ozgecmis.pdf', program: 'iStoc iş ortaklığı programı, saha satışı' });
+  expect(Buffer.from(govde.dosya, 'base64').toString()).toContain('%PDF-1.4');
+});
+
+test('CV zorunludur: dosya seçilmezse hata çıkar, yükleme ve WhatsApp olmaz', async ({ page }) => {
+  await waYakala(page);
+  const govdeler = await cvUcu(page);
+  await page.goto('segika/');
+  await page.locator('#bf-ad').fill('Ayşe Yılmaz');
+  await sec(page, 'puan', '4');
+  await sec(page, 'deneyim', 'Çağrı merkezi');
+  await sec(page, 'ulasim', '30 dakikaya kadar');
+  await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
+  await expect(page.locator('#bf-cv-hata')).toHaveText('CV dosyanızı ekleyin.');
+  await expect(page.locator('#bf-cv')).toBeFocused();
+  expect(govdeler).toHaveLength(0);
+  expect(page.url()).toContain('/segika/');
+});
+
+test('CV yalnız PDF, DOC, DOCX, ODT ve RTF olabilir, en çok 5 MB', async ({ page }) => {
+  await page.goto('segika/');
+  const girdi = page.locator('#bf-cv');
+  await expect(girdi).toHaveAttribute('accept', /\.pdf/);
+  for (const u of ['.doc', '.docx', '.odt', '.rtf']) await expect(girdi).toHaveAttribute('accept', new RegExp(`\\${u}(,|$)`));
+  await girdi.setInputFiles({ name: 'cv.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
+  await expect(page.locator('#bf-cv-hata')).toHaveText('Bu dosya türü olmaz. PDF, DOC, DOCX, ODT ya da RTF seçin.');
+  await girdi.setInputFiles({ name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(5 * 1024 * 1024 + 1) });
+  await expect(page.locator('#bf-cv-hata')).toHaveText('Dosya 5 MB’tan büyük. Daha küçük bir dosya seçin.');
+  await girdi.setInputFiles({ name: 'eski-cv.doc', mimeType: 'application/msword', buffer: Buffer.from('doc') });
+  await expect(page.locator('#bf-cv-hata')).toBeHidden();
+  await expect(page.locator('[data-bf-cv-ad]')).toHaveText('eski-cv.doc');
+});
+
+test('CV yüklenemezse hata çıkar ve WhatsApp açılmaz', async ({ page }) => {
+  await waYakala(page);
+  await cvUcu(page, { ok: false, hata: 'yogun' });
+  await page.goto('segika/');
+  await page.locator('#bf-ad').fill('Ayşe Yılmaz');
+  await sec(page, 'puan', '4');
+  await sec(page, 'deneyim', 'Çağrı merkezi');
+  await sec(page, 'ulasim', '30 dakikaya kadar');
+  await page.locator('#bf-cv').setInputFiles(pdf);
+  await page.getByRole('link', { name: 'WhatsApp ile gönderin' }).click();
+  await expect(page.locator('[data-bf-durum]')).toContainText('CV yüklenemedi.');
+  expect(page.url()).toContain('/segika/');
 });
 
 test('telefon numarası WhatsApp’ı olmayan kişi için görünür', async ({ page }) => {
@@ -229,7 +287,7 @@ test('Segika deneyim listesinde bordro ve başka bir iş seçenekleri yoktur', a
 test('ulaşım süresi üç seçenektir', async ({ page }) => {
   await page.goto('istoc/?rol=saha');
   const degerler = await page.locator('input[name="ulasim"]').evaluateAll((es) => es.map((e) => (e as HTMLInputElement).value));
-  expect(degerler).toEqual(['30 dakikaya kadar', '60 dakikaya kadar', 'Henüz bilmiyorum']);
+  expect(degerler).toEqual(['30 dakikaya kadar', '31 ile 60 dakika', '60 dakikadan fazla']);
 });
 
 test('arama saati sorusu formda yoktur', async ({ page }) => {
@@ -262,7 +320,7 @@ test('ilerleme çubukları üstte birikerek yapışık kalır', async ({ page })
   await page.evaluate(() => window.scrollBy(0, 300));
   await expect(test_).toBeVisible();
   await expect(form).toBeVisible();
-  await expect(form).toContainText('0 / 4');
+  await expect(form).toContainText('0 / 5');
   await page.waitForTimeout(600); // Kayma hareketi biter.
   const t = await test_.boundingBox();
   const f = await form.boundingBox();
@@ -460,4 +518,9 @@ test('Vazgeç düğmesi beyaz zeminli, kırmızı yazılı, çerçeveli ve kabar
   expect(stil.altCizgi).toBe('none');
   const kutu = (await dugme.boundingBox())!;
   expect(kutu.height).toBeGreaterThanOrEqual(44);
+});
+
+test('iStoc saha deneyim listesinde başka bir iş seçeneği yoktur', async ({ page }) => {
+  await page.goto('istoc/?rol=saha');
+  await expect(page.locator('input[name="deneyim"][value="Başka bir iş"]')).toHaveCount(0);
 });

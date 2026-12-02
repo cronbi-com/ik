@@ -13,7 +13,14 @@ Sayfalar iş ortaklığı programlarını anlatır. Amaç, uygun olmayan adayın
 - Şu iki cümle sayfada aynen yer alır: "Çalışma modelini ilk görüşmede birlikte seçiyoruz." ve "Sigortalı çalışma seçeneği de görüşülür."
 - Yaş ve cinsiyet sayfada hiçbir yerde yazılmaz.
 - Ücret, prim ve kazanç yazılmaz. Kazanç garantisi verilmez.
-- Form alanları Meta formuyla aynıdır. Adres, kimlik numarası ve CV dosyası istenmez. CV WhatsApp’tan istenir.
+- Form alanları Meta formuyla aynıdır. Adres ve kimlik numarası istenmez.
+- CV dosyası zorunludur. Bu, kullanıcının 2 Aralık 2026 Çarşamba günkü kararıdır.
+  - Aday CV'yi ik sayfasındaki formda yükler. Meta formu dosya almaz.
+  - Kabul edilen türler PDF, DOC, DOCX, ODT ve RTF'dir. Dosya en çok 5 MB olur.
+  - Dosya Google Apps Script ucuyla turksab.yonetim hesabının Drive'ına gider. Klasörün adı "bolunmus CV"dir.
+  - Her CV için "bolunmus - basvurular" tablosunun "CV" sayfasına bir satır yazılır.
+  - Ucun kodu `apps-script/cv-yukle.gs` dosyasındadır. Uç adresi `src/data/ortak.ts` dosyasındadır.
+  - WhatsApp mesajı CV kodunu taşır. Kod, mesajı Drive'daki dosyayla eşleştirir.
 - Çalışma saatleri hafta içi 08:30 ile 18:30, cumartesi 08:30 ile 13:30 arasıdır.
 - WhatsApp numarası ve harita adresi kullanıcının verdiği değerlerdir.
 - İSTOÇ bir ticaret merkezidir ve yalnız yer adıdır. Program adı kampanyadaki gibi iStoc’tur.

@@ -1,9 +1,12 @@
 ---
 // Başvuru formu. Alanlar Meta başvuru formuyla aynıdır.
-// Veriler sunucuya gitmez. Mesaj tarayıcıda hazırlanır ve WhatsApp'ta açılır.
+// CV dosyası zorunludur. CV, Google Apps Script ucuyla Drive'a yüklenir.
+// Öbür veriler sunucuya gitmez. Mesaj tarayıcıda hazırlanır ve WhatsApp'ta açılır.
+// CV yüklenince WhatsApp açılır. Mesaj, CV ile eşleşen CV kodunu taşır.
 // Her alan mesajda ayrı satırda ve madde olarak yazılır.
 import Ikon from './Ikon.astro';
-import { iletisim } from '../data/ortak';
+import { iletisim, cvUcu } from '../data/ortak';
+import { CV_ACCEPT } from '../scripts/cv';
 import { ulasim, type Program, type Secenek } from '../data/ilanlar';
 interface Props { program: Program }
 const { program } = Astro.props;
@@ -13,10 +16,11 @@ const yildiz = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6
 const rol: Secenek | null = program.roller.length > 1 ? { ad: 'rol', etiket: 'Hangi rol için başvuruyorsunuz?', secenekler: program.roller.map((r) => r.ad) } : null;
 const deneyim: Secenek = { ad: 'deneyim', etiket: 'Deneyiminiz hangi alanda?', secenekler: program.deneyim };
 const listeler = [...(rol ? [rol] : []), deneyim, ulasim];
-// Mesajdaki sıra: ad, rol, puan, deneyim, ulaşım.
+// Mesajdaki sıra: ad, rol, puan, deneyim, ulaşım. CV mesaja alan olarak yazılmaz, son satırda kodu yazar.
 const sira = ['ad', ...(rol ? ['rol'] : []), 'puan', 'deneyim', 'ulasim'];
+const denetim = [...sira, 'cv'];
 // Eksik listesinde görünen kısa adlar.
-const kisaAdlar: Record<string, string> = { ad: 'Ad soyad', rol: 'Rol', puan: 'Puan', deneyim: 'Deneyim', ulasim: 'Ulaşım süresi' };
+const kisaAdlar: Record<string, string> = { ad: 'Ad soyad', rol: 'Rol', puan: 'Puan', deneyim: 'Deneyim', ulasim: 'Ulaşım süresi', cv: 'CV' };
 const etiketler: Record<string, string> = {
   ad: 'Ad soyad',
   rol: 'Rol',
@@ -25,7 +29,7 @@ const etiketler: Record<string, string> = {
   ulasim: 'İSTOÇ’a tek yön ulaşım süresi',
 };
 ---
-<form class="bf" data-basvuru data-program={program.programAdi} data-numara={iletisim.whatsapp} data-sira={sira.join(',')} data-etiketler={JSON.stringify(etiketler)} data-kisa={JSON.stringify(kisaAdlar)} novalidate>
+<form class="bf" data-basvuru data-program={program.programAdi} data-numara={iletisim.whatsapp} data-cv-ucu={cvUcu} data-sira={sira.join(',')} data-denetim={denetim.join(',')} data-etiketler={JSON.stringify(etiketler)} data-kisa={JSON.stringify(kisaAdlar)} novalidate>
   <div class="bf__alan">
     <label for="bf-ad">Adınız ve soyadınız</label>
     <input id="bf-ad" name="ad" type="text" autocomplete="name" required minlength="3" />
@@ -67,6 +71,17 @@ const etiketler: Record<string, string> = {
     </fieldset>
   ))}
 
+  <div class="bf__alan">
+    <label for="bf-cv">CV dosyanız</label>
+    <p class="bf__aciklama" id="bf-cv-aciklama">CV zorunludur. PDF, DOC, DOCX, ODT ya da RTF seçin. Dosya en çok 5 MB olabilir.</p>
+    <div class="bf__dosya">
+      <input id="bf-cv" name="cv" type="file" accept={CV_ACCEPT} required aria-describedby="bf-cv-aciklama" />
+      <span class="bf__dosya-dugme" aria-hidden="true">CV dosyası seçin</span>
+    </div>
+    <p class="bf__dosya-ad" data-bf-cv-ad hidden></p>
+    <p class="bf__hata" id="bf-cv-hata" hidden>CV dosyanızı ekleyin.</p>
+  </div>
+
   <div class="bf__eksik" data-bf-eksik aria-live="polite"></div>
 
   <section class="bf__onizleme" aria-labelledby="bf-onizleme-b">
@@ -75,7 +90,8 @@ const etiketler: Record<string, string> = {
   </section>
 
   <a class="dugme dugme--wa dugme--genis" href={`https://wa.me/${iletisim.whatsapp}`} data-bf-gonder><Ikon ad="whatsapp" boyut={22} />WhatsApp ile gönderin</a>
-  <p class="bf__not">Düğmeye dokununca WhatsApp açılır. Mesaj hazır gelir. Mesajı WhatsApp’ta siz gönderirsiniz. CV’nizi WhatsApp’tan isteriz.</p>
+  <p class="bf__durum" data-bf-durum aria-live="polite" hidden></p>
+  <p class="bf__not">Düğmeye dokununca önce CV’niz yüklenir. Sonra WhatsApp açılır. Mesaj hazır gelir. Mesajı WhatsApp’ta siz gönderirsiniz.</p>
   <p class="bf__not">WhatsApp’ınız yoksa bu numarayı arayın: <a href={`tel:+${iletisim.whatsapp}`}>{iletisim.whatsappGorunen}</a>.</p>
 </form>
 
@@ -127,10 +143,36 @@ const etiketler: Record<string, string> = {
   .bf__onizleme li { font-size: var(--boy-kucuk); }
   .bf__onizleme li[data-bos] { color: var(--renk-soluk); }
   .bf__not { margin: 0; color: var(--renk-soluk); font-size: var(--boy-kucuk); }
+  /* Yerel dosya düğmesi tarayıcı dilinde yazı gösterir. Bu yüzden görünmez tutulur ve üstüne Türkçe düğme çizilir. */
+  .bf__dosya { position: relative; }
+  .bf__dosya input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; font-size: var(--boy-govde); }
+  .bf__dosya-dugme { display: flex; align-items: center; justify-content: center; min-height: var(--dokunma); padding: var(--b-2) var(--b-4); border-radius: var(--r-control); background: var(--vurgu); color: var(--vurgu-yazi); font-weight: 600; transition: background-color var(--sure-kisa) var(--egri); }
+  .bf__dosya:hover .bf__dosya-dugme { background: var(--vurgu-koyu); }
+  .bf__dosya input[aria-invalid='true'] + .bf__dosya-dugme { box-shadow: inset 0 0 0 2px var(--renk-hata); }
+  :global(html[data-klavye]) .bf__dosya input:focus-visible + .bf__dosya-dugme { box-shadow: 0 2px 0 0 var(--renk-yuzey), 0 calc(2px + var(--odak-kalinlik)) 0 0 var(--renk-odak); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .bf__dosya-ad { margin: 0; font-weight: 600; overflow-wrap: break-word; }
+  .bf__dosya-ad[hidden], .bf__durum[hidden] { display: none; }
+  .bf__durum { margin: 0; padding: var(--b-4); border-radius: var(--r-surface); background: var(--renk-wa-zemin); font-weight: 600; }
+  .bf__durum[data-hata] { background: var(--renk-hayir-zemin); color: var(--renk-hayir-yazi); }
 </style>
 
 <script>
   import { mesajKur, waAdresi, type Alan } from '../scripts/whatsapp';
+  import { cvDenetle, cvKoduUret, type CvHatasi } from '../scripts/cv';
+
+  const CV_METNI: Record<CvHatasi, string> = {
+    bos: 'CV dosyanızı ekleyin.',
+    tur: 'Bu dosya türü olmaz. PDF, DOC, DOCX, ODT ya da RTF seçin.',
+    boyut: 'Dosya 5 MB’tan büyük. Daha küçük bir dosya seçin.',
+  };
+
+  // Dosyayı base64 metnine çevirir. Ön ek ("data:...;base64,") atılır.
+  const base64Oku = (dosya: File) => new Promise<string>((coz, red) => {
+    const okuyucu = new FileReader();
+    okuyucu.onload = () => coz(String(okuyucu.result).split(',')[1] ?? '');
+    okuyucu.onerror = () => red(okuyucu.error);
+    okuyucu.readAsDataURL(dosya);
+  });
 
   // Gönder düğmesi gerçek bir bağlantıdır. Telefonda WhatsApp uygulamasını en güvenilir bu yol açar.
   // Bağlantı adresi her değişiklikte güncellenir. Form eksikse dokunuş durdurulur ve hata gösterilir.
@@ -138,6 +180,13 @@ const etiketler: Record<string, string> = {
     const onizleme = form.querySelector<HTMLUListElement>('[data-bf-onizleme]')!;
     const gonder = form.querySelector<HTMLAnchorElement>('[data-bf-gonder]')!;
     const sira = form.dataset.sira!.split(',');
+    const denetim = form.dataset.denetim!.split(',');
+    const cvGirdi = form.querySelector<HTMLInputElement>('#bf-cv')!;
+    const cvAd = form.querySelector<HTMLElement>('[data-bf-cv-ad]')!;
+    const cvHata = form.querySelector<HTMLElement>('#bf-cv-hata')!;
+    const durum = form.querySelector<HTMLElement>('[data-bf-durum]')!;
+    const cvDosya = () => cvGirdi.files?.[0] ?? null;
+    let gonderiliyor = false;
     const etiketler = JSON.parse(form.dataset.etiketler!) as Record<string, string>;
     const kisa = JSON.parse(form.dataset.kisa!) as Record<string, string>;
     const eksik = form.querySelector<HTMLElement>('[data-bf-eksik]')!;
@@ -145,7 +194,7 @@ const etiketler: Record<string, string> = {
 
     const deger = (ad: string) => String(new FormData(form).get(ad) ?? '').trim();
     const alanlar = (): Alan[] => sira.map((ad) => ({ etiket: etiketler[ad], deger: deger(ad) }));
-    const gecerli = (ad: string) => (ad === 'ad' ? deger(ad).length >= 3 : deger(ad) !== '');
+    const gecerli = (ad: string) => (ad === 'cv' ? cvDenetle(cvDosya()) === null : ad === 'ad' ? deger(ad).length >= 3 : deger(ad) !== '');
 
     const ciz = () => {
       onizleme.replaceChildren(...alanlar().map((a) => {
@@ -156,8 +205,8 @@ const etiketler: Record<string, string> = {
       }));
       gonder.href = waAdresi(form.dataset.numara!, mesajKur(form.dataset.program!, alanlar()));
       // Seçilmeyen alanlar adıyla listelenir. Hepsi seçilince olumlu bildirim çıkar.
-      const kalan = sira.filter((ad) => !gecerli(ad)).map((ad) => kisa[ad]);
-      document.dispatchEvent(new CustomEvent('ilerleme', { detail: { kod: 'form', n: sira.length - kalan.length, toplam: sira.length } }));
+      const kalan = denetim.filter((ad) => !gecerli(ad)).map((ad) => kisa[ad]);
+      document.dispatchEvent(new CustomEvent('ilerleme', { detail: { kod: 'form', n: denetim.length - kalan.length, toplam: denetim.length } }));
       const p = document.createElement('p');
       p.textContent = kalan.length ? `Şunları henüz seçmediniz: ${kalan.join(', ')}.` : 'Hepsi tamam. Mesajı gönderebilirsiniz.';
       eksik.replaceChildren(p);
@@ -168,9 +217,10 @@ const etiketler: Record<string, string> = {
     // Hata metni yalnız görünürken alana bağlanır. Böylece ekran okuyucu boş alanı hatalı okumaz.
     const hataGoster = (ad: string, goster: boolean) => {
       const hata = form.querySelector<HTMLElement>(`#bf-${ad}-hata`)!;
+      if (ad === 'cv') hata.textContent = CV_METNI[cvDenetle(cvDosya()) ?? 'bos'];
       hata.hidden = !goster;
       const girdiler = form.querySelectorAll<HTMLInputElement>(`[name="${ad}"]`);
-      const hedef = ad === 'ad' ? girdiler[0] : girdiler[0].closest('fieldset')!;
+      const hedef = ad === 'ad' || ad === 'cv' ? girdiler[0] : girdiler[0].closest('fieldset')!;
       const onceki = (hedef.getAttribute('aria-describedby') ?? '').split(' ').filter((x) => x && x !== hata.id);
       const yeni = goster ? [...onceki, hata.id] : onceki;
       if (yeni.length) hedef.setAttribute('aria-describedby', yeni.join(' '));
@@ -184,22 +234,64 @@ const etiketler: Record<string, string> = {
       if (ad && gecerli(ad)) hataGoster(ad, false);
     });
 
+    // Dosya seçilince adı gösterilir. Dosya uygun değilse hata hemen çıkar.
+    cvGirdi.addEventListener('change', () => {
+      const dosya = cvDosya();
+      cvAd.hidden = !dosya;
+      cvAd.textContent = dosya?.name ?? '';
+      hataGoster('cv', Boolean(dosya) && !gecerli('cv'));
+      ciz();
+    });
+
     const dogrula = () => {
-      const hatali = sira.filter((ad) => !gecerli(ad));
-      sira.forEach((ad) => hataGoster(ad, hatali.includes(ad)));
+      const hatali = denetim.filter((ad) => !gecerli(ad));
+      denetim.forEach((ad) => hataGoster(ad, hatali.includes(ad)));
       if (hatali.length) form.querySelector<HTMLInputElement>(`[name="${hatali[0]}"]`)!.focus();
       return hatali.length === 0;
     };
 
-    gonder.addEventListener('click', (e) => {
+    const durumYaz = (metin: string, hata = false) => {
+      durum.hidden = !metin;
+      durum.textContent = metin;
+      durum.toggleAttribute('data-hata', hata);
+    };
+
+    // Önce CV yüklenir. Yükleme başarılıysa WhatsApp, CV koduyla açılır.
+    const gonderVeAc = async () => {
+      if (gonderiliyor) return;
       ciz();
-      if (!dogrula()) e.preventDefault();
+      if (!dogrula()) return;
+      gonderiliyor = true;
+      gonder.setAttribute('aria-disabled', 'true');
+      durumYaz('CV yükleniyor. Lütfen bekleyin.');
+      try {
+        const dosya = cvDosya()!;
+        const kod = cvKoduUret();
+        const yanit = await fetch(form.dataset.cvUcu!, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ kod, program: form.dataset.program, rol: '', ad: deger('ad'), dosyaAdi: dosya.name, tur: dosya.type, dosya: await base64Oku(dosya) }),
+        });
+        const sonuc = (await yanit.json()) as { ok?: boolean };
+        if (!sonuc.ok) throw new Error('yukleme');
+        durumYaz('CV yüklendi. WhatsApp açılıyor.');
+        window.location.href = waAdresi(form.dataset.numara!, mesajKur(form.dataset.program!, alanlar(), kod));
+      } catch {
+        durumYaz('CV yüklenemedi. İnternet bağlantınızı kontrol edin ve yeniden deneyin.', true);
+      } finally {
+        gonderiliyor = false;
+        gonder.removeAttribute('aria-disabled');
+      }
+    };
+
+    gonder.addEventListener('click', (e) => {
+      e.preventDefault();
+      void gonderVeAc();
     });
-    // Enter tuşu formu gönderirse de aynı denetim çalışır.
+    // Enter tuşu formu gönderirse de aynı akış çalışır.
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      ciz();
-      if (dogrula()) window.location.href = gonder.href;
+      void gonderVeAc();
     });
 
     ciz();

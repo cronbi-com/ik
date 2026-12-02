@@ -37,7 +37,7 @@ const yer = 'Ofis Öksüzoğulları Plaza’da, İSTOÇ’un yanında.';
 export const ulasim: Secenek = {
   ad: 'ulasim',
   etiket: 'İSTOÇ’a tek yön ulaşım süreniz',
-  secenekler: ['30 dakikaya kadar', '60 dakikaya kadar', 'Henüz bilmiyorum'],
+  secenekler: ['30 dakikaya kadar', '31 ile 60 dakika', '60 dakikadan fazla'],
 };
 
 const crmGunu = (kimi: string) => [
@@ -191,7 +191,7 @@ export const istocSaha: Program = {
     { s: 'Telefonda bir uygulamayı açıp müşteriye gösterebilir misiniz?', beklenen: 'evet', neden: 'Hizmet müşteriye telefonda gösterilir.' },
     ...istocOrtak.ortakTest,
   ],
-  deneyim: ['Saha satışı', 'Emlak danışmanlığı', 'Toptan ticaret', 'Mağaza satışı', 'Başka bir iş', 'Deneyimim yok'],
+  deneyim: ['Saha satışı', 'Emlak danışmanlığı', 'Toptan ticaret', 'Mağaza satışı', 'Deneyimim yok'],
   sss: istocOrtak.sss([{ s: 'Saha satışı deneyimim yok. Başvurabilir miyim?', c: 'Evet, başvurabilirsiniz. Ama gün boyu sahada çalışmaya hazır olmanız gerekir.' }]),
 };
 

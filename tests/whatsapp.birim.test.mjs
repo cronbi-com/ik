@@ -14,6 +14,11 @@ test('her alan ayrı satırda ve madde olarak yazılır', () => {
   assert.equal(satirlar.at(-1), 'CV’mi WhatsApp’tan gönderebilirim.');
 });
 
+test('CV yüklendiyse son satır CV kodunu yazar', () => {
+  const m = mesajKur('Segika', [{ etiket: 'Ad soyad', deger: 'Ayşe' }], 'K7M2PX');
+  assert.equal(m.split('\n').at(-1), 'CV’mi yükledim. CV kodu: K7M2PX');
+});
+
 test('alan içindeki satır sonları tek satıra indirilir, boşluklar kırpılır', () => {
   const m = mesajKur('İlan', [{ etiket: 'Ad soyad', deger: '  Ali\nVeli  ' }]);
   assert.ok(m.split('\n').includes('- Ad soyad: Ali Veli'));
