@@ -61,8 +61,9 @@ export const segika: Program = {
     baslik: 'Ne anlatıyoruz?',
     giris: 'Segika, işverenlerin SGK işlerinin çoğunu kendiliğinden yapan bir programdır. Anlatmak için önce işverenin ihtiyacını anlamanız gerekir.',
     vitrin: [
-      { deger: '20 bin+', metin: 'firma için her ay işlem. Bu sayı Segika’nın kendi beyanıdır.' },
-      { deger: '1,7 milyon+', metin: 'çalışan için her ay işlem. Bu sayı da Segika’nın kendi beyanıdır.' },
+      { deger: '34 bin+', metin: 'firma için her ay işlem. Bu sayı Segika’nın kendi verisidir.' },
+      { deger: '2,4 milyon+', metin: 'çalışan için her ay işlem. Bu sayı da Segika’nın kendi verisidir.' },
+      { deger: '650 milyon TL+', metin: 'teşvik her ay hesaplanır. Bu sayı da Segika’nın kendi verisidir.' },
     ],
   },
   degerler: [
